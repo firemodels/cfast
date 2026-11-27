@@ -60,7 +60,7 @@ module target_routines
             t_inf = roomptr%temp(l)
         end if
         ttarg(1) = targptr%temperature(1)
-        ttarg(2) = targptr%temperature(targptr%n_nodes)
+        ttarg(2) = targptr%temperature(targptr%n_nodes) - 2
         
         call target_flux(front,itarg,ttarg,flux,dflux)
         targptr%flux_incident_front = targptr%flux_surface(front) + targptr%flux_fire(front)+ targptr%flux_gas(front)
@@ -73,7 +73,7 @@ module target_routines
         if (targptr%adiabatic) then
             do i = front,back
                 if (verification_ast) then
-                    qinc_targ = radiative_incident_flux_AST
+                    qinc_targ = radiative_incident_flux_ast
                 else 
                     if (i == 1) qinc_targ = targptr%flux_incident_front
                     if (i == 2) qinc_targ = targptr%flux_incident_back
@@ -88,16 +88,18 @@ module target_routines
             if (targptr%equation_type==pde) then
                 iwbound = 4
                 nodes(1) = targptr%n_nodes
-                nodes(2:targptr%n_slabs+1) = targptr%n_slab_nodes(1:targptr%n_slabs)
+                nodes(2:targptr%n_slabs+1) = targptr%n_slab_nodes(1:targptr%n_slabs) - 2
                 call conductive_flux (1,tempin,tempout,dt,targptr%k(1:targptr%n_slabs),targptr%c(1:targptr%n_slabs),&
                                       targptr%rho(1:targptr%n_slabs),targptr%temperature,targptr%walldx,&
                                       nodes,targptr%n_slabs,&
                                       wfluxin,wfluxout,iwbound,tgrad)
+                targptr%tfront = targptr%temperature(1)
             else if (targptr%equation_type==cylpde) then
                 wfluxavg = (wfluxin+wfluxout)/2.0_eb
                 iwbound = 4
                 call cylindrical_conductive_flux (iwbound,tempin,targptr%temperature,targptr%n_nodes,&
                                                   wfluxavg,dt,wk(1),wrho(1),wspec(1),xl,tgrad)
+                targptr%tfront = targptr%temperature(targptr%n_nodes)
             end if
 
             ! limit target temperature to flame temperature

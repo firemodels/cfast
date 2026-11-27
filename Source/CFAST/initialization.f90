@@ -868,18 +868,17 @@ module initialization_routines
         targptr%initialized = .true.
         do slab_index=1,targptr%n_slabs
             dx = sqrt(targptr%k(slab_index)/(targptr%rho(slab_index)*targptr%c(slab_index)))
-            targptr%n_slab_nodes(slab_index) = max(1,nint(targptr%thickness(slab_index)/dx))
-            targptr%dx(slab_index) = targptr%thickness(slab_index)/real(targptr%n_slab_nodes(slab_index),eb)
-write(0,*) slab_index,' thickness=',targptr%thickness(slab_index)
-write(0,*) slab_index,' nodes=',targptr%n_slab_nodes(slab_index),' dx=',targptr%dx(slab_index)
+            targptr%n_slab_nodes(slab_index) = max(1,nint(targptr%thickness(slab_index)/dx)) + 1
+            targptr%dx(slab_index) = targptr%thickness(slab_index)/(real(targptr%n_slab_nodes(slab_index),eb)-1._eb)
         enddo
-        targptr%n_nodes = sum(targptr%n_slab_nodes(1:targptr%n_slabs))
+        targptr%n_nodes = sum(targptr%n_slab_nodes(1:targptr%n_slabs)) - targptr%n_slabs + 1
         allocate(targptr%temperature(targptr%n_nodes)) ; targptr%temperature = interior_ambient_temperature
-        allocate(targptr%walldx(targptr%n_nodes))
+        allocate(targptr%walldx(targptr%n_nodes-1))
+        targptr%tfront = interior_ambient_temperature
         targptr%total_thickness = sum(targptr%thickness(1:targptr%n_slabs))
         ibeg = 1
         do slab_index=1,targptr%n_slabs
-            iend = ibeg + targptr%n_slab_nodes(slab_index) - 1
+            iend = ibeg + targptr%n_slab_nodes(slab_index) - 2
             targptr%walldx(ibeg:iend) = targptr%dx(slab_index)
             ibeg = iend + 1
         enddo
@@ -890,11 +889,6 @@ write(0,*) slab_index,' nodes=',targptr%n_slab_nodes(slab_index),' dx=',targptr%
                 targptr%depth_index = node_index
                 exit
             endif
-        enddo
-        x = 0._eb
-        do node_index=1,targptr%n_nodes
-            x = x + targptr%walldx(node_index)
-            write(0,*) node_index,x
         enddo
         tempin = 0.0_eb
         tempout = 0.0_eb

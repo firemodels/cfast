@@ -138,7 +138,6 @@ module conduction_routines
     real(eb) :: xkrhoc, s, hi, him1
 
     nx = n_nodes(1)
-write(0,*) 'n_nodes=',n_nodes(1:4)
 
     ! construct right hand side (rhs) of tri-diagonal system for interior nodes.  rhs at boundary and slab break
     ! points are defined farther down.
@@ -167,7 +166,6 @@ write(0,*) 'n_nodes=',n_nodes(1:4)
         s = 2.0_eb*dt*xkrhoc
         ibeg = iend + 2
         iend = ibeg + nintx - 1
-write(0,*) islab,ibeg,iend,nintx
         do i = ibeg, iend
             hi = walldx(i)
             him1 = walldx(i-1)

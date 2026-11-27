@@ -2260,7 +2260,7 @@ continue
         end if 
         if (trim(adiabatic_target_verification) == 'ON') then 
             verification_ast = .true.
-            radiative_incident_flux_AST = radiative_incident_flux*1000._eb ! W/m^2 is used in the calculation
+            radiative_incident_flux_ast = radiative_incident_flux*1000._eb ! W/m^2 is used in the calculation
         end if
     
     end if diag_flag

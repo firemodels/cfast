@@ -7,17 +7,15 @@ module target_routines
     use fire_routines, only: get_gas_temp_and_velocity, flame_height
     use numerics_routines, only : ddot, dnrm2
     use radiation_routines, only : absorb, solid_angle_triangle
-    
     use cfast_types, only: fire_type, room_type, target_type, detector_type
-
     use devc_data, only: n_detectors, detectorinfo, n_targets, targetinfo
     use diag_data, only: verification_ast, radiative_incident_flux_ast, radi_verification_flag, partial_pressure_co2, &
         partial_pressure_h2o, verification_fire_heat_flux
-    use cparams, only: u, l, pde, cylpde, co2, co, hcn, soot, nnodes_trg, idx_tempf_trg, &
-        idx_tempb_trg, t_max, mx_hsep, interior, exterior, smoked, heatd, cjetvelocitymin
+    use cparams, only: u, l, pde, cylpde, co2, co, hcn, soot, nnodes_trg, &
+        t_max, mx_hsep, interior, exterior, smoked, heatd, cjetvelocitymin
     use fire_data, only: n_furn, qfurnout, n_fires, fireinfo
     use option_data, only: option, off
-    use room_data, only: roominfo, exterior_ambient_temperature
+    use room_data, only: roominfo, exterior_ambient_temperature, interior_ambient_temperature
     use setup_data, only: iofill, iofilsmv, iofilsmvplt, iofilsmvzone
 
     implicit none
@@ -27,48 +25,33 @@ module target_routines
 
     private
 
-    public target, update_detectors, get_detector_temp_and_velocity, solid_angle_triangle, get_target_temperatures
+    public target, update_detectors, get_detector_temp_and_velocity, solid_angle_triangle
 
     contains
 
-! --------------------------- target -------------------------------------------
+    !> \brief Compute target temperature
+    !> \param dt time step
 
-    subroutine target(update,dt)
+    subroutine target(dt)
 
-    ! compute dassl residuals associated with targets
-    ! arguments: update   variable indicating whether temperature profile should be updated
-    !            dt       time step
-
-    integer, intent(in) :: update
     real(eb), intent(in) :: dt
-
-    logical :: first = .true.
-    real(eb) :: x_node(nnodes_trg), walldx(nnodes_trg), tgrad(2), wk(1), wspec(1), wrho(1), tempin, tempout
+    real(eb) :: tgrad(2), wk(3), wspec(3), wrho(3), tempin, tempout
     real(eb) :: wfluxin, wfluxout, wfluxavg, xl
     real(eb) :: flux(2), dflux(2), ttarg(2), t_inf
     real(eb) :: nu_co2, fed_gas_increment, fed_heat_increment
-    integer :: i, itarg, nmnode(2), iieq, iwbound, nslab, iroom, ilayer
-
+    integer :: i, itarg, iwbound, iroom, ilayer, nodes(4)
     type(target_type), pointer :: targptr
     type(room_type), pointer :: roomptr
-
     real(eb) :: qinc_targ, h_conv
 
-    save first,x_node
+    ! Calculate the residual and update target temperature 
 
-    ! initialize non-dimensional target node thicknesses the first time target is called
-    if (first) then
-        first = .false.
-        call target_nodes (x_node)
-        tempin = 0.0_eb
-        tempout = 0.0_eb
-    end if
-
-    ! for each target calculate the residual and update target temperature (if update = 1)
     do itarg = 1, n_targets
+
         targptr => targetinfo(itarg)
 
         ! calculate net flux striking each side of target
+
         iroom = targptr%room
         roomptr => roominfo(iroom)
         if (targptr%center(3)>roomptr%depth(l)) then
@@ -76,8 +59,8 @@ module target_routines
         else
             t_inf = roomptr%temp(l)
         end if
-        ttarg(1) = targptr%temperature(idx_tempf_trg)
-        ttarg(2) = targptr%temperature(idx_tempb_trg)
+        ttarg(1) = targptr%temperature(1)
+        ttarg(2) = targptr%temperature(targptr%n_nodes)
         
         call target_flux(front,itarg,ttarg,flux,dflux)
         targptr%flux_incident_front = targptr%flux_surface(front) + targptr%flux_fire(front)+ targptr%flux_gas(front)
@@ -96,34 +79,29 @@ module target_routines
                     if (i == 2) qinc_targ = targptr%flux_incident_back
                 end if 
                 h_conv = targptr%h_conv(i)
-                call adiabatic_surface_temperature(targptr%emissivity,h_conv,t_inf,qinc_targ,targptr%temperature(i))
+                call adiabatic_surface_temperature(targptr%emissivity(i),h_conv,t_inf,qinc_targ,targptr%temperature(i))
             end do
         else
             ! do conduction into target
             wfluxin = targptr%flux_net_front
             wfluxout = targptr%flux_net_back
-            wspec(1) = targptr%c
-            wrho(1) =  targptr%rho
-            wk(1) =  targptr%k
-            xl = targptr%thickness
-            iieq = targptr%equaton_type
-            nmnode(1) = nnodes_trg
-            nmnode(2) = nnodes_trg - 2
-            nslab = 1
-            if (iieq==pde) then
+            if (targptr%equation_type==pde) then
                 iwbound = 4
-                walldx(1:nnodes_trg-1) = xl*x_node(1:nnodes_trg-1)
-                call conductive_flux (update,tempin,tempout,dt,wk,wspec,wrho,targptr%temperature,walldx,nmnode,nslab,&
-                    wfluxin,wfluxout,iwbound,tgrad)
-            else if (iieq==cylpde) then
-                wfluxavg = (wfluxin+wfluxout)*0.5_eb
+                nodes(1) = targptr%n_nodes
+                nodes(2:targptr%n_slabs+1) = targptr%n_slab_nodes(1:targptr%n_slabs)
+                call conductive_flux (1,tempin,tempout,dt,targptr%k(1:targptr%n_slabs),targptr%c(1:targptr%n_slabs),&
+                                      targptr%rho(1:targptr%n_slabs),targptr%temperature,targptr%walldx,&
+                                      nodes,targptr%n_slabs,&
+                                      wfluxin,wfluxout,iwbound,tgrad)
+            else if (targptr%equation_type==cylpde) then
+                wfluxavg = (wfluxin+wfluxout)/2.0_eb
                 iwbound = 4
-                call cylindrical_conductive_flux (iwbound,tempin,targptr%temperature,nmnode(1),wfluxavg,&
-                    dt,wk(1),wrho(1),wspec(1),xl,tgrad)
+                call cylindrical_conductive_flux (iwbound,tempin,targptr%temperature,targptr%n_nodes,&
+                                                  wfluxavg,dt,wk(1),wrho(1),wspec(1),xl,tgrad)
             end if
 
             ! limit target temperature to flame temperature
-            do i = idx_tempf_trg,idx_tempb_trg
+            do i = 1,targptr%n_nodes
                 targptr%temperature(i) = min(targptr%temperature(i),t_inf+t_max)
             end do
         end if
@@ -145,6 +123,7 @@ module target_routines
         targptr%dfed_heat = targptr%dfed_heat + fed_heat_increment
         targptr%fed_heat = targptr%fed_heat + fed_heat_increment
         targptr%fed_obs = roomptr%species_output(ilayer,soot)
+
     end do
 
     end subroutine target
@@ -167,7 +146,7 @@ module target_routines
     real(eb) :: svect(3), qwtsum(2), qgassum(2), absu, absl, cosang, s, zfire, f_height
     real(eb) :: xtarg, ytarg, ztarg, zlay, zl, zu, taul, tauu, qfire, qft, qout, zwall, tl, tu, alphal, alphau
     real(eb) :: qwt, qgas, qgt, zznorm, tg, tgb, vg(4)
-    real(eb) :: dttarg, dttargb, temis, q1, q2, q1b, q2b, q1g, dqdtarg, dqdtargb
+    real(eb) :: dttarg, dttargb, temis(2), q1, q2, q1b, q2b, q1g, dqdtarg, dqdtargb
     real(eb) :: target_factors_front(10), target_factors_back(10)
     integer :: map10(10) = (/1,3,3,3,3,4,4,4,4,2/), iroom, i, ifire, iwall, iw, iwb
 
@@ -347,8 +326,9 @@ module target_routines
     qtcflux(1) = q1
     dqdtarg = (q2-q1)/dttarg
 
-    flux(front) = temis*(qtfflux(front) + qtwflux(front) + qtgflux(front)) + qtcflux(front) - temis*sigma*ttarg(front)**4
-    dflux(front) = -4.0_eb*temis*sigma*ttarg(front)**3 + dqdtarg
+    flux(front) = temis(front)*(qtfflux(front) + qtwflux(front) + qtgflux(front)) + qtcflux(front) - &
+                  temis(front)*sigma*ttarg(front)**4
+    dflux(front) = -4.0_eb*temis(front)*sigma*ttarg(front)**3 + dqdtarg
 
     ! convection for the back
     call convective_flux(iwb,tgb,ttarg(back),q1b)
@@ -356,16 +336,16 @@ module target_routines
     qtcflux(back) = q1b
     dqdtargb = (q2b-q1b)/dttargb
 
-    flux(back) = temis*(qtfflux(back) + qtwflux(back) + qtgflux(back)) + qtcflux(back) - temis*sigma*ttarg(back)**4
-    dflux(back) = -4.0_eb*temis*sigma*ttarg(back)**3 + dqdtargb
+    flux(back) = temis(back)*(qtfflux(back) + qtwflux(back) + qtgflux(back)) + qtcflux(back) - temis(back)*sigma*ttarg(back)**4
+    dflux(back) = -4.0_eb*temis(back)*sigma*ttarg(back)**3 + dqdtargb
 
     ! store fluxes for printout
     do i = front,back
-        targptr%flux_fire(i) = temis*qtfflux(i)
-        targptr%flux_gas(i) = temis*qtgflux(i)
-        targptr%flux_surface(i) = temis*qtwflux(i)
+        targptr%flux_fire(i) = temis(i)*qtfflux(i)
+        targptr%flux_gas(i) = temis(i)*qtgflux(i)
+        targptr%flux_surface(i) = temis(i)*qtwflux(i)
         targptr%flux_convection(i) = qtcflux(i)
-        targptr%flux_target(i) = -temis*sigma*ttarg(i)**4
+        targptr%flux_target(i) = -temis(i)*sigma*ttarg(i)**4
         targptr%flux_radiation(i) = targptr%flux_fire(i) + targptr%flux_gas(i) + targptr%flux_surface(i) + &
             targptr%flux_target(i)
         targptr%flux_net(i) = targptr%flux_fire(i) + targptr%flux_gas(i) + targptr%flux_surface(i) + &
@@ -373,7 +353,7 @@ module target_routines
 
         call convective_flux (iw,tg,targptr%surface_temperature,q1g)
         targptr%flux_convection_gauge = q1g
-        targptr%flux_target_gauge(i) = -temis*sigma*targptr%surface_temperature**4
+        targptr%flux_target_gauge(i) = -temis(i)*sigma*targptr%surface_temperature**4
         targptr%flux_radiation_gauge(i) = targptr%flux_fire(i) + targptr%flux_gas(i) + targptr%flux_surface(i) + &
             targptr%flux_target_gauge(i)
         targptr%flux_net_gauge(i) = targptr%flux_fire(i) + targptr%flux_gas(i) + targptr%flux_surface(i) + &
@@ -382,34 +362,6 @@ module target_routines
 
     end subroutine target_flux
 
-! ---------------------------- target_nodes -----------------------------------
-
-    subroutine target_nodes (x_node)
-
-    ! calculate thickness of internal nodes in a plate target
-    ! arguments: x_node  array of node thicknesses from front to back
-
-        real(eb), intent(out) :: x_node(nnodes_trg)
-
-        integer :: i, nd2
-        real(eb) :: sum
-
-        x_node(1:nnodes_trg) = 1.0_eb
-        do i = 2, int(real(nnodes_trg-1)/real(2))
-            x_node(i) = x_node(i-1)*1.50_eb
-            x_node(nnodes_trg-i) = x_node(i)
-        end do
-        nd2 = int(real(nnodes_trg-1)/real(2))
-        if (modulo((nnodes_trg-1),2)==1) x_node(nd2+1) = x_node(nd2)*1.50_eb
-        sum = 0.0_eb
-        do i = 1, nnodes_trg-1
-            sum = sum + x_node(i)
-        end do
-        do i = 1, nnodes_trg-1
-            x_node(i) = x_node(i)/sum
-        end do
-
-    end subroutine target_nodes
 
 ! --------------------------- get_target_factors -------------------------------------------
 
@@ -652,77 +604,6 @@ module target_routines
 
     end subroutine getylyu
 
-! --------------------------- get_target_temperature -------------------------------------------
-
-    subroutine get_target_temperatures ()
-
-    ! updates the internal temperature of each target at the depth(s) specified by the user
-
-    integer itarg
-    real(eb) :: diam, dr, r, rint, factor, depth, tempx, x_node(nnodes_trg), targx, targdx(nnodes_trg)
-    integer :: nx, left, right, i
-    type(target_type), pointer :: targptr
-
-    call target_nodes (x_node)
-
-    do itarg = 1, n_targets
-        targptr => targetinfo(itarg)
-
-        if (targptr%equaton_type == cylpde) then
-
-            ! cylindrical targets calculate as a function of radius from center
-            diam = targptr%thickness
-            r = min(diam,max(abs((diam/2) - targptr%depth_loc),0.0_eb))
-            nx = nnodes_trg
-            dr = (diam/2)/nx
-
-            if (r<=dr*0.5_eb) then
-                tempx = targptr%temperature(1)
-            else if (r>=(diam/2)-dr*0.5_eb) then
-                tempx = targptr%temperature(nx)
-            else
-                rint = r/dr-0.5_eb
-                left = int(rint)+1
-                left=max(min(left,nx),1)
-                right = left + 1
-                right=max(min(right,nx),1)
-                factor = (rint-int(rint))
-                tempx = factor*targptr%temperature(right) + (1.0_eb-factor)*targptr%temperature(left)
-            end if
-
-            targptr%tfront = targptr%temperature(nx)
-            targptr%tinternal = tempx
-        else
-
-            ! flat targets calculate as a function of depth from the surface
-            nx = nnodes_trg
-            targdx(1:nx) = targptr%thickness*x_node(1:nx)
-            depth = min(targptr%thickness,max(targptr%depth_loc,0.0_eb))
-
-            if (depth<=x_node(1)/2) then
-                tempx = targptr%temperature(1)
-            else if (depth>=targptr%thickness-x_node(nx-1)/2) then
-                tempx = targptr%temperature(nx)
-            else
-                targx = 0.0_eb
-                do i = 1, nx-1
-                    if (depth>=targx.and.depth<=targx+targdx(i)) then
-                        left = i
-                        exit
-                    end if
-                    targx = targx + targdx(i)
-                end do
-                right = left + 1
-                factor = (depth-targx)/targdx(left)
-                tempx = factor*targptr%temperature(right) + (1.0_eb-factor)*targptr%temperature(left)
-            end if
-            targptr%tfront = targptr%temperature(1)
-            targptr%tinternal = tempx
-
-        end if
-    end do
-
-    end subroutine get_target_temperatures
 
 ! --------------------------- update_detectors -------------------------------------------
 

@@ -674,19 +674,18 @@
     integer, intent(in) :: lu
     
     integer :: ios
-    integer :: iroom, ii, jj ,i1, counter1, counter2
+    integer :: iroom, ii, jj ,i1, counter1, counter2, n
     character(len=128) :: compartment_id
-    character(len=128) :: tcname
     logical :: idcheck
 
     type(room_type), pointer :: roomptr
     type(target_type), pointer :: targptr
     type(detector_type), pointer :: dtectptr
 
-    real(eb) :: thickness, surface_temperature, temperature_depth, rti, setpoint, spray_density
+    real(eb) :: thickness(3), surface_temperature, temperature_depth, rti, setpoint, spray_density
     real(eb),dimension(3) :: location,normal
-    character(len=64) ::  type, depth_units, surface_orientation
-    character(len=128) :: comp_id, id, matl_id, fyi
+    character(len=64) :: comp_id, id, matl_id(3), type, depth_units, surface_orientation
+    character(len=128) :: fyi
     logical :: adiabatic_target
     real(eb), dimension(2) :: convection_coefficients
     namelist /DEVC/ comp_id, type, id, temperature_depth, depth_units, location, matl_id, normal, surface_orientation, &
@@ -791,36 +790,38 @@
                     call cfastexit('read_devc', 6)
                 end if
                 targptr%id = id
-                
                 targptr%fyi = fyi
 
-                ! material type
-                tcname = matl_id
-                if (tcname=='NULL') tcname = 'DEFAULT'
-                targptr%material = tcname
+                ! count the slabs
 
-                ! equation type, pde or cyl.  ode is outdated and changed to pde if it's in an input file.
+                targptr%n_slabs = 3
+                do n=2,3
+                   if (matl_id(n)=='NULL') then
+                      targptr%n_slabs = n - 1
+                      exit
+                   endif
+                enddo
+                if (matl_id(1)=='NULL') matl_id(1) = 'DEFAULT'
+                targptr%material = matl_id
+
+                ! Equation type, pde or cyl.
+
                 if (type=='PLATE') then
-                    targptr%equaton_type = pde
+                    targptr%equation_type = pde
                 else if (type=='CYLINDER') then
-                    targptr%equaton_type = cylpde
+                    targptr%equation_type = cylpde
                 else
                     write (errormessage,5002) type
                     call cfastexit('read_devc',7)
                 end if
                 
-                ! adiabatic condition
-                targptr%adiabatic = .false.
                 targptr%adiabatic = adiabatic_target
-                
-                ! convective heat transfer coefficient
-                targptr%h_conv(:) = 0._eb
                 targptr%h_conv(1) = convection_coefficients(1)*1000._eb ! W/m^2-K is used during calculation
                 targptr%h_conv(2) = convection_coefficients(2)*1000._eb  ! W/m^2-K is used during calculation
 
             else if (trim(type) == 'SPRINKLER' .or. trim(type) == 'HEAT_DETECTOR'.or. trim(type) == 'SMOKE_DETECTOR') then
-                counter2 = counter2 + 1
 
+                counter2 = counter2 + 1
                 dtectptr => detectorinfo(counter2)
 
                 if (trim(type) == 'SMOKE_DETECTOR') then

@@ -126,7 +126,9 @@
     exterior_rho = exterior_abs_pressure/exterior_ambient_temperature/rgas
 
     ! initialize the targets.
+    write(0,*) 'call initialize_targets'
     call initialize_targets
+    write(0,*) 'called initialize_targets'
 
     ! now calculate the offsets - the order is important
     call initialize_solver_vector

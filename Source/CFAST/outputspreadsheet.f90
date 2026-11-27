@@ -4,7 +4,6 @@ module spreadsheet_routines
 
     !use exit_routines, only: cfastexit
     use fire_routines, only : flame_height
-    use target_routines, only: get_target_temperatures
     use opening_fractions, only : get_vent_opening
     use spreadsheet_header_routines
     use utility_routines, only: ssaddtolist, tointstring
@@ -292,7 +291,6 @@ module spreadsheet_routines
     ! write out spreadsheet values for the current time step
     position = 0
     outarray = 0._eb
-    call get_target_temperatures
     do i = 1, n_ssdevice
         ssptr => ssdeviceinfo(i)
         call ssaddvaluetooutput (ssptr, time, position, outarray)
@@ -1244,7 +1242,7 @@ module spreadsheet_routines
         do i = 1, n_targets
             targptr => targetinfo(i)
             if (targptr%id==device) then
-                call ssaddtolist (position,targptr%tinternal-kelvin_c_offset,outarray)
+                call ssaddtolist (position,targptr%temperature(targptr%depth_index)-kelvin_c_offset,outarray)
             end if
         end do
     case ('Target Upper Layer Temperature', 'Target Lower Layer Temperature')
@@ -1658,10 +1656,9 @@ module spreadsheet_routines
 
     ! target temperature
     if (n_targets/=0) then
-        call get_target_temperatures
         do i = 1, n_targets
             targptr => targetinfo(i)
-            call ssaddtolist(position,targptr%tinternal-kelvin_c_offset,outarray)
+            call ssaddtolist(position,targptr%temperature(targptr%depth_index)-kelvin_c_offset,outarray)
         end do
     end if
     call ssprintresults (iofilsmvzone, position, outarray)

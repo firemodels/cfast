@@ -479,7 +479,7 @@ module solve_routines
         ! Special case for radiation verification
         if (radi_verification_flag) then
             t = tstop
-            call target (1,t)
+            call target (t)
             call output_spreadsheet(t)
             return
         end if
@@ -674,7 +674,7 @@ module solve_routines
     end do
 
     ! advance target temperatures
-    call target (1,dt)
+    call target (dt)
 
     ! make sure species mass adds up to total mass
     if (ns>0) call synchronize_species_mass (p,n_odes+1)

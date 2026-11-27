@@ -132,12 +132,13 @@ module conduction_routines
 
     real(eb), intent(in) :: wk(*), wspec(*), wrho(*), walldx(*), tempin, tempout, dt, wfluxin, wfluxout
     integer, intent(in) :: update, nslab, iwbound, n_nodes(*)
-    real(eb), intent(out) :: wtemp(*), tgrad(2)
+    real(eb), intent(inout) :: wtemp(*), tgrad(2)
     integer :: nx, i, ibeg, iend, islab, nintx, ibreak
     real(eb) :: a(nnodes), b(nnodes), c(nnodes), tnew(nnodes), tderiv(nnodes), ddif(3)
     real(eb) :: xkrhoc, s, hi, him1
 
     nx = n_nodes(1)
+write(0,*) 'n_nodes=',n_nodes(1:4)
 
     ! construct right hand side (rhs) of tri-diagonal system for interior nodes.  rhs at boundary and slab break
     ! points are defined farther down.
@@ -166,6 +167,7 @@ module conduction_routines
         s = 2.0_eb*dt*xkrhoc
         ibeg = iend + 2
         iend = ibeg + nintx - 1
+write(0,*) islab,ibeg,iend,nintx
         do i = ibeg, iend
             hi = walldx(i)
             him1 = walldx(i-1)
@@ -179,7 +181,7 @@ module conduction_routines
     ibreak = 1
     do islab = 2, nslab
         nintx = n_nodes(islab)
-        ibreak = ibreak + nintx + 1
+        ibreak = ibreak + nintx - 1
         b(ibreak) = wk(islab-1)/walldx(ibreak-1)
         c(ibreak) = wk(islab)/walldx(ibreak)
         a(ibreak) = -(b(ibreak)+c(ibreak))
@@ -279,7 +281,7 @@ module conduction_routines
     subroutine cylindrical_conductive_flux (iwbound,tempin,wtemp,nnodes,wfluxin,dt,wk,wrho,wspec,diam,tgrad)
 
     integer, intent(in) :: nnodes, iwbound
-    real(eb), intent(in)  :: dt, wrho, wk, wspec, diam, tempin
+    real(eb), intent(in)  :: dt, wrho(*), wk(*), wspec(*), diam, tempin
     real(eb), intent(in)  :: wfluxin
     real(eb), intent(inout), dimension(nnodes) :: wtemp
     real(eb), intent(out), dimension(2) :: tgrad
@@ -293,7 +295,7 @@ module conduction_routines
     real(eb) :: ddif(2)
 
     dr = (diam*0.5_eb)/nnodes
-    alpha = wk/(wspec*wrho)
+    alpha = wk(1)/(wspec(1)*wrho(1))
     dt_iter = min(dt,0.1_eb)
     if (dt_iter.gt.0.0_eb) then
        niter = int(dt/dt_iter + 0.5_eb)
@@ -325,7 +327,7 @@ module conduction_routines
           dd(nnodes) = 0.0_eb
           tnew(nnodes) = tempin
        else
-          tnew(nnodes) = wtemp(nnodes) + dd(nnodes)*wfluxin*dr/wk
+          tnew(nnodes) = wtemp(nnodes) + dd(nnodes)*wfluxin*dr/wk(1)
        end if
 
        ! aim1(nnodes) = -1.0

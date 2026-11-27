@@ -134,7 +134,7 @@ module conduction_routines
     integer, intent(in) :: update, nslab, iwbound, n_nodes(*)
     real(eb), intent(inout) :: wtemp(*), tgrad(2)
     integer :: nx, i, ibeg, iend, islab, nintx, ibreak
-    real(eb) :: a(nnodes), b(nnodes), c(nnodes), tnew(nnodes), tderiv(nnodes), ddif(3)
+    real(eb) :: a(n_nodes(1)), b(n_nodes(1)), c(n_nodes(1)), tnew(n_nodes(1)), tderiv(n_nodes(1)), ddif(3)
     real(eb) :: xkrhoc, s, hi, him1
 
     nx = n_nodes(1)
@@ -179,7 +179,7 @@ module conduction_routines
     ibreak = 1
     do islab = 2, nslab
         nintx = n_nodes(islab)
-        ibreak = ibreak + nintx - 1
+        ibreak = ibreak + nintx + 1
         b(ibreak) = wk(islab-1)/walldx(ibreak-1)
         c(ibreak) = wk(islab)/walldx(ibreak)
         a(ibreak) = -(b(ibreak)+c(ibreak))

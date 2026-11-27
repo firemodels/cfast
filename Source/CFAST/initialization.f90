@@ -868,7 +868,7 @@ module initialization_routines
         targptr%initialized = .true.
         do slab_index=1,targptr%n_slabs
             dx = sqrt(targptr%k(slab_index)/(targptr%rho(slab_index)*targptr%c(slab_index)))
-            targptr%n_slab_nodes(slab_index) = max(1,nint(targptr%thickness(slab_index)/dx)) + 1
+            targptr%n_slab_nodes(slab_index) = max(2,nint(targptr%thickness(slab_index)/dx)) + 1
             targptr%dx(slab_index) = targptr%thickness(slab_index)/(real(targptr%n_slab_nodes(slab_index),eb)-1._eb)
         enddo
         targptr%n_nodes = sum(targptr%n_slab_nodes(1:targptr%n_slabs)) - targptr%n_slabs + 1

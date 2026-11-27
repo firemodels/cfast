@@ -35,8 +35,8 @@ module target_routines
     subroutine target(dt)
 
     real(eb), intent(in) :: dt
-    real(eb) :: tgrad(2), wk(3), wspec(3), wrho(3), tempin, tempout
-    real(eb) :: wfluxin, wfluxout, wfluxavg, xl
+    real(eb) :: tgrad(2), tempin, tempout
+    real(eb) :: wfluxin, wfluxout, wfluxavg
     real(eb) :: flux(2), dflux(2), ttarg(2), t_inf
     real(eb) :: nu_co2, fed_gas_increment, fed_heat_increment
     integer :: i, itarg, iwbound, iroom, ilayer, nodes(4)
@@ -98,7 +98,8 @@ module target_routines
                 wfluxavg = (wfluxin+wfluxout)/2.0_eb
                 iwbound = 4
                 call cylindrical_conductive_flux (iwbound,tempin,targptr%temperature,targptr%n_nodes,&
-                                                  wfluxavg,dt,wk(1),wrho(1),wspec(1),xl,tgrad)
+                                                  wfluxavg,dt,targptr%k(1:targptr%n_slabs),targptr%rho(1:targptr%n_slabs),&
+                                                  targptr%c(1:targptr%n_slabs),targptr%total_thickness,tgrad)
                 targptr%tfront = targptr%temperature(targptr%n_nodes)
             end if
 

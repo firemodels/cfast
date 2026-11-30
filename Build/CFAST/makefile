@@ -45,12 +45,6 @@ no_target:
 	@echo \******** You did not specify a make target \********
 	@echo Please read the comments at the top of the makefile
 
-setup:
-%.o : %.mod
-
-setup_win:
-%.obj : %.mod
-
 .SUFFIXES: .f90 .f .o .obj
 
 .f.o:
@@ -79,13 +73,13 @@ gnu_win_db : $(objf)
 intel_win : FFLAGS = /O2 /fp:consistent /fpconstant /traceback $(GITINFO)
 intel_win : FCOMPL = ifx
 intel_win : obj = cfast8_win
-intel_win : setup_win $(objwin)
+intel_win : $(objwin)
 	$(FCOMPL) -o $(obj) $(FFLAGS) /F1000000000 $(objwin) 
 
 intel_win_db : FFLAGS = /Qtrapuv /Qinit:snan /debug:full /Z7 /Od /warn:all /warn:nointerfaces /Qtrapuv /fp:consistent /fpconstant /traceback /check:all /stand:f23 $(GITINFO)
 intel_win_db : FCOMPL = ifx
 intel_win_db : obj = cfast8_win_db
-intel_win_db : setup_win $(objwin)
+intel_win_db : $(objwin)
 	$(FCOMPL) -o $(obj) $(FFLAGS) /F1000000000 $(objwin)  	
 
 # ------------- Linux -------------------
@@ -142,28 +136,52 @@ intel_macos_db : $(objf)
 
 # *** Object Dependencies ***
 
-cfast.o : utilities.o cfastexit.o initialization.o input_namelist.o input.o numerics.o \
-          output.o outputsmv.o outputspreadsheet.o ssHeaders.o \
-          compartments.o conduction.o convection.o radiation.o target.o \
-          fire.o flowfan.o flowhorizontal.o flowvertical.o solve.o
+# List the source basenames providing modules USEd by each file, including USE
+# statements inside procedures. Omit intrinsic modules and modules in the same
+# source file. Update these lists when adding or changing USE statements.
+# Depend on objects rather than .mod timestamps: compilers may leave an unchanged
+# .mod file untouched. These prerequisites also order clean parallel builds.
 
+deps_cfast_parameters = prec
+deps_cfast_structures = cfast_parameters prec
+deps_cfast_data = cfast_parameters cfast_structures prec
+deps_convection = cfast_data cfast_parameters cfast_structures prec
+deps_cfastexit = cfast_data prec
+deps_utilities = cfast_data cfast_parameters cfast_structures cfastexit prec
+deps_ssHeaders = cfast_data cfast_parameters cfast_structures prec utilities
+deps_outputdebug = cfast_data cfast_parameters cfast_structures prec ssHeaders utilities
+deps_compartments = cfast_data cfast_parameters cfast_structures prec utilities
+deps_conduction = cfast_data cfast_parameters cfast_structures convection prec
+deps_flowfan = cfast_data cfast_parameters cfast_structures prec utilities
+deps_flowhorizontal = cfast_data cfast_parameters cfast_structures outputdebug prec utilities
+deps_flowvertical = cfast_data cfast_parameters cfast_structures prec utilities
+deps_fire = cfast_data cfast_parameters cfast_structures cfastexit prec utilities
+deps_numerics = cfast_data utilities
+deps_radiation = cfast_data cfast_parameters cfast_structures fire numerics prec
+deps_target = cfast_data cfast_parameters cfast_structures conduction convection fire numerics prec radiation
+deps_outputsmv = cfast_data cfast_parameters cfast_structures cfastexit fire prec ssHeaders utilities
+deps_outputspreadsheet = cfast_data cfast_parameters cfast_structures fire prec ssHeaders target utilities
+deps_output = cfast_data cfast_parameters cfast_structures cfastexit fire prec target utilities
+deps_solve = cfast_data cfast_parameters cfast_structures cfastexit compartments conduction convection \
+             fire flowfan flowhorizontal flowvertical numerics output outputdebug outputsmv \
+             outputspreadsheet prec radiation target utilities
+deps_initialization = cfast_data cfast_parameters cfast_structures cfastexit numerics prec solve
+deps_input_namelist = cfast_data cfast_parameters cfast_structures cfastexit fire prec
+deps_input = cfast_data cfast_parameters cfast_structures cfastexit fire initialization input_namelist \
+             numerics output prec utilities
+deps_cfast = cfast_data cfastexit initialization input output prec solve utilities
 
-cfast.obj : utilities.obj cfastexit.obj initialization.obj input_namelist.obj input.obj numerics.obj \
-            output.obj outputsmv.obj outputspreadsheet.obj ssHeaders.obj \
-            compartments.obj conduction.obj convection.obj radiation.obj target.obj \
-            fire.obj flowfan.obj flowhorizontal.obj flowvertical.obj solve.obj
+# GNU compilers use .o on all platforms; Intel uses .obj on Windows.
+# Generate both sets from the same lists (compatible with GNU Make 3.81).
+$(foreach ext,o obj,$(foreach src,$(basename $(objf)),$(eval $(src).$(ext): $(addsuffix .$(ext),$(deps_$(src))))))
 
-#-------------- force compilation of srev.90 -----------
+#-------------- refresh revision and build date on every build -----------
 
 srev.o:	.FORCE
 srev.obj:	.FORCE
 
+.PHONY: .FORCE
 .FORCE:
-
-output.o:	.FORCE2
-output.obj:	.FORCE2
-
-.FORCE2:
 
 #*** Clean Target to remove Object and Module files ***
 

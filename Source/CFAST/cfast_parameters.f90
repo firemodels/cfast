@@ -145,7 +145,6 @@
     module defaults
     
     use precision_parameters
-    use cenviro, only : 
 
     integer, parameter :: default_version = 0
 

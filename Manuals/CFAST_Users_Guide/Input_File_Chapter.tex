@@ -60,7 +60,7 @@ Keywords associated with global parameters are organized in the miscellaneous na
 \begin{description}
 \item[Adiabatic Compartment Surfaces] (default: False; namelist: \ct{ADIABATIC}) When this box is checked, all of the compartment surfaces are assumed to be perfect insulators and material properties are ignored. This feature is useful when designing an experiment in which it is assumed that there is no heat transfer to the walls of the compartments.
 
-\item[Lower Oxygen Limit] (default: 15~\%; namelist: \ct{LOWER_OXYGEN_LIMIT}):  Oxygen mass fraction below which combustion is suppressed following a smooth transitional curve.
+\item[Lower Oxygen Limit] (default: 0.15~\unit{kg/kg}; namelist: \ct{LOWER_OXYGEN_LIMIT}):  Oxygen mass fraction below which combustion is suppressed following a smooth transitional curve.
 
 \item[Maximum Solver Iterations] (default: $-1$ (unlimited); namelist: \ct{MAX_ITERATION}) Maximum number of iterations for the equation solver. A negative value means no limit on the number of iterations. 
 
@@ -253,7 +253,7 @@ Construction Element   & Leakage                        & \shortstack{Leakage Ar
 
 \begin{description}
 \item[FYI] Optional descriptive text retained with the compartment but not used in the calculation.
-\item[GRID] (default: 50,50,50; namelist: \ct{GRID(1:3))} Number of Smokeview sampling points along $x$, $y$, and $z$ axes. These parameters are purely for visualization within Smokeview for depicting plume and ceiling jet profiles.
+\item[GRID] (default: 50,50,50; namelist: \ct{GRID(1:3)} Number of Smokeview sampling points along $x$, $y$, and $z$ axes. These parameters are purely for visualization within Smokeview for depicting plume and ceiling jet profiles.
 \end{description}
 
 
@@ -280,7 +280,7 @@ Wall vents (\ct{TYPE='WALL'}) are doors or windows that connect compartments tha
 \item[First Compartment] (namelist: \ct{COMP_IDS(1)}) First of the two compartments connected by a door or window. All specifications of the vent are made relative to the floor of the first compartment.
 \item[Second Compartment] (namelist: \ct{COMP_IDS(2)}) Second of the two compartments connected by a door or window.
 \item[Bottom] (default: 0 m; namelist: \ct{BOTTOM}) Distance of the bottom of the opening to the floor of the first compartment.
-\item[Height] (default: 2 m; namelist: \ct{HEIGHT}) Height of the opening relative to the \textbf{Bottom}. Note that older versions of CFAST used the parameter \ct{TOP} to designate the height of the vent off the floor of the compartment. This parameter is still accepted, even though \textbf{Height} is preferred.
+\item[Height] (default: 2 m; namelist: \ct{HEIGHT}) Height of the opening relative to the \textbf{Bottom}. Note that older versions of CFAST used the parameter \ct{TOP} to designate the height of the vent off the floor of the compartment. This parameter is still accepted, even though \textbf{HEIGHT} is preferred.
 \item[Width] (default: 1 m; namelist: \ct{WIDTH}) The width of the opening.
 \item[Vent Offset] (default: 1.3 m; namelist: \ct{OFFSET}) For visualization only, the horizontal distance between the near edge of the vent and the origin of the axis defined by the selected face (below) in the first compartment.
 \item[Face] (default: \ct{'FRONT'}; namelist: \ct{FACE}) The wall on which the vent is positioned.  Choices are \ct{'FRONT'}, \ct{'REAR'}, \ct{'RIGHT'}, and \ct{'LEFT'}. The Front and Rear faces are parallel to the $x$-axis; the Left and Right are parallel to the $y$-axis.
@@ -315,10 +315,6 @@ Floor/ceiling vents can be opened or closed at specified times or by a target's 
 \item[Fraction] (namelist: \ct{F(:)}) Fraction of the vent area at the associated time point.
 \end{description}
 For vent opening changes based on \textbf{Temperature} or \textbf{Heat Flux}, specify an associated \textbf{Target}, \textbf{Setpoint} value, and vent opening fractions before and after the setpoint value has been reached.
-
-
-
-\newpage
 
 \section{Mechanical Ventilation}
 
@@ -369,8 +365,8 @@ For condition-based opening changes, the inputs specify an associated target, tr
 CFAST does not allow reverse flow through a fan or a fan curve. Rather, you may specify a pressure above which the flow linearly decreases to zero.
 \begin{description}
 \item[Flow Rate] (default: 0.02~\unit{m^3/s}; namelist: \ct{FLOW}) Constant flow rate of the fan.
-\item[Begin Drop Off At] (default: 200~Pa; namelist: \ct{CUTOFFS(1)}) Pressure above which the flow begins a decrease to zero. A hyperbolic tangent function is used to ensure a smooth transition from full flow to zero.
-\item[Zero Flow At] (default: 300~Pa; namelist: \ct{CUTOFFS(2)}) The pressure above which the flow is zero.
+\item[Begin Drop Off At] (default: 200~Pa (0.08~\unit{inH_2O}); namelist: \ct{CUTOFFS(1)}) Pressure above which the flow begins a decrease to zero. A hyperbolic tangent function is used to ensure a smooth transition from full flow to zero.
+\item[Zero Flow At] (default: 300~Pa (0.12~\unit{inH_2O}); namelist: \ct{CUTOFFS(2)}) The pressure above which the flow is zero.
 \end{description}
 
 
@@ -488,7 +484,7 @@ In the text input file, the following parameters are stored within the namelist 
 \item[Fire ID] (namelist: \ct{ID}) Unique name of the fire.
 \item[Compartment] (namelist: \ct{COMP_ID}) Name of the compartment where the fire occurs.
 \item[Position X, Y] (default: compartment center; namelist: \ct{LOCATION(1:2)}) Position of the center of the base of the fire. Positive values area relative to the front left corner of the compartment and negative values are relative to the rear right corner of the compartment.
-\item[Ignition Criterion] (namelist: \ct{IGNITION_CRITERION}) Ignition can be controlled by a user-specified \textbf{Time} (\ct{IGNITION_CRITERION='TIME'}), target's \textbf{Temperature} (\ct{IGNITION_CRITERION='TEMPERAURE'}), or incident \textbf{Heat Flux} (\ct{IGNITION_CRITERION='FLUX'}).
+\item[Ignition Criterion] (namelist: \ct{IGNITION_CRITERION}) Ignition can be controlled by a user-specified \textbf{Time} (\ct{IGNITION_CRITERION='TIME'}), target's \textbf{Temperature} (\ct{IGNITION_CRITERION='TEMPERATURE'}), or incident \textbf{Heat Flux} (\ct{IGNITION_CRITERION='FLUX'}).
 \item[Set Point] (namelist: \ct{SETPOINT}) The critical value of time, temperature, heat flux at which ignition will occur.
 \item[Ignition Target] (namelist: \ct{DEVC_ID}) User-specified target used to calculate surface temperature or incident heat flux to ignite the fire. Target is typically placed at the base of the fire to be ignited.
 \item[Referenced Fire Properties ID] (namelist: \ct{FIRE_ID}) The name of the associated fire definition for this fire instance can be selected from a list of fire definitions.
@@ -561,13 +557,13 @@ Sprinklers and detectors are both considered detection devices by the CFAST mode
 \item[ID]  (namelist: \ct{ID}) Unique name of the device (i.e. not the same as another target, sprinkler, or detector in the same simulation).
 \item[Type] (namelist: \ct{TYPE}) Type of detector; select \textbf{Smoke} (detector), \textbf{Heat} (detector), or \textbf{Sprinkler}.
 \item[Compartment] (namelist: \ct{COMP_ID}) The compartment in which the detector or sprinkler is located.
-\item[Activation Temperature] (default: 57~\unit{\degreeCelsius}; namelist: \ct{SETPOINT}) Temperature at which the detector link activates.
-\item[Activation Obscuration] (default: 24~\unit{\%/m}; namelist: \ct{SETPOINT}) Obscuration at or above which the detector link activates.
+\item[Activation Temperature] (default: 57~\unit{\degreeCelsius} (135~\unit{\degreeFahrenheit}); namelist: \ct{SETPOINT}) Temperature at which the detector link activates.
+\item[Activation Obscuration] (default: 24~\unit{\%/m} (8~\unit{\%/ft}); namelist: \ct{SETPOINT}) Obscuration at or above which the detector link activates.
 \item[Width (X)] (units: \unit{m}; namelist: \ct{LOCATION(1)}) If positive, distance from the left wall of the target compartment. If negative, distance from the right wall.
 \item[Depth (Y)] (units: \unit{m}; namelist: \ct{LOCATION(2)}) If positive, distance from the front wall of the target compartment. If negative, distance from the rear wall.
 \item[Height (Z)] (units: \unit{m}; namelist: \ct{LOCATION(3)}) If positive, height of the target above the floor. If negative, distance from the ceiling.
 \item[RTI] (default: 50~\unit{(m.s)\tothe{1/2}}; namelist: \ct{RTI}) Response Time Index for the sprinkler or detection device.
-\item[Spray Density] (default: $6.316\times 10^{-5}$~\unit{m/s}; namelist: \ct{SPRAY_DENSITY}) Rate of water dispersed by a sprinkler, derived by dividing its volumetric flow rate by its area of application. Fire suppression is discussed in Section~\ref{info:FIRE}.
+\item[Spray Density] (default: $6.316\times 10^{-5}$~\unit{m/s} (0.093~\unit{gpm/ft^2})); namelist: \ct{SPRAY_DENSITY}) Rate of water dispersed by a sprinkler, derived by dividing its volumetric flow rate by its area of application. Fire suppression is discussed in Section~\ref{info:FIRE}.
 \item[FYI]  Optional descriptive text retained with the device but not used in the calculation.
 \end{description}
 Smoke detectors activate based on the average smoke concentration of the upper layer of the compartment, not the ceiling jet. Often, the activation of smoke alarms is simulated with a temperature-based criterion (in CFAST as a heat alarm), typically in the range of 5~\unit{\degreeCelsius} to 10~\unit{\degreeCelsius} above ambient. Davis and Notarianni  studied the activation of heat and smoke alarms in small and large compartments~\cite{Davis:1996}. They conclude that a temperature rise of approximately 5~\unit{\degreeCelsius} corresponds to activation of ionization alarms for a range of fire sources and ceiling heights. The Nuclear Regulatory Commission includes a default value of 10~\unit{\degreeCelsius} with an RTI value of 5~\unit{(m.s)\tothe{1/2}} in NUREG-1805~\cite{NRCNUREG1805}.

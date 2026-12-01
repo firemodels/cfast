@@ -314,6 +314,7 @@
         exterior_ambient_o2_mass_fraction       = exterior_o2_mass_fraction
         interior_ambient_n2_mass_fraction       = 1.0_eb - interior_ambient_o2_mass_fraction
         exterior_ambient_n2_mass_fraction       = 1.0_eb - exterior_ambient_o2_mass_fraction
+        interior_abs_pressure = pressure
         exterior_abs_pressure = pressure
         relative_humidity     = relative_humidity*0.01_eb
 
@@ -777,7 +778,7 @@
                 targptr%center = location
                 targptr%normal = normal
                 targptr%surface_orientation = surface_orientation
-                targptr%surface_temperature = surface_temperature
+                targptr%surface_temperature = surface_temperature + kelvin_c_offset
                 
                 targptr%thickness = thickness
 
@@ -876,7 +877,7 @@
                     else
                         dtectptr%trigger = default_activation_temperature
                     end if
-                    dtectptr%trigger = dtectptr%trigger + 273.15_eb
+                    dtectptr%trigger = dtectptr%trigger + kelvin_c_offset
                 else
                     if (setpoint/=-1001._eb) then
                         dtectptr%trigger = setpoint
@@ -957,7 +958,7 @@
     matl_id                         = 'NULL'
     normal(:)                       = (/0., 0., 1./)
     surface_orientation             = "NULL"
-    surface_temperature             = interior_ambient_temperature
+    surface_temperature             = interior_ambient_temperature - kelvin_c_offset
     thickness                       = 0._eb
     rti                             = default_rti
     setpoint                        = -1001._eb
@@ -1452,10 +1453,9 @@ continue
 
                     ! Diagnostic - check for the maximum heat release per unit volume.
                     ! First, estimate the flame length - we want to get an idea of the size of the volume over which the energy will be released
-                    f_height = flame_height(max_hrr, max_area)
-                    f_height = max (0.0_eb, f_height)
+                    f_height = flame_height(max_hrr*0.001_eb, max_area,interior_abs_pressure,interior_ambient_temperature)
 
-                    ! Now the heat release per cubic meter of the flame - we know that the size is larger than 1.0d-6 m^3 - enforced above
+                    ! Now the heat release per cubic meter of the flame - we know that the size is larger than 1.0e-6 m^3 - enforced above
                     hrrpm3 = max_hrr/(pio4*fireptr%characteristic_length**2*(fireptr%characteristic_length+f_height))
                     if (hrrpm3>4.0e6_eb) then
                         write (errormessage,5106) trim(fireptr%id),fireptr%x_position,fireptr%y_position,fireptr%z_position,hrrpm3

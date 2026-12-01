@@ -8,7 +8,7 @@ module fire_routines
 
     use cfast_types, only: detector_type, fire_type, room_type, target_type, vent_type
         
-    use cenviro, only: cp, mw_n2, mw_o2, mw_co2, mw_h2o, mw_c, mw_co, mw_hcn, mw_hcl, rhofac
+    use cenviro, only: cp, mw_n2, mw_o2, mw_co2, mw_h2o, mw_c, mw_co, mw_hcn, mw_hcl, rgas
     use cparams, only: u, l, m, q, ts, fuel, n2, o2, o2f, mxfires, mxrooms, fuel_moles, fuel_q, fuel_n2, fuel_o2, fuel_co2, &
         fuel_co, fuel_hcn, fuel_hcl, hcl, fuel_h2o, h2o, fuel_soot, co2, co, hcn, soot, ct, &
         mx_hsep, t_max, ns_mass, trigger_by_time, trigger_by_temp, trigger_by_flux, idx_tempf_trg, &
@@ -348,7 +348,7 @@ module fire_routines
             ! of air entrained to that required to produce stable stratification
             call heskestad_plume(hrr, hrr_c, fire_area, &
                 min(x_fire_position,room_width-x_fire_position), min(y_fire_position,room_depth-y_fire_position), &
-                lower_plume_height, interior_ambient_temperature, entrainment_rate)
+                lower_plume_height, roomptr%absp, t_lower, entrainment_rate)
 
             if (roomptr%mass(l)-entrainment_rate <= roomptr%vmin*roomptr%rho(l)) then
                 entrainment_rate = max(0.0_eb,roomptr%mass(l)-roomptr%vmin*roomptr%rho(l))
@@ -391,7 +391,7 @@ module fire_routines
 
         call heskestad_plume (hrr, hrr_c, fire_area, &
            min(x_fire_position,room_width-x_fire_position), min(y_fire_position,room_depth-y_fire_position), &
-            upper_plume_height, interior_ambient_temperature, entrainment_rate_upper)
+            upper_plume_height, roomptr%absp, t_lower, entrainment_rate_upper)
 
         source_o2 = roomptr%species_fraction(u,o2)
         
@@ -435,7 +435,7 @@ module fire_routines
     species_mass_rate(u,1:ns) = species_mass_rate(u,1:ns) + entrainment_rate*species_mass(l,1:ns)/xtemp
     species_mass_rate(l,1:ns) = species_mass_rate(l,1:ns) - entrainment_rate*species_mass(l,1:ns)/xtemp
     
-    end subroutine do_fire
+        end subroutine do_fire
 
 ! --------------------------- heskestad plume -------------------------------------------
 
@@ -447,16 +447,17 @@ module fire_routines
 !> \param   x (input): distance from fire to nearest wall in x direction (m)
 !> \param   y (input): distance from fire to nearest wall in y direction (m)
 !> \param   z (input): height above the base of the fire at which entrainment is calculated (m)
+!> \param   p_inf (input): compartment absolute pressure (Pa)
 !> \param   t_inf (input): ambient temperature at base of the fire (K)
 !> \param   entrainment_rate (output): net entrainment rate up to height z (kg/s)
 
-    subroutine heskestad_plume (q_t, q_c, fire_area, x, y, z, t_inf, entrainment_rate)
+    subroutine heskestad_plume (q_t, q_c, fire_area, x, y, z, p_inf, t_inf, entrainment_rate)
 
-    real(eb), intent(in) :: q_t, q_c, z, t_inf, fire_area, x, y
+    real(eb), intent(in) :: q_t, q_c, z, p_inf, t_inf, fire_area, x, y
     real(eb), intent(out) :: entrainment_rate
 
     real(eb), parameter :: cpg = cp*0.001_eb ! correlation uses different units
-    real(eb) :: d, qj, z0, z_l, deltaz, xf, factor, qstar, rho_inf
+    real(eb) :: d, qj, z0, z_l, deltaz, xf, factor, rho_inf
     real(eb) :: c1, c2
 
     ! determine which entrainment factor to use by fire position.  if we're on the wall or in the corner, entrainment is modified.
@@ -467,17 +468,16 @@ module fire_routines
     if (x<=sqrt(fire_area)*0.5_eb.or.y<=sqrt(fire_area)*0.5_eb) xf = 1.0_eb 
     if (x<=sqrt(fire_area)*0.5_eb.and.y<=sqrt(fire_area)*0.5_eb) xf = 4.0_eb
 
-    ! qstar and virtual origin correlation are based on total HRR
+    ! virtual origin correlation is based on total HRR
     qj = 0.001_eb*q_t*xf
     if (z>0.0_eb.and.qj>0.0_eb) then
         d = sqrt(fire_area*xf/pio4)
-        rho_inf = rhofac/t_inf
-        qstar = qj/(rho_inf*cpg*t_inf*gsqrt*d**(2.5_eb))
-        z0 = d*(-1.02_eb + 1.4_eb*qstar**0.4_eb)
+        rho_inf = p_inf/(rgas*t_inf)
+        z0 = -1.02_eb*d + 0.083_eb*qj**0.4_eb
 
         ! entrainment is based on convective HRR and the mean flame height
+        z_l = flame_height(qj,fire_area,p_inf,t_inf)
         qj = 0.001_eb*q_c*xf
-        z_l = max(0.0001_eb,d*(-1.02_eb + 3.7*qstar**0.4_eb))
         if (z>z_l) then
             factor = 1.0_eb
             deltaz = max(0.0001_eb, z-z0)
@@ -809,11 +809,14 @@ module fire_routines
 
 !> \param   hrr (input): fire size (W)
 !> \param   fire_area (input): area of the base of the fire (m^2)
+!> \param   p_inf (input): ambient pressure (Pa)
+!> \param   t_inf (input): ambient temperature (K)
 
-    real(kind=eb) function flame_height (hrr, fire_area)
+    real(kind=eb) function flame_height (hrr, fire_area,p_inf,t_inf)
 
-    real(eb), intent(in) :: hrr, fire_area
-    real(eb)  :: f_height
+    real(eb), intent(in) :: hrr, fire_area,p_inf,t_inf
+    real(eb)  :: rho_inf,a
+    real(eb), parameter :: dhcor3 = 3100._eb**3
 
     real(eb) :: d
 
@@ -821,13 +824,13 @@ module fire_routines
         flame_height = 0.0_eb
     else
         if (fire_area<=0._eb) then
-            d = pio4*0.2_eb**2
+            d = 0.2_eb
         else
             d = sqrt(4.0_eb*fire_area/pi)
         end if
-        f_height = -1.02_eb*d + 0.235_eb*(hrr/1.0e3_eb)**0.4_eb
-        f_height = max (0.01_eb, f_height)
-        flame_height = f_height
+        rho_inf = p_inf/(rgas*t_inf)
+        a = 15.6_eb*(cp*0.001_eb*t_inf/(grav_con*rho_inf**2*dhcor3))**0.2_eb
+        flame_height = max(0.001_eb,-1.02_eb * d + a * hrr**0.4_eb)
     end if
     
     end function flame_height
@@ -886,10 +889,10 @@ module fire_routines
             tu = roomptr%temp(u)
             tl = roomptr%temp(l)
             zfire = fireptr%z_position + fireptr%z_offset
-            xdistance = x - fireptr%x_position
-            if (abs(xdistance)<=mx_hsep) xdistance = 0.0_eb
-            ydistance = y - fireptr%y_position
-            if (abs(ydistance)<=mx_hsep) ydistance = 0.0_eb
+            xdistance = abs(x - fireptr%x_position)
+            if (xdistance<=mx_hsep) xdistance = 0.0_eb
+            ydistance = abs(y - fireptr%y_position)
+            if (ydistance<=mx_hsep) ydistance = 0.0_eb
             zlayer = roomptr%depth(l)
             zceil = roomptr%cheight
             r = sqrt(xdistance**2 + ydistance**2)
@@ -906,11 +909,11 @@ module fire_routines
                 distance = r
             end if
             ! first calculate plume temperature at desired location
-            call get_plume_temp_and_velocity (hrr, chirad, area, tu, tl, zfire, zlayer, z, r, tplume, vplume)
+            call get_plume_temp_and_velocity (hrr, chirad, area, roomptr%absp, tu, tl, zfire, zlayer, z, r, tplume, vplume)
             ! include ceiling jet effects if desired location is in the ceiling jet
-            call get_plume_temp_and_velocity (hrr, chirad, area, tu, tl, zfire, zlayer, zceil, 0.0_eb, &
+            call get_plume_temp_and_velocity (hrr, chirad, area, roomptr%absp, tu, tl, zfire, zlayer, zceil, 0.0_eb, &
                 tplume_ceiling, vplume_ceiling)
-            call get_ceiling_jet_temp_and_velocity(hrr, tu, tl, tplume_ceiling, zfire, zlayer, zceil, z, distance, r, &
+            call get_ceiling_jet_temp_and_velocity(hrr, roomptr%absp, tu, tl, tplume_ceiling, zfire, zlayer, zceil, z, distance, r, &
                 hall_width, tcj, vcj)
 
             tg = max(tg,tplume,tcj)
@@ -944,12 +947,11 @@ module fire_routines
 !> \param   tcj (output): temperature at height zin and radius r (K)
 !> \param   vcj (output): velocity at height zin and radius r or distance xin (m/s)
 
-    subroutine get_ceiling_jet_temp_and_velocity (hrr, tu, tl, tplume, zfire, zlayer, zceil, zin, xin, r, w, tcj, vcj)
+    subroutine get_ceiling_jet_temp_and_velocity (hrr, p_inf, tu, tl, tplume, zfire, zlayer, zceil, zin, xin, r, w, tcj, vcj)
 
-    real(eb), intent(in) :: hrr, tu, tl, tplume, zfire, zlayer, zceil, zin, xin, r, w
+    real(eb), intent(in) :: hrr, p_inf, tu, tl, tplume, zfire, zlayer, zceil, zin, xin, r, w
     real(eb), intent(out) :: tcj, vcj
 
-    real(eb), parameter :: cpg = cp*0.001_eb ! correlation uses different units
     real(eb), parameter :: deltaT_0star_at_p2 = (0.225_eb+0.27_eb*0.2_eb)**(-4._eb/3._eb)
     real(eb) :: t_inf, t_layer, rho_inf, qstar_h, h, delta_cj
 
@@ -973,7 +975,7 @@ module fire_routines
         else
             t_inf = tu
         end if
-        rho_inf = rhofac/t_inf
+        rho_inf = p_inf/(rgas*t_inf)
 
         !ceiling jet thickness
         if (r/h>=0.26_eb) then
@@ -997,7 +999,7 @@ module fire_routines
             end if
 
             ! ceiling jet velocity
-            qstar_h = (hrr*0.001_eb)/(rho_inf*cpg*t_inf*gsqrt*h**2.5_eb)
+            qstar_h = hrr/(rho_inf*cp*t_inf*gsqrt*h**2.5_eb)
             if (r/h<=0.17_eb) then
                 vcj = gsqrt*sqrt(h)*qstar_h**onethird*3.61_eb
             else
@@ -1030,13 +1032,13 @@ module fire_routines
 !> \param   tplume (output): plume temperature at height zin and radius r (K)
 !> \param   uplume (output): plume velocity at height zin and radius r (m/s)
 
-    subroutine get_plume_temp_and_velocity (hrr, chirad, area, tu, tl, zfire, zlayer, zin, r, tplume, uplume)
+    subroutine get_plume_temp_and_velocity (hrr, chirad, area, p_inf,tu, tl, zfire, zlayer, zin, r, tplume, uplume)
 
-    real(eb), intent(in) :: hrr, chirad, area, tu, tl, zfire, zlayer, zin, r
+    real(eb), intent(in) :: hrr, chirad, area, p_inf, tu, tl, zfire, zlayer, zin, r
     real(eb), intent(out) :: tplume, uplume
 
     real(eb), parameter :: cpg = cp*0.001_eb ! correlation uses different units
-    real(eb) :: t_inf, rho, hrr_c, qstar, z0, z0_prime, z_flame, deltaz, d, t_excess, sigma_deltat, sigma_u, u_max
+    real(eb) :: t_inf, rho, hrr_c, hrr_kw, z0, z0_prime, z_flame, deltaz, d, t_excess, sigma_deltat, sigma_u, u_max
 
     ! default is for temperature to be the layer temperature at the desired location
     if (zin<=zlayer) then
@@ -1048,7 +1050,8 @@ module fire_routines
 
     ! for the algorithm to work, there has to be a fire, two layers, and a target point above the fire
     if (hrr>0.0_eb.and.tu>=tl.and.zin-zfire>=0.0_eb) then
-        hrr_c = hrr*(1.0_eb - chirad)*0.001_eb
+        hrr_kw = hrr*0.001_eb
+        hrr_c = hrr_kw*(1.0_eb - chirad)
         d = sqrt(area/pio4)
 
         if (zfire<=zlayer) then
@@ -1057,20 +1060,19 @@ module fire_routines
             t_inf = tu
         end if
 
-        rho = rhofac/t_inf
-        qstar = (hrr*0.001_eb)/(rho*cpg*t_inf*gsqrt*d**2.5_eb)
-        z0 = d*(-1.02_eb+1.4_eb*qstar**0.4_eb)
-        z_flame = max(0.1_eb,d*(-1.02_eb+3.7_eb*qstar**0.4_eb))
+        z0 = -1.02_eb*d + 0.083_eb*hrr_kw**0.4_eb
+        z_flame = flame_height(hrr_kw,area,p_inf,t_inf)
 
         ! plume temperature
         if (zfire<=zlayer.and.zin>zlayer) then
             ! fire is in lower and and target point is in upper layer
             z0_prime = zlayer-(tu/tl)**0.6_eb * (zlayer-z0)
-            rho = rhofac/tu
+            rho = p_inf/(rgas*tu)
             deltaz = max(0.1_eb,zin-zfire-z0_prime)
             t_excess = min(t_max,9.1_eb*(tu/(grav_con*cpg**2*rho**2))**onethird * hrr_c**twothirds * deltaz**(-fivethirds))
         else
             ! fire and target point are both in the same layer
+            rho = p_inf/(rgas*t_inf)
             deltaz = max(0.1_eb,zin-zfire-z0)
             t_excess = min(t_max,9.1_eb*(t_inf/(grav_con*cpg**2*rho**2))**onethird * hrr_c**twothirds * deltaz**(-fivethirds))
         end if
@@ -1201,7 +1203,7 @@ module fire_routines
         smv_xfire(i) = fireptr%x_position
         smv_yfire(i) = fireptr%y_position
         smv_zfire(i) = fireptr%z_position + fireptr%z_offset
-        f_height = flame_height (fireptr%qdot_actual, fireptr%firearea)
+        f_height = flame_height (fireptr%qdot_actual, fireptr%firearea,roominfo(fireptr%room)%absp,roominfo(fireptr%room)%temp(l))
         smv_qdot(i) = fireptr%qdot_actual
         smv_height(i) = f_height
         smv_room(i) = fireptr%room

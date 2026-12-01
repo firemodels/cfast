@@ -293,20 +293,20 @@ A fire pumps mass and energy from the lower layer into the upper layer. The vert
 
 \subsection{Unobstructed Plumes}
 
-The plume mass entrainment, $\dme(z)$, at a height $z$ above the base of the fire is estimated using Heskestad's correlation~\cite{Heskestad:2002}:
+The plume mass entrainment, $\dme(z)$, at a height $z$ above the base of the fire is estimated using Heskestad's correlation~\cite{Heskestad:1983}:
 \be
    \dme(z) = 0.196 \, \left( \frac{g \, \rho_\infty^2}{\cp \, T_\infty} \right)^{1/3} \, \dQ_{\mathrm{c}}^{1/3} \; \left( z - z_0 \right)^{5/3} \;
    \left( 1 + \frac{2.9 \, \dQ_{\mathrm{c}}^{2/3}}{ \left( \sqrt{g} \, \cp \, \rho_\infty \, T_\infty \right)^{2/3} \, (z-z_0)^{5/3}} \right) \label{mdot_e}
 \ee
 where $z_0$ is a virtual origin defined as
 \be
-   \frac{z_0}{D} = -1.02 + 1.4 \, \dQ^{* \, 2/5} \quad ; \quad \dQ^* = \frac{\dQ}{\rho_\infty \, \cp \, T_\infty \, \sqrt{g \, D} \, D^2} \label{virtual_origin}
+  z_0 = -1.02 \, D + 0.083 \, \dQ^{2/5} \quad \label{virtual_origin}
 \ee
-Note that the virtual origin is defined in terms of the total heat release rate of the fire, $\dQ$. Equation~(\ref{mdot_e}) is recommended above the mean flame height, $L$. Below the flame height, Heskestad~\cite{Heskestad:2002} recommends the following:
+Note that the virtual origin is defined in terms of the total heat release rate of the fire, $\dQ$. Equation~(\ref{mdot_e}) is recommended above the mean flame height, $L$. Below the flame height, Heskestad~\cite{Heskestad:1983} recommends the following:
 \be
-  \dme(z) = \dme(L) \, \frac{z}{L} \quad ; \quad \frac{L}{D} = -1.02 + 3.7 \, \dQ^{* \, 2/5} \label{flame_height}
+  \dme(z) = \dme(L) \, \frac{z}{L} \quad ; \quad L = -1.02 \, D + 15.6 \left[\frac{\cp \, T_\infty}{g \, \rho_\infty^2 \left( \frac{\Delta H_c}{r} \right)^3} \right]^{1/5} \, \dQ^{2/5} \label{flame_height}
 \ee
-where the mean flame height is defined as the distance from the fuel source to the top of the visible flame where the intermittency is 0.5.  A flame intermittency of 0.5 means that the visible flame is above the mean 50~\% of the time and below the mean 50~\% of the time.
+where the mean flame height is defined as the distance from the fuel source to the top of the visible flame where the intermittency is 0.5.  A flame intermittency of 0.5 means that the visible flame is above the mean 50~\% of the time and below the mean 50~\% of the time. The term $\frac{\Delta H_c}{r}$ is the energy released per mass of air consumed and is taken as 3,100~\unit{kJ/kg}~\cite{Heskestad:1983}.
 
 \subsection{Wall and Corner Plumes}
 
@@ -329,7 +329,7 @@ Rearranging terms yields a limit on the mass entrainment:
 \section{Plume Temperature and Velocity}
 \label{sec:Plume_Temp_Velocity}
 
-The centerline plume temperature rise, $\Delta T_0(z)$, and velocity, $u_0(z)$, at a height $z$ above the base of the fire is estimated using Heskestad's correlations~\cite{Heskestad:2002}:
+The centerline plume temperature rise, $\Delta T_0(z)$, and velocity, $u_0(z)$, at a height $z$ above the base of the fire is estimated using Heskestad's correlations~\cite{Heskestad:1984}:
 \be
    \Delta T_0(z) = \min \left[ 900 \; \mathrm{K} \; , \; 9.1 \, \left( \frac{T_\infty}{g \, \cp^2 \, \rho_\infty^2} \right)^{1/3} \, \dQ_{\mathrm{c}}^{2/3} \, (z-z_0)^{-5/3} \right]  \label{plume_temperature}
 \ee
@@ -343,13 +343,13 @@ where the virtual origin, $z_0$, is defined in Eq.~(\ref{virtual_origin}). It is
 \be
    u(r,z) = u_0(z) \, \exp \left[ -\left( \frac{r}{\sigma_u} \right)^2 \right] \quad ; \quad \sigma_u \approx 1.1 \, \sigma_{\Delta T} \label{plume_velocity2}
 \ee
-Inside the flame volume no correction is made to $\Delta T_0(z)$. Note that the maximum plume temperature rise of 900~K is suggested by Heskestad~\cite{Heskestad:2002}. It is also suggested that the maximum centerline plume velocity is reached when the plume temperature rise is 650~K, and is a weak function of the convective HRR:
+Inside the flame volume no correction is made to $\Delta T_0(z)$. Note that the maximum plume temperature rise of 900~K is suggested by Heskestad~\cite{Heskestad:1984}. It is also suggested that the maximum centerline plume velocity is reached when the plume temperature rise is 650~K, and is a weak function of the convective HRR:
 \be
    u_{0,\max} = 2.2 \left( \frac{g^{2/5}}{T_\infty^{2/5} \, (\cp \, \rho_\infty)^{1/5} } \right) \, \left( 650 \, \dQ_{\mathrm{c}} \right)^{1/5}
 \ee
 Note that if the velocity is expressed in units of \unit{m/s} and the convective HRR in kW, then $u_{0,\max} \approx 2 \; \dQ_{\mathrm{c}}^{1/5}$.
 
-Above the interface between the hot upper layer and the cooler lower layer, the temperature and density of the entrained air is significantly different than that of the lower layer. To account for this, the plume temperature correlation~\cite{Heskestad:2002} is modified for values of $z$ greater than the interface height, $z_{\mathrm{I}}$, measured from the base of the fire:
+Above the interface between the hot upper layer and the cooler lower layer, the temperature and density of the entrained air is significantly different than that of the lower layer. To account for this, the plume temperature correlation~\cite{Heskestad:1984} is modified for values of $z$ greater than the interface height, $z_{\mathrm{I}}$, measured from the base of the fire:
 \be
    \Delta T_0(z) = 9.1 \, \left( \frac{\Tu}{g \, \cp^2 \, \rho_{\mathrm{u}}^2} \right)^{1/3} \, \dQ_{\mathrm{c}}^{2/3} \, (z-z_0')^{-5/3}  \quad ; \quad z>z_{\mathrm{I}}  \label{plume_temperature_upper}
 \ee
@@ -575,7 +575,7 @@ Radiation heat transfer is calculated between the ceiling, floor, wall layers, a
 \item The wall and gas layer temperatures are assumed to change slowly over the duration of the time step of the governing equations.
 \item The fire is assumed to radiate uniformly in all directions emitting a fraction, $\chi_{\mathrm{r}}$, of the total heat release rate.  This radiation is assumed to originate from a single point.  Radiation feedback to the fire and radiation from the plume is not modeled in the radiation exchange algorithm.
 \item The radiation emitted is assumed to be diffuse and gray.  In other words, the radiant fluxes emitted are independent of direction and wavelength. At a solid surface, the emittance, $\epsilon$, absorptance, $\alpha$, and reflectance, $\rho$, are related via $\epsilon = \alpha = 1 - \rho$. In the gas phase, the emittance, $\epsilon$, absorptance, $\alpha$, and transmittance, $\tau$, are related via $\epsilon = \alpha = 1 - \tau$.
-\item Rooms or compartments are assumed to be rectangular boxes.  Each wall is either perpendicular or parallel to every other wall.  Radiation transfer through vent openings is lost from the room.
+\item Rooms or compartments are assumed to be rectangular boxes.  Each wall is either perpendicular or parallel to every other wall.  Vent openings are ignored and considered as part of the associated segment.
 \end{itemize}
 
 % define commands for qin and qout to make it easier to change/improve notation

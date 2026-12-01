@@ -1313,7 +1313,7 @@ def check_adiabatic_convection_coefficients():
         ({ENERGY: 0, TIME: 0, LENGTH: 0, TEMPERATURE: 0}, 10.0, "W/(m² °C)"),
         ({ENERGY: 1, TIME: 0, LENGTH: 0, TEMPERATURE: 0}, 10.0, "W/(m² °C)"),
         ({ENERGY: 3, TIME: 2, LENGTH: 3, TEMPERATURE: 2},
-         10.0 * 3600.0 * 0.3048 ** 2 * (5.0 / 9.0) / 1054.35, "BTU/(h ft² °F)"),
+         10.0 * 3600.0 * 0.3048 ** 2 * (5.0 / 9.0) / 1055.06, "BTU/(h ft² °F)"),
     ]
     try:
         for indices, expected, label in scenarios:
@@ -2085,7 +2085,7 @@ def check_derived_unit_input_files():
                     for tab in tabs:
                         assert tab.setpoint_label.text() == f"Setpoint ({unit_label(kind)}):"
                         if profile == "English":
-                            expected = 212.0 if criterion == "TEMPERATURE" else 5000 * 0.3048 ** 2 / 1054.35
+                            expected = 212.0 if criterion == "TEMPERATURE" else 5000 * 0.3048 ** 2 / 1055.06
                             assert math.isclose(float(tab.setpoint_edit.text()), expected)
 
                     # Write exactly what Save writes, then read the actual input file.

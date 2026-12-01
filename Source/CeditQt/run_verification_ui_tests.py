@@ -1923,8 +1923,8 @@ def check_pound_mass_units():
             (MASS_FRACTION, "lbm/lbm", 1.0),
             (MASS_LOSS, "lbm/s", 0.4535924),
             (DENSITY, "lbm/ft3", 0.4535924 / 0.3048 ** 3),
-            (HOC, "BTU/lbm", 1.05435 / 0.4535924),
-            (SPECIFIC_HEAT, "BTU/(lbm F)", 1.05435 / (0.4535924 * 5 / 9)),
+            (HOC, "BTU/lbm", 1.05506 / 0.4535924),
+            (SPECIFIC_HEAT, "BTU/(lbm F)", 1.05506 / (0.4535924 * 5 / 9)),
             (SPECIFIC_EXTINCTION, "ft2/lbm", 0.3048 ** 2 / 0.4535924),
         ):
             for spelling in (label, label.replace("lbm", "lb")):

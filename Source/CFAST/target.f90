@@ -198,7 +198,9 @@ module target_routines
                 svect(2) = targptr%center(2) - fireptr%y_position
                 !zfire = fireptr%z_position + fireptr%z_offset
                 ! This is fire radiation at 1/3 the height of the fire (bounded by the ceiling height)
-                f_height = flame_height (fireptr%qdot_actual,fireptr%firearea)
+                f_height = flame_height (fireptr%qdot_actual,fireptr%firearea,roomptr%absp,roomptr%temp(l))
+                if (itarg==20) write(*,*) 'fh:',fireptr%qdot_actual,fireptr%firearea,roomptr%absp,roomptr%temp(l),f_height
+                
                 if (f_height + (fireptr%z_position + fireptr%z_offset)>roomptr%cheight) then
                     zfire = (fireptr%z_position + fireptr%z_offset) + &
                         (roomptr%cheight- (fireptr%z_position + fireptr%z_offset))/3.0_eb
@@ -361,6 +363,7 @@ module target_routines
 
     ! store fluxes for printout
     do i = front,back
+       if (itarg==20 .and. i==front) write(*,*) 'qt:',qtfflux(i),qtgflux(i),qtwflux(i),qtcflux(i),temis*sigma*ttarg(i)**4
         targptr%flux_fire(i) = temis*qtfflux(i)
         targptr%flux_gas(i) = temis*qtgflux(i)
         targptr%flux_surface(i) = temis*qtwflux(i)
@@ -372,8 +375,10 @@ module target_routines
             targptr%flux_convection(i) + targptr%flux_target(i)
 
         call convective_flux (iw,tg,targptr%surface_temperature,q1g)
+        if (itarg==20 .and. i==front) write(*,*) 'tg ts:',tg,targptr%surface_temperature
         targptr%flux_convection_gauge = q1g
         targptr%flux_target_gauge(i) = -temis*sigma*targptr%surface_temperature**4
+        if (itarg==20 .and. i==front) write(*,*) targptr%flux_fire(i),targptr%flux_gas(i),targptr%flux_surface(i),targptr%flux_target_gauge(i)
         targptr%flux_radiation_gauge(i) = targptr%flux_fire(i) + targptr%flux_gas(i) + targptr%flux_surface(i) + &
             targptr%flux_target_gauge(i)
         targptr%flux_net_gauge(i) = targptr%flux_fire(i) + targptr%flux_gas(i) + targptr%flux_surface(i) + &

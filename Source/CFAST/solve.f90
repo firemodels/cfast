@@ -1060,7 +1060,7 @@ module solve_routines
             xmid = xmax*0.5_eb
             ymax = roomptr%cdepth
             ymid = ymax*0.5_eb
-            zmax = roomptr%z1
+            zmax = roomptr%cheight
 
             ! ceiling
             roomptr%wall_center(1,1) = xmid

@@ -105,7 +105,7 @@ BASE_UNITS: dict[str, list[BaseUnit]] = {
         BaseUnit("kJ", 1000.0),
         BaseUnit("J", 1.0),
         BaseUnit("MJ", 1000000.0),
-        BaseUnit("BTU", 1054.35),
+        BaseUnit("BTU", 1055.06),
         BaseUnit("cal", 4.184),
     ],
     SMOKE: [

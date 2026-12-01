@@ -664,8 +664,8 @@ module isosurface
 
     do i = 1, n_iso
         isoptr => isoinfo(i)
-
-        levelsf(1) = real(isoptr%value-273.15_eb,fb)
+   
+        levelsf(1) = real(isoptr%value-kelvin_c_offset,fb)
         roomnum = isoptr%roomnum
         roomptr => roominfo(roomnum)
         ibar = roomptr%ibar
@@ -679,7 +679,7 @@ module isosurface
                 do kk = 0, kbar
                     zz = roomptr%zplt(kk) - roomptr%z0
                     call get_gas_temp_and_velocity(roomnum,xx,yy,zz,tgas,vgas)
-                    isodataf(ii+1,jj+1,kk+1) = real(tgas-273.15_eb,fb)
+                    isodataf(ii+1,jj+1,kk+1) = real(tgas-kelvin_c_offset,fb)
                 end do
             end do
         end do

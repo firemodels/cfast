@@ -15,7 +15,7 @@ CFAST input files are best created and run using the input editor CEdit. Sample 
 \label{primary_screen}
 \label{Figure 1.1}
 \end{figure}
-The simple test case can be run from the program window by clicking on the ``Run'' button. The case should finish in a few seconds. To verify that the installation has been done correctly, the output of the model should appear as shown in Fig.~\ref{Run_Model}.
+The simple test case can be run from the program window by clicking on the ``Run'' button. The case should finish in a few seconds. To verify that the installation has been done correctly, the output of the model should appear as shown in Fig.~\ref{Run_Model}. Instructions for running CFAST from a command prompt can be found in Appendix~\ref{app:command_line}.
 \begin{figure}[h!]
 \includegraphics[width=6.5in]{SCRIPT_FIGURES/Standard_Output}
 \caption[The Standard CFAST Output Screen]{The Standard CFAST Output Screen.}
@@ -65,3 +65,5 @@ When migrating a version 7 input file to CFAST 8 beta, review the following chan
 \noindent\textbf{Post-run statistics (\texttt{OUTP}).} Version 7 statistical requests using parameters such as \ct{ID}, \ct{TYPE}, \ct{FIRST_DEVICE}, and \ct{FIRST_MEASUREMENT} are no longer supported. Remove these requests and calculate the desired statistics from the spreadsheet results. The current \ct{OUTP} group accepts only \ct{SPREADSHEET_OUTPUT} and \ct{FYI}; see Sec.~\ref{info:OUTP}.
 
 \noindent\textbf{Fire chemistry and output units.} Specify the fuel atom counts explicitly; an empty fuel molecule is now an input error. The current default \ct{RADIATIVE_FRACTION} is 0.35, whereas earlier namelist readers used zero. Spreadsheet gas concentrations now use mole fractions (\ct{mol_frac}); older output files labeled \texttt{mol \%} contain percentages. Divide those percentage values by 100 to compare them with current mole fractions, and check the units row when updating post-processing scripts.
+
+\noindent\textbf{Smoke detection.} Inputs for different smoldering and flaming extinction have been removed.

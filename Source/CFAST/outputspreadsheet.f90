@@ -1196,8 +1196,9 @@ module spreadsheet_routines
     case ('Flame Height')
         do i = 1,n_fires
             fireptr => fireinfo(i)
+            roomptr => roominfo(fireptr%room)
             if (fireptr%id==device) then
-                f_height = flame_height (fireptr%qdot_actual,fireptr%firearea)
+                f_height = flame_height (fireptr%qdot_actual,fireptr%firearea,roomptr%absp,roomptr%temp(l))
                 call ssaddtolist (position,f_height,outarray)
             end if
         end do
@@ -1583,7 +1584,8 @@ module spreadsheet_routines
     if (n_fires/=0) then
         do i = 1, n_fires
             fireptr => fireinfo(i)
-            f_height = flame_height (fireptr%qdot_actual,fireptr%firearea)
+            roomptr => roominfo(fireptr%room)
+            f_height = flame_height (fireptr%qdot_actual,fireptr%firearea,roomptr%absp,roomptr%temp(l))
             call ssaddtolist (position,fireptr%qdot_actual/1000.,outarray)
             call ssaddtolist (position,f_height,outarray)
             call ssaddtolist (position,fireptr%z_position+fireptr%z_offset,outarray)

@@ -8,7 +8,7 @@ module hflow_routines
     
     use cfast_types, only: room_type, vent_type
     
-    use cenviro, only: cp, rhofac
+    use cenviro, only: cp,rgas
     use cparams, only: l, u, m, q, mxrooms, mxhvents, mxfslab, deltatemp_min
     use diag_data, only: dbtime, residual_debug_print
     use option_data, only: option, on
@@ -45,7 +45,7 @@ module hflow_routines
     real(eb) :: denl(2), denu(2), tu(2), tl(2)
     real(eb) :: rslab(mxfslab), tslab(mxfslab), yslab(mxfslab),xmslab(mxfslab), qslab(mxfslab)
     real(eb) :: cslab(mxfslab,ns),pslab(mxfslab,ns)
-    real(eb) :: fraction, height, width
+    real(eb) :: fraction, height, width, p_inf
     integer :: islab, i, iroom1, iroom2, ik, nslab
     real(eb) :: yvbot, yvtop, avent
     integer :: position
@@ -81,7 +81,7 @@ module hflow_routines
         ventptr%ytop_slab(1:mxfslab) = 0.0_eb
 
         ! setup data structures for from and to room
-        call get_wall_flow_variables(iroom1,iroom2,zflor,zceil,zlay,pflor,denl,denu,conl,conu,tl,tu)
+        call get_wall_flow_variables(iroom1,iroom2,zflor,zceil,zlay,pflor,denl,denu,conl,conu,p_inf,tl,tu)
 
         ! convert vent dimensions to absolute dimensions
         yvbot = ventptr%sill + zflor(1)
@@ -116,7 +116,7 @@ module hflow_routines
 
             !  calculate entrainment type mixing at the vents
 
-            call spill_plume(dirs12,yslab,width,xmslab,nslab,tu,tl,cp,zlay,conl,conu,pmix,yvbot,yvtop,uflw3,vsas(1,i))
+            call spill_plume(dirs12,yslab,width,xmslab,nslab,p_inf,tu,tl,cp,zlay,conl,conu,pmix,yvbot,yvtop,uflw3,vsas(1,i))
 
             ! sum flows from both rooms for each layer and type of product
             ! (but only if the room is an inside room)
@@ -160,7 +160,7 @@ module hflow_routines
     real(eb) :: denl(2), denu(2), tu(2), tl(2)
     real(eb) :: rslab(mxfslab), tslab(mxfslab), yslab(mxfslab),xmslab(mxfslab), qslab(mxfslab)
     real(eb) :: cslab(mxfslab,ns),pslab(mxfslab,ns)
-    real(eb) :: height, width
+    real(eb) :: height, width, p_inf
     integer :: islab, i, iroom1, iroom2, nslab
     real(eb) :: yvbot, yvtop, avent
 
@@ -188,7 +188,7 @@ module hflow_routines
         ventptr%ytop_slab(1:mxfslab) = 0.0_eb
 
         ! setup data structures for from and to room
-        call get_wall_flow_variables(iroom1,iroom2,zflor,zceil,zlay,pflor,denl,denu,conl,conu,tl,tu)
+        call get_wall_flow_variables(iroom1,iroom2,zflor,zceil,zlay,pflor,denl,denu,conl,conu,p_inf,tl,tu)
 
         ! convert vent dimensions to absolute dimensions
         yvbot = ventptr%sill + zflor(1)
@@ -255,10 +255,10 @@ module hflow_routines
 !> \param   uflw3(i,1:3,j) (output): mass, enthalpy, and species flows to upper (j=2) or lower (j=1) layer of room i
 !> \param   vsas (output): mixing flow mass from upper layer due to entrainment
 
-    subroutine spill_plume (dirs12,yslab,width,xmslab,nslab,tu,tl,cp,zlay,conl,conu,pmix,yvbot,yvtop,uflw3,vsas)
+    subroutine spill_plume (dirs12,yslab,width,xmslab,nslab,p_inf,tu,tl,cp,zlay,conl,conu,pmix,yvbot,yvtop,uflw3,vsas)
 
     integer, intent(in) :: dirs12(10), nslab
-    real(eb), intent(in) :: yslab(10), xmslab(10), tu(2), tl(2), cp, zlay(2), conl(ns,2), conu(ns,2), yvbot, yvtop, width
+    real(eb), intent(in) :: yslab(10), xmslab(10), p_inf, tu(2), tl(2), cp, zlay(2), conl(ns,2), conu(ns,2), yvbot, yvtop, width
     real(eb), intent(out) :: uflw3(2,ns+2,2), vsas(2), pmix(ns)
 
     integer :: iprod, i , ifrom, ito
@@ -309,7 +309,7 @@ module hflow_routines
                         ! into upper
                         if (tu(ifrom)>tl(ito).and.xmslab(i)/=0.0_eb) then
                             zd = max(0.0_eb,zlay(ito)-max(yvbot,zlay(ifrom)))
-                            call poreh_plume (tu(ifrom),tl(ito),xmslab(i),zd,width,uflw3(ito,m,u))
+                            call poreh_plume (p_inf, tu(ifrom),tl(ito),xmslab(i),zd,width,uflw3(ito,m,u))
                             uflw3(ito,m,l) = -uflw3(ito,m,u)
                             vsas(ito) = uflw3(ito,m,u)
                         end if
@@ -322,7 +322,7 @@ module hflow_routines
                             ! need to re-work distance zd for both into upper and into upper case.
                             ! the above doesn't work for all cases
                             zd = min(yvtop,zlay(ifrom)) - max(zlay(ito),yvbot)
-                            call poreh_plume (tu(ito),tl(ifrom),xmslab(i),zd,width,uflw3(ito,m,l))
+                            call poreh_plume (p_inf, tu(ito),tl(ifrom),xmslab(i),zd,width,uflw3(ito,m,l))
 
                             ! the following factor (0.25 as of 10/1/93) now multiplies the lower layer entrainment
                             !    to try to approximate the reduced kelvin-helmholz type mixing.
@@ -351,6 +351,7 @@ module hflow_routines
 !> \brief   vent jet plumes are assumed to be spill plumes from poreh, et. al., Fire Safety Journal, 30:1-19, 1998.
 !>          at the moment, we do this by flow slab consistent with the original method that used mccaffrey's plume
 
+!> \param   p_inf (input): pressure in the from room (Pa)
 !> \param   tu (input): upper layer temperature in the from room (K)
 !> \param   tl (input): lower layer temperature in the to room (K)
 !> \param   mdot (input): mass flow, from room --> to room (kg/s)
@@ -358,15 +359,15 @@ module hflow_routines
 !> \param   z (input): height over which entrainment takes place (m)
 !> \param   entrainment_rate (output): mass entrained (output) (kg/s)
 
-    subroutine poreh_plume (tu, tl, mdot, z, w, entrainment_rate)
+    subroutine poreh_plume (p_inf, tu, tl, mdot, z, w, entrainment_rate)
 
-    real(eb), intent(in) :: tu, tl, mdot, z, w
+    real(eb), intent(in) :: p_inf, tu, tl, mdot, z, w
     real(eb), intent(out) :: entrainment_rate
 
     real(eb) :: hdot, rhol
 
     hdot = cp*(tu-tl)*mdot
-    rhol = rhofac/tl
+    rhol = p_inf/(rgas*tl)
     entrainment_rate = 0.44_eb * (tl/tu)**twothirds * (grav_con*rhol**2/(cp*tl))**onethird * hdot**onethird * w**twothirds * z
 
     end subroutine poreh_plume
@@ -609,14 +610,16 @@ module hflow_routines
 !> \param   denu (output): density of upper layer (kg/m**3)
 !> \param   conl (output): concentration of lower layer for each product (unit of product/kg of layer)
 !> \param   conu (output): concentration of upper layer for each product (unit of product/kg of layer)
-!> \param   tl (output): temperature of lower layer (K)
+!> \param   p_inf (output): pressure in the from room (Pa)
+!> \param   tl (output): temperature of lower layer (K)  
 !> \param   tu (output): temperature of upper layer (K)
 
-    subroutine get_wall_flow_variables(from_room,to_room,zflor,zceil,zlay,pflor,denl,denu,conl,conu,tl,tu)
+    subroutine get_wall_flow_variables(from_room,to_room,zflor,zceil,zlay,pflor,denl,denu,conl,conu,p_inf,tl,tu)
 
     integer, intent(in) :: from_room, to_room
     real(eb), intent(out) :: conl(ns,2), conu(ns,2)
     real(eb), intent(out) :: zflor(2), zceil(2), zlay(2), pflor(2), denl(2), denu(2), tl(2), tu(2)
+    real(eb), intent(out) :: p_inf
 
     integer :: iprod, ip, room_index(2), iroom, i
 
@@ -628,6 +631,7 @@ module hflow_routines
     do i = 1, 2
         iroom = room_index(i)
         roomptr=>roominfo(iroom)
+        if (i==2) p_inf = roomptr%absp
         zceil(i) = roomptr%z1
         zlay(i) = roomptr%depth(l)
         tu(i) = roomptr%temp(u)

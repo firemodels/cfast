@@ -14,11 +14,9 @@ module conduction_routines
 
     private
 
-    public conduction, conductive_flux, cylindrical_conductive_flux
+    public conduction, conductive_flux
 
     contains
-
-! --------------------------- conduction -------------------------------------------
 
 !> \brief   interface between calculate_residuals and the conduction calculation. for each active wall surface in each routine this
 !>          routine calculates the residual function
@@ -34,16 +32,12 @@ module conduction_routines
     integer, intent(in) :: update
     real(eb), intent(in) :: dt, fluxes_total(mxrooms,nwal)
     real(eb), intent(out) :: delta(*)
-
     real(eb) :: tgrad(2), vtgrad(4*mxrooms), wtemps(nnodes), walldx(nnodes)
-
     real(eb) :: twint, twext, tgas, wfluxin, wfluxout
     real(eb) :: k_w(mxslb), c_w(mxslb), rho_w(mxslb)
     integer :: nslab_w, n_nodes(mxslb+1)
     integer :: ibeg, iend, iw, iroom, iwall, icond, iweq, iwb
-
     type(room_type), pointer :: roomptr
-
     integer, dimension(nwal) :: irevwc = (/2,1,3,4/)
 
     ! solve conduction problem for all walls
@@ -84,7 +78,7 @@ module conduction_routines
             wtemps = roomptr%t_profile(1:nnodes,iwall)
             walldx = roomptr%walldx(1:nnodes,iwall)
             call conductive_flux (update,twint,twext,dt,k_w,c_w,rho_w, &
-                wtemps,walldx,n_nodes,nslab_w,wfluxin,wfluxout,iwb,tgrad)
+                wtemps,walldx,n_nodes,nslab_w,wfluxin,wfluxout,iwb,tgrad,1)
             roomptr%t_profile(1:nnodes,iwall) = wtemps
             ! store wall gradient
             vtgrad(iw) = tgrad(2)
@@ -108,7 +102,6 @@ module conduction_routines
 
     end subroutine conduction
 
-! --------------------------- conductive_flux -------------------------------------------
 
     !> \brief   handles cfast conduction for compartment surfaces and planar targets
     !> \param   update (input): we don't keep solution unless update is 1 or 2
@@ -127,66 +120,89 @@ module conduction_routines
     !> \param   iwbound (input): type of boundary condition for exterior wall (1=constant temperature, 2=insulated, 3=flux based
     !>                           on ambient temperature on outside wall, 4=flux on both interior and exterior walls)
     !> \param   tgrad (output): temperature gradient
+    !> \param   equation_type (input): cartesian (1) or cylindrical (2)
 
-    subroutine conductive_flux (update,tempin,tempout,dt,wk,wspec,wrho,wtemp,walldx,n_nodes,nslab,wfluxin,wfluxout,iwbound,tgrad)
+    subroutine conductive_flux (update,tempin,tempout,dt,wk,wspec,wrho,wtemp,walldx,n_nodes,nslab,wfluxin,wfluxout,&
+                                iwbound,tgrad,equation_type)
 
     real(eb), intent(in) :: wk(*), wspec(*), wrho(*), walldx(*), tempin, tempout, dt, wfluxin, wfluxout
-    integer, intent(in) :: update, nslab, iwbound, n_nodes(*)
+    integer, intent(in) :: update, nslab, iwbound, n_nodes(*),equation_type
     real(eb), intent(inout) :: wtemp(*), tgrad(2)
     integer :: nx, i, ibeg, iend, islab, nintx, ibreak
-    real(eb) :: a(n_nodes(1)), b(n_nodes(1)), c(n_nodes(1)), tnew(n_nodes(1)), tderiv(n_nodes(1)), ddif(3)
-    real(eb) :: xkrhoc, s, hi, him1
+    real(eb) :: a(n_nodes(1)), b(n_nodes(1)), c(n_nodes(1)), r(n_nodes(1)), tnew(n_nodes(1)), tderiv(n_nodes(1)), ddif(3),&
+                rdx(n_nodes(1)), rdxn(n_nodes(1))
+    real(eb) :: alpha, rho_c, total_thickness
 
     nx = n_nodes(1)
 
     ! construct right hand side (rhs) of tri-diagonal system for interior nodes.  rhs at boundary and slab break
     ! points are defined farther down.
+
     tnew(2:nx-1) = wtemp(2:nx-1)
+
+    ! construct radial points
+
+    if (equation_type==1) then
+        do i = 1, nx-1
+            if (i>1) rdx(i)  = 2._eb/(walldx(i)+walldx(i-1))
+            rdxn(i) = 1._eb/walldx(i)
+        enddo
+    else
+        total_thickness = sum(walldx(1:nx-1))
+        r(1) = total_thickness
+        do i = 2, nx
+            r(i) = r(i-1) - walldx(i-1)
+        enddo
+        do i = 1, nx-1
+            if (i>1) rdx(i) = 2._eb/(r(i)*(walldx(i)+walldx(i-1)))
+            rdxn(i) = 0.5_eb*(r(i)**2-r(i+1)**2)/walldx(i)**2
+        enddo
+    endif
 
     ! set up tri-diagonal coefficient matrix
 
     ! setup first row
-    if (iwbound/=4) then
-        a(1) = 1.0_eb
-        b(1) = 0.0_eb
-        c(1) = 0.0_eb
-        tnew(1) = tempin
-    else
+!   if (iwbound/=4) then
+!       a(1) = 1.0_eb
+!       b(1) = 0.0_eb
+!       c(1) = 0.0_eb
+!       tnew(1) = tempin
+!   else
         a(1) = 1.0_eb
         b(1) = 0.0_eb
         c(1) = -1.0_eb
         tnew(1) = walldx(1)*wfluxin/wk(1)
-    end if
+!   end if
 
     ! do interior points for each slab
+
     iend = 0
     do islab = 1, nslab
         nintx = n_nodes(1+islab)
-        xkrhoc = wk(islab)/(wspec(islab)*wrho(islab))
-        s = 2.0_eb*dt*xkrhoc
+        alpha = wk(islab)/(wspec(islab)*wrho(islab))
         ibeg = iend + 2
         iend = ibeg + nintx - 1
         do i = ibeg, iend
-            hi = walldx(i)
-            him1 = walldx(i-1)
-            a(i) = 1.0_eb + s/(hi*him1)
-            b(i) = -s/(him1*(hi+him1))
-            c(i) = -s/(hi*(hi+him1))
+            b(i) = -dt*alpha*rdxn(i-1)*rdx(i)
+            c(i) = -dt*alpha*rdxn(i)  *rdx(i)
+            a(i) = 1.0_eb - b(i) - c(i)
         end do
     end do
 
     ! do break points between each slab
+
     ibreak = 1
     do islab = 2, nslab
         nintx = n_nodes(islab)
         ibreak = ibreak + nintx + 1
-        b(ibreak) = wk(islab-1)/walldx(ibreak-1)
-        c(ibreak) = wk(islab)/walldx(ibreak)
-        a(ibreak) = -(b(ibreak)+c(ibreak))
-        tnew(ibreak) = 0.0_eb
+        rho_c = 0.5_eb*(wrho(islab)*wspec(islab)+wrho(islab-1)*wspec(islab-1))
+        b(ibreak) = -dt*wk(islab-1)*rdxn(ibreak-1)*rdx(ibreak)/rho_c
+        c(ibreak) = -dt*wk(islab)  *rdxn(ibreak)  *rdx(ibreak)/rho_c
+        a(ibreak) = 1._eb - b(ibreak) - c(ibreak)
     end do
 
     ! setup last row, note: last row depends on form of boundary condition
+
     if (iwbound==1) then
 
         ! constant temperature boundary condition (if we ever solve for both interior and exterior wall temperatures
@@ -259,119 +275,5 @@ module conduction_routines
     tgrad(2) = (tnew(2)-tnew(1))/walldx(1)
 
     end subroutine conductive_flux
-
-! --------------------------- cylindrical_conductive_flux -------------------------------------------
-
-!> \brief   handles conduction calculation for cylindrical coordinates (for targets)
-    
-!> \param   iwbound (input): boundary condition. if 3, contstant temperature; otherwise flux
-!> \param   tempin (input): temperature at cylinder surface
-!> \param   wtemp (input): cable temperature profile
-!> \param   nnodes (input): number of nodes
-!> \param   wfluxin (input): flux striking cable
-!> \param   dt (input): time step interval from last valid solution point
-!> \param   wk (input): cable thermal conductivity
-!> \param   wrho (input): cable density
-!> \param   wspec (input): cable specific heat
-!> \param   diam (input): cable diameter
-!> \param   tgrad (output): temperature gradient
-
-    subroutine cylindrical_conductive_flux (iwbound,tempin,wtemp,nnodes,wfluxin,dt,wk,wrho,wspec,diam,tgrad)
-
-    integer, intent(in) :: nnodes, iwbound
-    real(eb), intent(in)  :: dt, wrho(*), wk(*), wspec(*), diam, tempin
-    real(eb), intent(in)  :: wfluxin
-    real(eb), intent(inout), dimension(nnodes) :: wtemp
-    real(eb), intent(out), dimension(2) :: tgrad
-
-    ! declare local variables
-
-    integer :: i, niter, iter
-    real(eb), dimension(nnodes) :: aim1, ai, aip1, tnew
-    real(eb), dimension(nnodes) :: cc, dd
-    real(eb) :: alpha, dr, factor, dt_iter
-    real(eb) :: ddif(2)
-
-    dr = (diam*0.5_eb)/nnodes
-    alpha = wk(1)/(wspec(1)*wrho(1))
-    dt_iter = min(dt,0.1_eb)
-    if (dt_iter.gt.0.0_eb) then
-       niter = int(dt/dt_iter + 0.5_eb)
-       dt_iter=dt/niter
-       factor = 2.0_eb*alpha*dt_iter/dr**2
-    else
-       niter = 0
-    end if
-
-    do iter=1,niter
-       do i = 1, nnodes
-          cc(i)=factor*real(i-1,eb)/(2.0_eb*real(i,eb)-1.0_eb)
-          dd(i)=factor*real(i,eb)/(2.0_eb*real(i,eb)-1.0_eb)
-       end do
-! if iwbound==3 then constant temperature boundary condition
-!                    flux boundary condition otherwise
-
-       aim1(1:nnodes-1) = -cc(1:nnodes-1)
-       ai(1:nnodes-1) = 1.0_eb + factor
-       aip1(1:nnodes-1) = -dd(1:nnodes-1)
-       tnew(1:nnodes-1) = wtemp(1:nnodes-1)
-
-       aim1(nnodes) = -cc(nnodes)
-       ai(nnodes) = 1.0_eb + cc(nnodes)
-       aip1(nnodes) = -dd(nnodes)
-
-       if (iwbound==3) then
-          cc(nnodes) = 0.0_eb
-          dd(nnodes) = 0.0_eb
-          tnew(nnodes) = tempin
-       else
-          tnew(nnodes) = wtemp(nnodes) + dd(nnodes)*wfluxin*dr/wk(1)
-       end if
-
-       ! aim1(nnodes) = -1.0
-       ! ai(nnodes) = 1.0_eb
-       ! aip1(nnodes) = 0.0
-       ! tnew(nnodes) = wfluxin*room_depth/wk
-       ! now perform an LU factorization of this matrix (see atkinson p.455)
-       ! note: matrix is diagonally dominant so pivoting is not necessary
-
-       ! note we do the following in case a(1) is not 1
-
-       aip1(1) = aip1(1)/ai(1)
-       do i = 2, nnodes - 1
-          ai(i) = ai(i) - aim1(i)*aip1(i-1)
-          aip1(i) = aip1(i)/ai(i)
-       end do
-       ai(nnodes) = ai(nnodes) - aim1(nnodes)*aip1(nnodes-1)
-
-        ! now construct guess at new temperature profile
-
-        ! forward substition
-       tnew(1) = tnew(1)/ai(1)
-       do i = 2, nnodes
-          tnew(i) = (tnew(i)-aim1(i)*tnew(i-1))/ai(i)
-       end do
-
-       ! backward substition
-       do i = nnodes - 1, 1, -1
-          tnew(i) = tnew(i) - aip1(i)*tnew(i+1)
-       end do
-
-       wtemp(1:nnodes) = tnew(1:nnodes)
-    end do
-    ! estimate temperature gradient at target surface by constructing a quadratic polynomial that
-    ! interpolates first three data points in the temperature profile using divided differences.
-
-    ! first divided difference
-    ddif(1) = (wtemp(nnodes-1)-wtemp(nnodes))/dr
-    ddif(2) = (wtemp(nnodes-2)-wtemp(nnodes-1))/dr
-
-    ! second divided difference
-    ddif(2) = (ddif(2)-ddif(1))/(2.0_eb*dr)
-
-    tgrad(1) = (ddif(1)-ddif(2)*dr)
-    tgrad(2) = (wtemp(nnodes-1)-wtemp(nnodes))/dr
-
-    end subroutine cylindrical_conductive_flux
 
 end module conduction_routines

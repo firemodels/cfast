@@ -2,7 +2,7 @@ module target_routines
 
     use precision_parameters
 
-    use conduction_routines, only: conductive_flux, cylindrical_conductive_flux
+    use conduction_routines, only: conductive_flux
     use convection_routines, only: convective_flux
     use fire_routines, only: get_gas_temp_and_velocity, flame_height
     use numerics_routines, only : ddot, dnrm2
@@ -36,7 +36,7 @@ module target_routines
 
     real(eb), intent(in) :: dt
     real(eb) :: tgrad(2), tempin, tempout
-    real(eb) :: wfluxin, wfluxout, wfluxavg
+    real(eb) :: wfluxin, wfluxout
     real(eb) :: flux(2), dflux(2), ttarg(2), t_inf
     real(eb) :: nu_co2, fed_gas_increment, fed_heat_increment
     integer :: i, itarg, iwbound, iroom, ilayer, nodes(4)
@@ -87,21 +87,15 @@ module target_routines
             wfluxout = targptr%flux_net_back
             if (targptr%equation_type==pde) then
                 iwbound = 4
-                nodes(1) = targptr%n_nodes
-                nodes(2:targptr%n_slabs+1) = targptr%n_slab_nodes(1:targptr%n_slabs) - 2
-                call conductive_flux (1,tempin,tempout,dt,targptr%k(1:targptr%n_slabs),targptr%c(1:targptr%n_slabs),&
-                                      targptr%rho(1:targptr%n_slabs),targptr%temperature,targptr%walldx,&
-                                      nodes,targptr%n_slabs,&
-                                      wfluxin,wfluxout,iwbound,tgrad)
-                targptr%tfront = targptr%temperature(1)
-            else if (targptr%equation_type==cylpde) then
-                wfluxavg = (wfluxin+wfluxout)/2.0_eb
-                iwbound = 4
-                call cylindrical_conductive_flux (iwbound,tempin,targptr%temperature,targptr%n_nodes,&
-                                                  wfluxavg,dt,targptr%k(1:targptr%n_slabs),targptr%rho(1:targptr%n_slabs),&
-                                                  targptr%c(1:targptr%n_slabs),targptr%total_thickness,tgrad)
-                targptr%tfront = targptr%temperature(targptr%n_nodes)
-            end if
+            else
+                iwbound = 2
+            endif
+            nodes(1) = targptr%n_nodes
+            nodes(2:targptr%n_slabs+1) = targptr%n_slab_nodes(1:targptr%n_slabs) - 2
+            call conductive_flux (1,tempin,tempout,dt,targptr%k(1:targptr%n_slabs),targptr%c(1:targptr%n_slabs),&
+                                  targptr%rho(1:targptr%n_slabs),targptr%temperature,targptr%walldx,&
+                                  nodes,targptr%n_slabs,wfluxin,wfluxout,iwbound,tgrad,targptr%equation_type)
+            targptr%tfront = targptr%temperature(1)
 
             ! limit target temperature to flame temperature
             do i = 1,targptr%n_nodes

@@ -31,7 +31,20 @@ cleanup() {
     result=failure
     [[ "$status" != 0 ]] || result=success
     printf 'Subject: CFAST macOS bundle %s on %s\n\nExit status: %s\nLog: %s/macos_bundle.log\n' "$result" "$(hostname)" "$status" "$SCRIPT_DIR" |
-      (set -f; /usr/sbin/sendmail -i $mailToCFAST) || echo "$LOG_PREFIX WARNING: bundle status email submission failed." >&2
+      (set -f; python3 -c '
+import argparse, email, smtplib, ssl, sys
+parser = argparse.ArgumentParser()
+parser.add_argument("-r", default="firebot@nist.gov")
+parser.add_argument("recipients", nargs="+")
+args = parser.parse_args()
+message = email.message_from_file(sys.stdin)
+message["From"] = args.r
+message["To"] = ", ".join(args.recipients)
+with smtplib.SMTP("smtp.nist.gov", 25, timeout=20) as smtp:
+    smtp.starttls(context=ssl.create_default_context())
+    if smtp.send_message(message, from_addr=args.r, to_addrs=args.recipients):
+        raise RuntimeError("SMTP relay rejected one or more recipients")
+' $mailToCFAST) || echo "$LOG_PREFIX WARNING: bundle status email submission failed." >&2
   fi
   exit "$status"
 }

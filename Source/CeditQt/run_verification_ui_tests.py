@@ -923,6 +923,68 @@ def check_compartment_leakage_methods():
     finally:
         tab.deleteLater()
 
+def check_compartment_rename_updates_references():
+    from cfast_case import (
+        CfastCase,
+        CeilingFloorVent,
+        Compartment,
+        DetectionDevice,
+        FireDefinition,
+        MechanicalVent,
+        OutputVisualization,
+        Target,
+        WallVent,
+    )
+
+    window = CeditMainWindow()
+    try:
+        case = CfastCase(
+            compartments=[Compartment("Old room", 4.0, 4.0, 3.0)],
+            wall_vents=[WallVent("Wall", "Old room", "Old room")],
+            ceiling_floor_vents=[
+                CeilingFloorVent("Ceiling", "Old room", "Old room")
+            ],
+            mechanical_vents=[
+                MechanicalVent("Mechanical", "Old room", "Old room")
+            ],
+            fires=[FireDefinition("Fire", "Old room", "Fire property")],
+            targets=[Target("Target", "Old room")],
+            detection_devices=[DetectionDevice("Device", "Old room")],
+            output_visualizations=[
+                OutputVisualization(comp_id="Old room")
+            ],
+        )
+        window.load_case(case)
+
+        tab = window.compartments_tab
+        tab.id_edit.setText("New room")
+        tab.save_detail_to_selected()
+
+        assert window.wall_vents_tab.records[0]["first_compartment"] == "New room"
+        assert window.wall_vents_tab.records[0]["second_compartment"] == "New room"
+        assert window.mechanical_vents_tab.vents[0].from_comp_id == "New room"
+        assert window.mechanical_vents_tab.vents[0].to_comp_id == "New room"
+        assert window.fires_tab.fires[0].comp_id == "New room"
+        assert window.targets_tab.targets[0].comp_id == "New room"
+        assert window.detection_suppression_tab.devices[0].comp_id == "New room"
+
+        assert window.wall_vents_tab.summary_table.item(0, 2).text() == "New room"
+        assert window.ceiling_floor_vents_tab.summary_table.item(0, 2).text() == "New room"
+        assert window.mechanical_vents_tab.summary_table.item(0, 2).text() == "New room"
+        assert window.fires_tab.summary_table.item(0, 1).text() == "New room"
+        assert window.targets_tab.summary_table.item(0, 2).text() == "New room"
+        assert window.detection_suppression_tab.summary_table.item(0, 2).text() == "New room"
+        assert window.output_tab.visual_table.item(0, 2).text() == "New room"
+        assert window.output_tab.resolution_table.item(0, 0).text() == "New room"
+
+        tab.summary_table.item(0, 0).setText("Inline room")
+        QApplication.processEvents()
+        assert tab.compartments[0].id == "Inline room"
+        assert window.wall_vents_tab.records[0]["first_compartment"] == "Inline room"
+        assert window.targets_tab.summary_table.item(0, 2).text() == "Inline room"
+        assert window.output_tab.resolution_table.item(0, 0).text() == "Inline room"
+    finally:
+        window.deleteLater()
 
 def check_target_material_initialization():
     """Regression for #2458: no demo or implicit default target material."""
@@ -2805,6 +2867,7 @@ def main() -> int:
             check_compartment_leakage_methods,
             check_target_material_initialization,
             check_target_temperature_depth,
+            check_compartment_rename_updates_references,
             check_target_material_validation,
             check_material_id_length,
             check_target_orientation,

@@ -438,6 +438,9 @@ class CeditMainWindow(QMainWindow):
         self.compartments_tab.materials_referenced.connect(
             self.add_missing_default_materials
         )
+        self.compartments_tab.compartment_renamed.connect(
+            self.rename_compartment_references
+        )
         self.wall_vents_tab = WallVentsTab()
         self.ceiling_floor_vents_tab = CeilingFloorVentsTab()
         self.mechanical_vents_tab = MechanicalVentsTab()
@@ -826,6 +829,67 @@ class CeditMainWindow(QMainWindow):
         self.targets_tab.set_material_properties(materials)
         self.detection_suppression_tab.set_compartments(self.compartments_tab.compartments)
         self.output_tab.set_compartments(self.compartments_tab.compartments)
+
+    def rename_compartment_references(self, old_id: str, new_id: str):
+        if not old_id or not new_id or old_id == new_id:
+            return
+        for record in self.wall_vents_tab.records:
+            for key in ("first_compartment", "second_compartment"):
+                if record[key] == old_id:
+                    record[key] = new_id
+        for vent in self.mechanical_vents_tab.vents:
+            if vent.from_comp_id == old_id:
+                vent.from_comp_id = new_id
+            if vent.to_comp_id == old_id:
+                vent.to_comp_id = new_id
+        for fire in self.fires_tab.fires:
+            if fire.comp_id == old_id:
+                fire.comp_id = new_id
+        for target in self.targets_tab.targets:
+            if target.comp_id == old_id:
+                target.comp_id = new_id
+        for device in self.detection_suppression_tab.devices:
+            if device.comp_id == old_id:
+                device.comp_id = new_id
+        table_columns = (
+            (self.wall_vents_tab.summary_table, (2, 3)),
+            (self.ceiling_floor_vents_tab.summary_table, (2, 3)),
+            (self.mechanical_vents_tab.summary_table, (2, 6)),
+            (self.fires_tab.summary_table, (1,)),
+            (self.targets_tab.summary_table, (2,)),
+            (self.detection_suppression_tab.summary_table, (2,)),
+            (self.output_tab.visual_table, (2,)),
+            (self.output_tab.resolution_table, (0,)),
+        )
+        for table, columns in table_columns:
+            previously_blocked = table.blockSignals(True)
+            try:
+                for row in range(table.rowCount()):
+                    for column in columns:
+                        item = table.item(row, column)
+                        if item is not None and item.text().strip() == old_id:
+                            item.setText(new_id)
+            finally:
+                table.blockSignals(previously_blocked)
+        for combo in (
+            self.wall_vents_tab.first_comp_combo,
+            self.wall_vents_tab.second_comp_combo,
+            self.ceiling_floor_vents_tab.first_comp_edit,
+            self.ceiling_floor_vents_tab.second_comp_edit,
+            self.mechanical_vents_tab.from_compartment_edit,
+            self.mechanical_vents_tab.to_compartment_edit,
+            self.fires_tab.compartment_combo,
+            self.targets_tab.compartment_combo,
+            self.detection_suppression_tab.compartment_combo,
+            self.output_tab.visual_compartment_edit,
+        ):
+            if combo.currentText().strip() == old_id:
+                previously_blocked = combo.blockSignals(True)
+                try:
+                    combo.setEditText(new_id)
+                finally:
+                    combo.blockSignals(previously_blocked)
+        self.refresh_reference_lists()
 
     def add_missing_default_materials(self, material_ids: list[str]):
         added_material = False

@@ -159,6 +159,7 @@ def construction_summary(values: tuple[str, str, str]) -> str:
 
 class CompartmentsTab(QWidget):
     materials_referenced = Signal(list)
+    compartment_renamed = Signal(str, str)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -670,7 +671,11 @@ class CompartmentsTab(QWidget):
         if row < 0 or row >= len(self.compartments):
             return
 
+        old_id = self.compartments[row].id
         self.update_model_from_summary(row)
+        new_id = self.compartments[row].id
+        if new_id != old_id:
+            self.compartment_renamed.emit(old_id, new_id)
         self.refresh_summary_table(select_row=row)
 
         if row == self.selected_index:
@@ -916,6 +921,7 @@ class CompartmentsTab(QWidget):
             return
 
         c = self.compartments[row]
+        old_id = c.id
 
         try:
             c.id = self.id_edit.text().strip() or c.id
@@ -949,7 +955,12 @@ class CompartmentsTab(QWidget):
             self.save_materials_from_table(c)
             self.save_area_from_table(c)
         except ValueError:
+            if c.id != old_id:
+                self.compartment_renamed.emit(old_id, c.id)
             return
+
+        if c.id != old_id:
+            self.compartment_renamed.emit(old_id, c.id)
 
         if refresh_summary:
             self.refresh_summary_table(select_row=row)

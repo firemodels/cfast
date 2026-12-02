@@ -83,6 +83,15 @@ Build\bundle\run_windows_bundle.ps1
 
 The wrapper runs the newest supported Python known to the `py` launcher, falling back to `python` on `PATH`, and writes a timestamped log of each run to `Build\bundle\logs`.
 
+To email the result of each run, set the per-user environment variable `mailToCFAST` to a list of addresses separated by spaces, as with `mailToCFAST` in `~/.bash_profile` on macOS. Windows has no profile file for this; per-user environment variables are stored in the registry under `HKCU\Environment`. From PowerShell:
+
+```powershell
+[Environment]::GetEnvironmentVariable("mailToCFAST", "User")                             # view
+[Environment]::SetEnvironmentVariable("mailToCFAST", "a@nist.gov b@nist.gov", "User")   # set
+```
+
+or search the Start menu for "Edit environment variables for your account". No email is sent when the variable is unset.
+
 By default, `--upload` pushes to `firemodels/test_bundles` release tag `CFAST_TEST`. Override this with:
 
 ```powershell

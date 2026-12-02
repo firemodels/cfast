@@ -10,6 +10,7 @@ $RUNCFAST -d Geometry Volume_Check.in
 $RUNCFAST -d Geometry hallway_check.in
 
 $RUNCFAST -d Fires Ignition_Test.in
+$RUNCFAST -d Fires Corner_Test.in
 
 $RUNCFAST -d Mass_Balance species_mass_1.in
 $RUNCFAST -d Mass_Balance species_mass_2.in

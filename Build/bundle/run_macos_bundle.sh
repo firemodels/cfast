@@ -26,6 +26,14 @@ cleanup() {
   status=$?
   rmdir "$lock_dir" 2>/dev/null || true
   echo "[macos-bundle $(date '+%Y-%m-%d %H:%M:%S %z')] finished with status $status"
+  # Set mailToCFAST in the launchd environment to email the bundle result.
+  if [[ -n "${mailToCFAST:-}" ]]; then
+    result=failure
+    [[ "$status" != 0 ]] || result=success
+    printf 'Subject: CFAST macOS bundle %s on %s\n\nExit status: %s\nLog: %s/macos_bundle.log\n' "$result" "$(hostname)" "$status" "$SCRIPT_DIR" |
+      (set -f; /usr/sbin/sendmail -i $mailToCFAST) || echo "$LOG_PREFIX WARNING: bundle status email submission failed." >&2
+  fi
+  exit "$status"
 }
 trap cleanup EXIT
 

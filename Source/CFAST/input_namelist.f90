@@ -278,6 +278,14 @@
     namelist /INIT/ pressure, relative_humidity, interior_temperature, exterior_temperature, &
                     interior_o2_mass_fraction, exterior_o2_mass_fraction
 
+
+    exterior_temperature      = default_temperature - kelvin_c_offset    ! C
+    interior_temperature      = default_temperature - kelvin_c_offset    ! C
+    interior_o2_mass_fraction = default_o2_mass_fraction                 ! kg/kg
+    exterior_o2_mass_fraction = default_o2_mass_fraction                 ! kg/kg
+    pressure                  = default_pressure                         ! Pa
+    relative_humidity         = default_relative_humidity*100._eb        ! %
+    
     rewind (unit=lu)
     input_file_line_number = 0
 
@@ -301,39 +309,23 @@
         input_file_line_number = 0
 
         call checkread('INIT',lu,ios)
-        call set_defaults
         read(lu,INIT)
-
-        exterior_ambient_temperature  = exterior_temperature + kelvin_c_offset
-        interior_ambient_temperature  = interior_temperature + kelvin_c_offset
-        interior_o2_mass_fraction = MAX(0.0_eb, interior_o2_mass_fraction)
-        interior_o2_mass_fraction = MIN(1.0_eb, interior_o2_mass_fraction)
-        exterior_o2_mass_fraction = MAX(0.0_eb, exterior_o2_mass_fraction)
-        exterior_o2_mass_fraction = MIN(1.0_eb, exterior_o2_mass_fraction)
-        interior_ambient_o2_mass_fraction       = interior_o2_mass_fraction
-        exterior_ambient_o2_mass_fraction       = exterior_o2_mass_fraction
-        interior_ambient_n2_mass_fraction       = 1.0_eb - interior_ambient_o2_mass_fraction
-        exterior_ambient_n2_mass_fraction       = 1.0_eb - exterior_ambient_o2_mass_fraction
-        interior_abs_pressure = pressure
-        exterior_abs_pressure = pressure
-        relative_humidity     = relative_humidity*0.01_eb
-
-        tgignt = interior_ambient_temperature + 200.0_eb
 
     end if init_flag
 
-    contains
+    exterior_ambient_temperature  = exterior_temperature + kelvin_c_offset
+    interior_ambient_temperature  = interior_temperature + kelvin_c_offset
+    interior_o2_mass_fraction = MIN(1.0_eb,MAX(0.0_eb, interior_o2_mass_fraction))
+    exterior_o2_mass_fraction = MIN(1.0_eb,MAX(0.0_eb, exterior_o2_mass_fraction))
+    interior_ambient_o2_mass_fraction       = interior_o2_mass_fraction
+    exterior_ambient_o2_mass_fraction       = exterior_o2_mass_fraction
+    interior_ambient_n2_mass_fraction       = 1.0_eb - interior_ambient_o2_mass_fraction
+    exterior_ambient_n2_mass_fraction       = 1.0_eb - exterior_ambient_o2_mass_fraction
+    interior_abs_pressure = pressure
+    exterior_abs_pressure = pressure
+    relative_humidity     = relative_humidity*0.01_eb
 
-    subroutine set_defaults
-
-    exterior_temperature      = default_temperature - kelvin_c_offset    ! C
-    interior_temperature      = default_temperature - kelvin_c_offset    ! C
-    interior_o2_mass_fraction = default_o2_mass_fraction                 ! kg/kg
-    exterior_o2_mass_fraction = default_o2_mass_fraction                 ! kg/kg
-    pressure                  = default_pressure                         ! Pa
-    relative_humidity         = default_relative_humidity*100._eb        ! %
-
-    end subroutine set_defaults
+    tgignt = interior_ambient_temperature + 200.0_eb
 
     end subroutine read_init
 
@@ -431,7 +423,7 @@
         read(lu,MATL,iostat=ios)
         n_matl = n_matl + 1
         if (ios>0) then
-            write(errormessage, '(a,i0)') '***Error in &MATL: Invalid specification for inputs. Check &MATL input, ' , n_matl
+            write(errormessage, '(a,i0)') '***Error in &MATL: Invalid specification for inputs. Check &MATL input, ' , n_matl+1
             call cfastexit('read_matl',1)
         end if
     end do matl_loop
@@ -528,14 +520,14 @@
         end if
         read(lu,COMP,iostat=ios)
         if (ios>0) then
-            write(errormessage, '(a,i0)') '***Error in &COMP: Invalid specification for inputs. Check &COMP input, ' , n_rooms
+            write(errormessage, '(a,i0)') '***Error in &COMP: Invalid specification for inputs. Check &COMP input, ' , n_rooms + 1
             call cfastexit('read_comp',1)
         end if
         n_rooms = n_rooms + 1
     end do comp_loop
 
-    if (n_rooms>mxrooms) then
-        write (errormessage,'(a,i0)') '***Error, Too many compartments in input data file. Limit is ', mxrooms
+    if (n_rooms>mxrooms-1) then
+        write (errormessage,'(a,i0)') '***Error, Too many compartments in input data file. Limit is ', mxrooms-1
         call cfastexit('read_comp',2)
     end if
 
@@ -706,11 +698,18 @@
             exit devc_loop
         end if
         read(lu,DEVC,err=34,iostat=ios)
-        if (type == 'PLATE' .or. type == 'CYLINDER') n_targets =n_targets + 1
-        if (type == 'SPRINKLER' .or. type == 'HEAT_DETECTOR'.or. type == 'SMOKE_DETECTOR') n_detectors = n_detectors + 1
+        if (type == 'PLATE' .or. type == 'CYLINDER') then
+           n_targets =n_targets + 1
+        elseif (type == 'SPRINKLER' .or. type == 'HEAT_DETECTOR'.or. type == 'SMOKE_DETECTOR') then
+           n_detectors = n_detectors + 1
+        else
+            write(errormessage, '(a,i0)') '***Error in &DEVC: Unrecognized TYPE. Check &DEVC input, ' , &
+                n_targets+n_detectors+1
+            call cfastexit('read_devc',1)
+        endif   
 34      if (ios>0) then
             write(errormessage, '(a,i0)') '***Error in &DEVC: Invalid specification for inputs. Check &DEVC input, ' , &
-                n_targets+n_detectors
+                n_targets+n_detectors+1
             call cfastexit('read_devc',1)
         end if
     end do devc_loop
@@ -1580,12 +1579,20 @@ continue
             exit vent_loop
         end if
         read(lu,VENT,err=34,iostat=ios)
-        if (trim(type) == 'WALL') n_hvents =n_hvents + 1
-        if (trim(type) == 'MECHANICAL') n_mvents =n_mvents + 1
-        if (trim(type) == 'CEILING' .or. trim(type) == 'FLOOR') n_vvents =n_vvents + 1
+        if (trim(type) == 'WALL') then
+            n_hvents =n_hvents + 1
+        elseif (trim(type) == 'MECHANICAL') then
+            n_mvents =n_mvents + 1
+        elseif (trim(type) == 'CEILING' .or. trim(type) == 'FLOOR') then
+            n_vvents =n_vvents + 1
+        else
+           write(errormessage, '(3a,i0)') '***Error in &VENT: Unrecognized TYPE. Check &VENT input, ',trim(id), &
+              ': ', n_hvents + n_mvents + n_vvents + 1
+           call cfastexit('read_vent',1)
+        end if
 34      if (ios>0) then
             write(errormessage, '(3a,i0)') '***Error in &VENT: Invalid specification for inputs. Check &VENT input, ',trim(id), &
-                ': ', n_hvents + n_mvents + n_vvents
+                ': ', n_hvents + n_mvents + n_vvents + 1
             call cfastexit('read_vent',1)
         end if
     end do vent_loop
@@ -1622,16 +1629,16 @@ continue
             call set_defaults
             read(lu,VENT)
 
+            call find_comp_idxes
+            
             ! Wall vent
 
             if (trim(type) == 'WALL') then
 
                 counter1=counter1+1
 
-                call find_comp_idxes
-
                 ! only change vent order if one of the compartments is the outside
-                if(i<mxrooms-1 .and. j<mxrooms-1) then
+                if(i<n_rooms .and. j<n_rooms) then
                    imin = i
                    jmax = j
                 else
@@ -1639,7 +1646,7 @@ continue
                    jmax = max(i,j)
                 endif
 
-                if (imin>mxrooms-1.or.jmax>mxrooms.or.imin==jmax) then
+                if (imin>n_rooms .or. jmax>n_rooms+1 .or. imin==jmax) then
                     write (errormessage,5070) i, j
                     call cfastexit('read_vent',5)
                 end if
@@ -1699,8 +1706,6 @@ continue
 
             else if (trim(type) == 'MECHANICAL') then
                 counter2=counter2+1
-
-                call find_comp_idxes
 
                 k = counter2
                 if (i>n_rooms+1.or.j>n_rooms+1) then
@@ -1766,12 +1771,10 @@ continue
             else if (trim(type) == 'CEILING' .or. trim(type) == 'FLOOR') then
                 counter3=counter3+1
 
-                call find_comp_idxes
-
                 k = counter3
 
                 ! check for outside of compartment space; self pointers are covered in read_input_file
-                if (i>mxrooms.or.j>mxrooms) then
+                if (i>n_rooms+1 .or. j>n_rooms+1) then
                     write (errormessage,5070) i, j
                     call cfastexit('read_vent',10)
                 end if
@@ -1917,18 +1920,18 @@ continue
         compartment_id=' '
         compartment_id=trim(comp_ids(mm))
 
-        searching: do jj=1,n_rooms
-            from_roomptr => roominfo(jj)
-            if (trim(compartment_id) == 'OUTSIDE') then
-                iroom = n_rooms+1
-                exit searching
-            end if
-            if (trim(compartment_id) == trim(from_roomptr%id)) then
-                iroom = from_roomptr%compartment
-                exit searching
-            end if
-        end do searching
-
+        if (trim(compartment_id) == 'OUTSIDE') then
+            iroom = n_rooms+1
+        else
+           searching: do jj=1,n_rooms
+               from_roomptr => roominfo(jj)
+               if (trim(compartment_id) == trim(from_roomptr%id)) then
+                   iroom = from_roomptr%compartment
+                   exit searching
+               end if
+           end do searching
+        endif
+        
         if (iroom == -101) then
             write (errormessage,'(5a,i0)') '***Error, COMP_IDS do not specify existing compartments. ', comp_ids(mm), &
                 ' for vent ',trim(id), ' &VENT number ', counter1 + counter2 + counter3
@@ -1979,7 +1982,7 @@ continue
         read(lu,ISOF,err=34,iostat=ios)
         counter = counter + 1
 34      if (ios>0) then
-            write(errormessage, '(a,i3)') 'Error, Invalid specification in &ISOF inputs. Check &ISOF input, ' , counter
+            write(errormessage, '(a,i3)') 'Error, Invalid specification in &ISOF inputs. Check &ISOF input, ' , counter+1
             call cfastexit('read_isof',1)
         end if
     end do isof_loop
@@ -2073,7 +2076,7 @@ continue
         read(lu,SLCF,err=34,iostat=ios)
         counter = counter + 1
 34      if (ios>0) then
-            write(errormessage, '(a,i0)') 'Error, Invalid specification in &SLCF inputs. Check &SLCF input, ' , counter
+            write(errormessage, '(a,i0)') 'Error, Invalid specification in &SLCF inputs. Check &SLCF input, ' , counter+1
             call cfastexit('read_slcf',1)
         end if
     end do slcf_loop

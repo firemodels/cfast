@@ -4,7 +4,7 @@ module target_routines
 
     use conduction_routines, only: conductive_flux, cylindrical_conductive_flux
     use convection_routines, only: convective_flux
-    use fire_routines, only: get_gas_temp_and_velocity, flame_height
+    use fire_routines, only: get_gas_temp_and_velocity, flame_height, location_factor
     use numerics_routines, only : ddot, dnrm2
     use radiation_routines, only : absorb, solid_angle_triangle
     
@@ -167,7 +167,7 @@ module target_routines
     real(eb) :: svect(3), qwtsum(2), qgassum(2), absu, absl, cosang, s, zfire, f_height
     real(eb) :: xtarg, ytarg, ztarg, zlay, zl, zu, taul, tauu, qfire, qft, qout, zwall, tl, tu, alphal, alphau
     real(eb) :: qwt, qgas, qgt, zznorm, tg, tgb, vg(4)
-    real(eb) :: dttarg, dttargb, temis, q1, q2, q1b, q2b, q1g, dqdtarg, dqdtargb
+    real(eb) :: dttarg, dttargb, temis, q1, q2, q1b, q2b, q1g, dqdtarg, dqdtargb, xf
     real(eb) :: target_factors_front(10), target_factors_back(10)
     integer :: map10(10) = (/1,3,3,3,3,4,4,4,4,2/), iroom, i, ifire, iwall, iw, iwb
 
@@ -198,7 +198,8 @@ module target_routines
                 svect(2) = targptr%center(2) - fireptr%y_position
                 !zfire = fireptr%z_position + fireptr%z_offset
                 ! This is fire radiation at 1/3 the height of the fire (bounded by the ceiling height)
-                f_height = flame_height (fireptr%qdot_actual,fireptr%firearea,roomptr%absp,roomptr%temp(l))
+                xf = location_factor(fireptr%firearea, fireptr%x_position, fireptr%y_position, roomptr%cwidth, roomptr%cdepth)
+                f_height = flame_height (fireptr%qdot_actual*xf*0.001_eb,fireptr%firearea*xf,roomptr%absp,roomptr%temp(l))
                 
                 if (f_height + (fireptr%z_position + fireptr%z_offset)>roomptr%cheight) then
                     zfire = (fireptr%z_position + fireptr%z_offset) + &
@@ -206,15 +207,18 @@ module target_routines
                 else
                     zfire = (fireptr%z_position + fireptr%z_offset) + f_height/3.0_eb
                 end if
+
                 svect(3) = sign(1._eb,(targptr%center(3) - zfire))*max(abs(targptr%center(3) - zfire),mx_hsep)
                 cosang = 0.0_eb
                 s = dnrm2(3,svect,1)
                 s = sign(1._eb,s)*max(abs(s),mx_hsep)
+
                 if (s/=0.0_eb) then
                     cosang = -ddot(3,svect,1,targptr%normal,1)/s
                 end if
                 ztarg = targptr%center(3)
                 zlay = roomptr%depth(l)
+
 
                 ! compute portion of path in lower and upper layers
                 call getylyu(zfire,zlay,ztarg,s,zl,zu)
@@ -239,6 +243,7 @@ module target_routines
                         qfire = fireptr%qdot_radiative
                     end if
                 end if
+
                 if (s/=0.0_eb) then
                     qft = min(qfire*abs(cosang)*tauu*taul/(4.0_eb*pi*s**2), qfire*abs(cosang)*tauu*taul/(4.0_eb*pi)*(2.0_eb*pi))
                 else

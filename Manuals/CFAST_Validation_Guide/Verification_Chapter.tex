@@ -280,6 +280,17 @@ With the same 5 kW methane flame, we add a second compartment with mechanical ve
 
 \FloatBarrier
 
+\section{Plume}
+
+This test cases uses four 10~m by 10~m by 5~m compartment with a 1000~kW fire with an area of 1~\unt{m^2}. In the first three compartments the fire has one side flush with one compartment wall and the other side at distances of 0~m, 0.3~m, and 0.6~m from the adjacent wall. In the fourth compartment the fire is located in the diagonally opposite corner at distances of 0.1~m and 0.3~m from the walls. For the first three compartments the corner factor is 4, 1.9 and 1. For the fourth compartment the factor should be based on the longer of the two distances making it equal to the factor of 1.9 for the second compartment. Figure~\ref{fig_corner_test} compares the CFAST predicted plume entrainment to the expected values.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=3.0in]{SCRIPT_FIGURES/Verification/corner_test}
+    \caption[Results of the test case \ct{Corner_Test.in}]{Expected and CFAST calculated values for plume entrainment for test case \ct{Corner_Test.in}.}
+    \label{fig_corner_test}
+\end{figure}
+
 \section{Ventilation}
 \label{ventilation}
 

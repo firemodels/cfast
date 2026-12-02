@@ -180,7 +180,8 @@ module target_routines
                 svect(2) = targptr%center(2) - fireptr%y_position
                 !zfire = fireptr%z_position + fireptr%z_offset
                 ! This is fire radiation at 1/3 the height of the fire (bounded by the ceiling height)
-                f_height = flame_height (fireptr%qdot_actual,fireptr%firearea)
+                f_height = flame_height (fireptr%qdot_actual,fireptr%firearea,roomptr%absp,roomptr%temp(l))
+                
                 if (f_height + (fireptr%z_position + fireptr%z_offset)>roomptr%cheight) then
                     zfire = (fireptr%z_position + fireptr%z_offset) + &
                         (roomptr%cheight- (fireptr%z_position + fireptr%z_offset))/3.0_eb

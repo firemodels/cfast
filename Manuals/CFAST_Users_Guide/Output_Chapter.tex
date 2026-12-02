@@ -62,7 +62,7 @@ Time           Interval       Interval       Interval
 
 \subsubsection{Ambient Conditions}
 
-This section, like the overview section, needs little elaboration.  It gives the starting atmospheric conditions for the simulation both for outside and inside the structure. Temperatures are in \degc and pressure in Pa.
+This section, like the overview section, needs little elaboration.  It gives the starting atmospheric conditions for the simulation both for outside and inside the structure. Temperatures are in \unit{\degreeCelsius} and pressure in Pa.
 \begin{lstlisting}[basicstyle=\tiny]
 AMBIENT CONDITIONS
 
@@ -170,7 +170,7 @@ Name      Conductivity      Specific Heat     Density        Thickness     Emiss
 CONCRETE       1.75           1.000E+03       2.200E+03       0.150           0.940
 DEFAULT       0.120            900.            800.           1.200E-02       0.900
 \end{lstlisting}
-Material choices for the ceiling, walls, and floors are discussed in Sec.~\ref{info:COMP2}. Setting thermophysical properties is done in the Thermal Properties tab discussed in Sec.~\ref{info:MATL}. Units for thermal properties are standard S.I. units.  For thermal conductivity,  W/(m$\cdot$K); for specific heat,  J/(kg$\cdot$K); for density, kg/m$^3$; for thickness, m; emissivity is dimensionless.
+Material choices for the ceiling, walls, and floors are discussed in Sec.~\ref{info:COMP2}. Setting thermophysical properties is done in the Thermal Properties tab discussed in Sec.~\ref{info:MATL}. Units for thermal properties are standard S.I. units.  For thermal conductivity,  \unit{W/(m.K)}; for specific heat, \unit{J/(kg.K}); for density, \unit{kg/m^3}; for thickness, m; emissivity is dimensionless.
 
 
 \subsubsection{Fires}
@@ -236,8 +236,8 @@ Target Compartment Type   Position (x, y, z) Activation
                                              Obscuration Temperature RTI        Spray Density
                           (m)  (m)  (m)      (%/m)       (C)         (m s)^1/2  (mm/s)
 ---------------------------------------------------------------------------------------------------------------------
-  1    Comp 1      SPRINK 3.00 3.00 2.97                 73.89       100.00     7.00E-02
-  2    Comp 1      SMOKE  2.00 2.00 2.97     23.93
+  1    Comp 1      SPRINK 3.00 3.00 2.97                 57.00       100.00     7.00E-02
+  2    Comp 1      SMOKE  2.00 2.00 2.97     24.00
   3    Comp 1      HEAT   2.00 2.00 2.97                 30.00         5.00
 \end{lstlisting}
 All of the inputs for detectors and sprinklers come from the Detector / Suppression tab discussed in Sec.~\ref{info:DEVC2}. Units for position are all in m.
@@ -361,7 +361,7 @@ Comp 2         Outside                      0.6667E+02                0.2223E-01
 
 CFAST generates a number of output files in a plain text spreadsheet format.  These files capture a snapshot of the modeling data at an instant of time. This interval is set on the Simulation tab discussed in Sec.~\ref{info:TIME}. \emph{However}, there are events which can occur in between these reporting periods. Examples are the ignition of objects and the activation of detectors or sprinklers. These are \emph{not} reported in these output files.
 
-Spreadsheet files contain the full output set for the selected categories. Gas concentrations in the compartment spreadsheet are mole fractions (\ct{mol_frac}); the compartment smoke columns \ct{ULOD} and \ct{LLOD} contain smoke mass concentrations in mg/m$^3$. Target and sensor obscuration and Smokeview optical-density output retain units of m$^{-1}$.
+Spreadsheet files contain the full output set for the selected categories. Gas concentrations in the compartment spreadsheet are mole fractions (\ct{mol_frac}); the compartment smoke columns \ct{ULOD} and \ct{LLOD} contain smoke mass concentrations in \unit{mg/m^3}. Target and sensor obscuration and Smokeview optical-density output retain units of \unit{m^{-1}}.
 
 Several spreadsheet files are generated with each CFAST simulation:
 
@@ -379,21 +379,21 @@ There are three sets of information in this file. The first includes compartment
 
 \begin{description}
 \item[Time] (s)
-\item[Upper Layer Temperature] (\degc)
-\item[Lower Layer Temperature] (\degc)
+\item[Upper Layer Temperature] (\unit{\degreeCelsius})
+\item[Lower Layer Temperature] (\unit{\degreeCelsius})
 \item[Layer Height]  (m)
-\item[Upper Layer Volume] (m$^3$): total volume of the upper layer. This is just the floor area times the difference between the ceiling height and the layer height.
+\item[Upper Layer Volume] (\unit{m^3}): total volume of the upper layer. This is just the floor area times the difference between the ceiling height and the layer height.
 \item[Pressure] (Pa): pressure at compartment floor relative to the outside at the absolute height of the floor.
 \item[Absolute Pressure] (Pa): absolute pressure at compartment floor.
 \item[N2 Upper/Lower Layer] (mole fraction): nitrogen concentration in the upper (or lower) layer in the current compartment
 \item[O2 Upper/Lower Layer] (mole fraction): oxygen concentration in the upper (or lower) layer in the current compartment
 \item[CO2 Upper/Lower Layer] (mole fraction):  carbon dioxide concentration in the upper (or lower) layer in the current compartment
-\item[CO Upper/Lower Layer] (mole fraction):  carbon monoxide concentration in the upper (or lower) layer in the current compartment (multiply by $10^6$ to convert to ppm)
-\item[HCN Upper/Lower Layer] (mole fraction):  HCN concentration in the upper (or lower) layer in the current compartment (multiply by $10^6$ to convert to ppm)
-\item[HCL Upper/Lower Layer] (mole fraction):  HCl concentration in the upper (or lower) layer in the current compartment (multiply by $10^6$ to convert to ppm)
+\item[CO Upper/Lower Layer] (mole fraction):  carbon monoxide concentration in the upper (or lower) layer in the current compartment 
+\item[HCN Upper/Lower Layer] (mole fraction):  HCN concentration in the upper (or lower) layer in the current compartment 
+\item[HCL Upper/Lower Layer] (mole fraction):  HCl concentration in the upper (or lower) layer in the current compartment 
 \item[Unburned Fuel Upper/Lower Layer] (mole fraction):  Unburned fuel concentration in the upper (or lower) layer in the current compartment
 \item[H2O Upper/Lower Layer] (mole fraction):  water vapor concentration in the upper (or lower) layer in the current compartment
-\item[Smoke Concentration Upper/Lower Layer] (mg/m$^3$): smoke mass concentration in the upper (or lower) layer in the current compartment
+\item[Smoke Concentration Upper/Lower Layer] (\unit{mg/m^3}): smoke mass concentration in the upper (or lower) layer in the current compartment
 \item[Trace Species Upper/Lower Layer] (kg):  total mass of trace species in the upper (or lower) layer in the current compartment
 \item[HRR Door Jet Fires] (W): total heat release rate of all door jet fires \emph{adding} heat to this compartment.
 \end{description}
@@ -424,34 +424,34 @@ The last set of information is for door jet fires. This information is displayed
 This file provides information on target temperatures and flux, and reports on the current state of detectors and sprinklers (as a sub-set of detectors). The output is in two sections, one for target temperature and heat flux, and one for detector/sprinkler temperature and activation. The first set of columns pertain to the targets.
 The second set of columns pertain to the user-defined targets included in the simulation.
 \begin{description}
-\item[Target Surrounding Gas Temperature] (\degc): gas temperature nearby the current target
-\item[Target Surface Temperature] (\degc): temperature of the surface of the current target
-\item[Target Internal Temperature] (\degc): interior temperature of the current target
-\item[Target Incident Flux] (kW/m$^2$): total heat flux striking the front surface of the current target
-\item[Target Net Flux] (kW/m$^2$): total net heat flux to the front surface of the current target
+\item[Target Surrounding Gas Temperature] (\unit{\degreeCelsius}): gas temperature nearby the current target
+\item[Target Surface Temperature] (\unit{\degreeCelsius}): temperature of the surface of the current target
+\item[Target Internal Temperature] (\unit{\degreeCelsius}): interior temperature of the current target
+\item[Target Incident Flux] (\unit{kW/m^2}): total heat flux striking the front surface of the current target
+\item[Target Net Flux] (\unit{kW/m^2}): total net heat flux to the front surface of the current target
 \item[Target Gas FED]: fractional effective dose due to toxic gases at the current target location
 \item[Target Gas FED Increment]: incremental fractional effective dose due to toxic gases at the current target location
 \item[Target Heat FED]: fractional effective dose due to convective heat at the current target location
 \item[Target Heat FED Increment]: incremental fractional effective dose due to convective heat at the current target location
-\item[Target Obscuration] (m$^{-1}$):  optical density at the current target location
-\item[Target Convective Flux] (kW/m$^2$): convective heat flux to the  front surface of the current target
-\item[Target Radiative Flux] (kW/m$^2$): total net radiative heat flux to the front surface of the current target
-\item[Target Fire Radiative Flux] (kW/m$^2$): radiative heat flux from fires to the front surface of the current target
-\item[Target Surface Radiative Flux] (kW/m$^2$): radiative heat flux from compartment surfaces to the front surface of the current target
-\item[Target Gas Radiative Flux] (kW/m$^2$):   radiative heat flux from the upper and lower gas layers to the front surface of the current target
-\item[Target Radiative Loss Flux] (kW/m$^2$):   radiative heat flux from the current target to surroundings at the calculated temperature of the target
-\item[Target Total Gauge Flux] (kW/m$^2$): total net heat flux to the front surface of the current target assuming the target radiative losses are at ambient temperature
-\item[Target Radiative Gauge Flux] (kW/m$^2$): total net radiative heat flux to the front surface of the current target assuming the target radiative losses are at ambient temperature
-\item[Target Radiative Loss Gauge Flux] (kW/m$^2$):   radiative heat flux from the current target to surroundings assuming the target radiative losses are at ambient temperature
+\item[Target Obscuration] (\unit{m^{-1}}):  optical density at the current target location
+\item[Target Convective Flux] (\unit{kW/m^2}): convective heat flux to the  front surface of the current target
+\item[Target Radiative Flux] (\unit{kW/m^2}): total net radiative heat flux to the front surface of the current target
+\item[Target Fire Radiative Flux] (\unit{kW/m^2}): radiative heat flux from fires to the front surface of the current target
+\item[Target Surface Radiative Flux] (\unit{kW/m^2}): radiative heat flux from compartment surfaces to the front surface of the current target
+\item[Target Gas Radiative Flux] (\unit{kW/m^2}):   radiative heat flux from the upper and lower gas layers to the front surface of the current target
+\item[Target Radiative Loss Flux] (\unit{kW/m^2}):   radiative heat flux from the current target to surroundings at the calculated temperature of the target
+\item[Target Total Gauge Flux] (\unit{kW/m^2}): total net heat flux to the front surface of the current target assuming the target radiative losses are at ambient temperature
+\item[Target Radiative Gauge Flux] (\unit{kW/m^2}): total net radiative heat flux to the front surface of the current target assuming the target radiative losses are at ambient temperature
+\item[Target Radiative Loss Gauge Flux] (\unit{kW/m^2}):   radiative heat flux from the current target to surroundings assuming the target radiative losses are at ambient temperature
 \end{description}
 The second set of columns pertain to the detector/sprinkler output.
 
 \begin{description}
-\item[Sensor Temperature] (\degc): temperature of the current detector / sprinkler
+\item[Sensor Temperature] (\unit{\degreeCelsius}): temperature of the current heat detector / sprinkler; only written for a heat detector or sprinkler.
+\item[Sensor Obscuration] (\unit{m^{-1}}):  optical density at the current sensor location; only written for a smoke detector
 \item[Sensor Activation] (none): indicator of activation of the current detector / sprinkler; takes a value of zero if the sensor has not activated and one if it has
-\item[Sensor Surrounding Gas Temperature] (\degc): gas temperature nearby the current detector / sprinkler. This is the ceiling jet temperature at the device location if the device is in the ceiling jet or the appropriate gas layer temperature if the device is lower in the compartment
+\item[Sensor Surrounding Gas Temperature] (\unit{\degreeCelsius}): gas temperature nearby the current detector / sprinkler. This is the ceiling jet temperature at the device location if the device is in the ceiling jet or the appropriate gas layer temperature if the device is lower in the compartment
 \item[Sensor Surrounding Gas Velocity] (m/s): gas velocity nearby the current detector / sprinkler. This is the velocity of the ceiling jet at the device location if the device is in the ceiling jet or a default value of 0.1 m/s if the device is lower in the compartment
-\item[Sensor Obscuration] (m$^{-1}$):  optical density at the current sensor location
 \end{description}
 
 \subsection{Layer Masses (project\_masses.csv)}
@@ -464,9 +464,12 @@ The second set of columns pertain to the detector/sprinkler output.
 \item[CO Upper/Lower Layer] (kg):  total carbon monoxide mass in the upper (or lower) layer in the current compartment
 \item[HCN Upper/Lower Layer] (kg):  total HCN mass in the upper (or lower) layer in the current compartment
 \item[HCL Upper/Lower Layer] (kg):  total HCl mass in the upper (or lower) layer in the current compartment
+\item[TUHC Upper/Lower Layer] (kg):  total unburned fuel mass in the upper (or lower) layer in the current compartment
 \item[H2O Upper/Lower Layer] (kg):  total water vapor mass in the upper (or lower) layer in the current compartment
 \item[Soot Upper/Lower Layer] (kg):  total soot mass in the upper (or lower) layer in the current compartment
 \item[Trace Species Upper/Lower Layer] (kg):  total mass of trace species in the upper (or lower) layer in the current compartment
+\item[Fuel Upper/Lower Layer] (moles): total unburned fuel in the upper (or lower) layer in the current compartment
+\item[Potential heat Upper/Lower Layer] (J): potential unrealized combustion energy in the unburned fuel in the upper (or lower) layer in the current compartment
 \end{description}
 
 \subsection{Vent Flow (project\_vents.csv)}
@@ -486,9 +489,9 @@ The entries in this file pertain to the flow vents such as windows/doors, ceilin
 This file provides information on compartment surface temperatures.
 \begin{description}
 \item[Time] (s)
-\item[Ceiling Temperature] (\degc): temperature of the ceiling surface in the current compartment
-\item[Upper Wall Temperature] (\degc): temperature of the wall surface adjacent to the upper layer in the current compartment
-\item[Lower Wall Temperature] (\degc): temperature of the  wall surface adjacent to the lower layer in the current compartment
-\item[Floor Temperature] (\degc): temperature of the floor surface in the current compartment
+\item[Ceiling Temperature] (\unit{\degreeCelsius}): temperature of the ceiling surface in the current compartment
+\item[Upper Wall Temperature] (\unit{\degreeCelsius}): temperature of the wall surface adjacent to the upper layer in the current compartment
+\item[Lower Wall Temperature] (\unit{\degreeCelsius}): temperature of the  wall surface adjacent to the lower layer in the current compartment
+\item[Floor Temperature] (\unit{\degreeCelsius}): temperature of the floor surface in the current compartment
 \end{description}
 

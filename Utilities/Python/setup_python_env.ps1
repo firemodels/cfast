@@ -9,13 +9,15 @@ function Initialize-CfastPythonEnv {
     }
     $Repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
     $GitHubDir = Join-Path $Repo '.github'
+    $FdsUtilities = [IO.Path]::GetFullPath((Join-Path $Repo '../fds/Utilities/Python'))
     $Requirements = Join-Path $GitHubDir 'requirements.txt'
     $Venv = Join-Path $GitHubDir 'cfast_python_env'
     $Interpreter = Join-Path $Venv 'Scripts/python.exe'
     if (-not (Test-Path -LiteralPath $Requirements -PathType Leaf)) { throw "Missing Python requirements: $Requirements" }
+    if (-not (Test-Path -LiteralPath (Join-Path $FdsUtilities 'setup.py') -PathType Leaf)) { throw "Missing FDS Python utilities: $FdsUtilities" }
     if (-not (Test-Path -LiteralPath $Interpreter -PathType Leaf)) {
-        & python -c 'import sys; sys.exit(sys.version_info < (3, 7))'
-        if ($LASTEXITCODE -ne 0) { throw 'Python 3.7 or higher is required (packages may require a newer version).' }
+        & python -c 'import sys; sys.exit(not ((3, 9) <= sys.version_info[:2] < (3, 15)))'
+        if ($LASTEXITCODE -ne 0) { throw 'Python 3.9 through 3.14 is required.' }
         & python -m venv $Venv
         if ($LASTEXITCODE -ne 0) { throw 'Failed to create CFAST Python environment.' }
     }
@@ -24,11 +26,8 @@ function Initialize-CfastPythonEnv {
         (Get-FileHash -LiteralPath $Requirements).Hash -ne (Get-FileHash -LiteralPath $InstalledRequirements).Hash) {
         & $Interpreter -m pip install --upgrade pip
         if ($LASTEXITCODE -ne 0) { throw 'Failed to upgrade pip.' }
-        Push-Location -LiteralPath $GitHubDir
-        try {
-            & $Interpreter -m pip install -r requirements.txt
-            if ($LASTEXITCODE -ne 0) { throw 'Failed to install CFAST Python requirements.' }
-        } finally { Pop-Location }
+        & $Interpreter -m pip install -r $Requirements -e $FdsUtilities
+        if ($LASTEXITCODE -ne 0) { throw 'Failed to install CFAST Python requirements.' }
         Copy-Item -LiteralPath $Requirements -Destination $InstalledRequirements -ErrorAction Stop
     }
     . (Join-Path $Venv 'Scripts/Activate.ps1')

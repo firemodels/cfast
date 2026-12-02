@@ -175,7 +175,7 @@ Members of the CFAST team share in the development responsibilities, which inclu
 
 Review and approval of software and documentation is part of the standard review process for any report or other product developed by NIST. A minimum of five reviews are required prior to release of reports or software, including two independent technical peer reviews, technical and management reviews at the technical workgroup and division level, and a policy review at the NIST-wide level.  This review is documented and recorded on the NIST standard form NIST 114 along with official approval notification provided to the primary author of the product.
 
-CFAST is distributed exclusively through a NIST website dedicated to the CFAST model (http://cfast.nist.gov).  Content of the website is the responsibility of the CFAST project leader and the NIST webmaster. Additions and changes to the website are made only with the approval of the CFAST project leader after any required NIST reviews.
+CFAST is distributed through a NIST website dedicated to the CFAST model (http://cfast.nist.gov).  Content of the website is the responsibility of the CFAST project leader and the NIST webmaster. Additions and changes to the website are made only with the approval of the CFAST project leader after any required NIST reviews.
 
 \section{Document Identification and Control}
 
@@ -195,6 +195,7 @@ The current location of the CFAST repository is \href{https://github.com/firemod
 Additional repositories used by CFAST are located within the firemodels account  (\href{https://github.com/firemodels/}{\textct{https://github.com/firemodels/}}) on GitHub.
 \begin{tabbing}
     smv  \hspace{0.5in} \= Smokeview source code, integration tests, and documentation \\
+    fds \> Python environment \\
     exp                \> Experimental data for model validation \\
 \end{tabbing}
 
@@ -206,7 +207,7 @@ Additional details on the use of GitHub for both CFAST and FDS are available on 
 
 \section{Version Identification and Numbering}
 
-At the start of a simulation, CFAST writes header information to the Smokeview output file, CFAST output file, and the CFAST log file.  This header information contains the version of CFAST used to perform that simulation. While each release is tagged with a specific version number (e.g., 7.0.0), there may be many commits of source code, documentation, or other files to the git repository before a new version is released with an incremented version number.  Thus, if a developer or a user who performs their own compilation between baseline releases discovers an error, the version number written to the output files may not be sufficient to identify the specific set of source code files used.  Rather, one would need to know the git revision number of the most recently committed source file. This is accomplished as part of the automated build and testing process where the git revision number is inserted into a source file that is used to identify the specific revision number, revision date, and compilation date for the CFAST model and user interface program, CEdit. Official versions of the model released by NIST are identified with specific version numbers tied to specific revisions in the repository and are identified on the download page for the model that can be compared to the version output from the model. For example, the following information is included on the CFAST download website for CFAST version 7.7.7
+At the start of a simulation, CFAST writes header information to the Smokeview output file, CFAST output file, and the CFAST log file.  This header information contains the version of CFAST used to perform that simulation. While each release is tagged with a specific version number (e.g., 7.0.0), there may be many commits of source code, documentation, or other files to the git repository before a new version is released with an incremented version number.  Thus, if a developer or a user who performs their own compilation between baseline releases discovers an error, the version number written to the output files may not be sufficient to identify the specific set of source code files used.  Rather, one would need to know the git revision number of the most recently committed source file. This is accomplished as part of the automated build and testing process where the git revision number is inserted into a source file that is used to identify the specific revision number, revision date, and compilation date for the CFAST model and user interface program, CEdit. Official versions of the model released by NIST are identified with specific version numbers tied to specific revisions in the repository and are identified on the download page for the model that can be compared to the version output from the model. For example, the following information is included on the CFAST download website for CFAST version 7.7.7:
 
 \begin{lstlisting}
     CFAST 7.7.7               # Git tag
@@ -217,7 +218,7 @@ New versions of CFAST and Smokeview are identified using a specific numbering co
 
 The version number consists of three integers separated by periods, where the first number is the {\em major} release, the second is the {\em minor} release, and the third is the {\em maintenance} release.   For example, CFAST 7.1.2 indicates that this is CFAST 7, the seventh major release. The 1 indicates a significant upgrade (a minor release), but still within the framework of CFAST 7.  The 2 indicates the second maintenance release of 7.1, mostly bug fixes and minor user requests. As a mature code, major releases occur rarely for CFAST, and as the name implies, significantly change the functionality of the model. Minor releases occur about once a year, and may cause minor changes in functionality. Release notes indicate whether the changes affect a particular model feature. Maintenance releases are either just bug fixes or the addition of minor enhancements (such as a new output quantity), and should not affect code functionality.
 
-The repository revision consists of three parts, where the first identifies the version of the current baseline code, the second identifies the number of revisions in the repository since the most recent tagged baseline of the code, and the third identifies the Git hash that links to a specific unique revision of all the tracked configuration items for that revision. For the example above, the CFAST baseline is identified as \textct{CFAST-7.7.7} (a repository baseline tag for CFAST version 7.7.7), with no revisions since the baseline tag (\textct{0}, above), with a hash (preceded by a ``g'' for Git) of \textct{b43e74e0f}.
+The repository revision consists of three parts, where the first identifies the version of the current baseline code, the second identifies the number of revisions in the repository since the most recent tagged baseline of the code, and the third identifies the Git hash that links to a specific unique revision of all the tracked configuration items for that revision. For the example above, the CFAST baseline is identified as \textct{CFAST-7.7.7} (a repository baseline tag for CFAST version 7.7.7), with no revisions since the baseline tag (\textct{0}, above), with a hash (preceded by a ``g'' for Git) of \textct{b43e74e0f}.  Special test versions may have additional identifiers (e.g., a Beta release may have ``Beta'' included in the version string).
 
 Each of these official releases forms a baseline for any future development of the software. Users can verify the official NIST release version by comparing the output from any CFAST run to the information included with each download on the CFAST download website.
 
@@ -293,7 +294,7 @@ Individual tests of model algorithms are performed by the developers during any 
 
 The CFAST and Smokeview source codes undergo an automated build, verification, validation, and regression testing process, which is similar to a continuous integration system that automates the build/testing cycle for a project. This automated process is referred to as CFASTbot. The CFASTbot build/test process helps the CFAST development team by performing automatic error checking and collecting performance and accuracy statistics between CFAST revisions.
 
-The automated build/test verification process runs on a regular schedule (nightly) to ensure that CFAST and Smokeview are free of compiler errors, verification errors, or any other errors that would result in a failure during the build/test cycle. The automated build/test validation process runs continuously through the verification and validation suites set-by-set. For future reference, the results of a build/test process are archived and tagged with the git revision number that was used.
+The automated build/test verification process runs on a regular schedule (nightly) to ensure that CFAST and Smokeview are free of compiler errors, verification errors, or any other errors that would result in a failure during the build/test cycle. The automated build/test validation process runs through the verification and validation suites set-by-set. For future reference, the results of a build/test process are archived and tagged with the git revision number that was used.
 
 Upon completion of the automated build/test process, a single email report is dispatched to the development team. The report combines build results, validation statistics requiring attention, warnings, and errors. The subject identifies success, success with warnings, or failure. Warnings alone do not cause the build/test process to fail. The automated build/test process consists of the stages described in the following sections.
 
@@ -375,7 +376,7 @@ These computer systems are available only to specified personnel, including the 
 
 CFAST does not include any commercial software libraries. The differential equation solver used by CFAST, DASSL, is a publicly available software package.  Full source code for the solver as used by CFAST is maintained under version control with the rest of the model code.
 
-CFAST currently Intel Fortran for development on the Windows platform\footnote{Certain commercial entities, equipment, or materials may be identified in this document in order to describe an experimental procedure or concept adequately. Such identification is not intended to imply recommendation or endorsement by the National Institute of Standards and Technology, nor is it intended to imply that the entities, materials, or equipment are necessarily the best available for the purpose.}.  Prior to any change to a different development system, a full test suite of test cases is compared to verify consistent operation of the model and model results.
+CFAST is currently compiled using either Intel Fortran or Gnu Fortran \footnote{Certain commercial entities, equipment, or materials may be identified in this document in order to describe an experimental procedure or concept adequately. Such identification is not intended to imply recommendation or endorsement by the National Institute of Standards and Technology, nor is it intended to imply that the entities, materials, or equipment are necessarily the best available for the purpose.}.  Prior to any change to a different development system, a full test suite of test cases is compared to verify consistent operation of the model and model results. CEdit is developed using Python. 
 
 \section{Records Collection, Maintenance, and Retention}
 
@@ -407,7 +408,7 @@ This document describes the processes used during the development and deployment
     
     \item Control and tracking of the source code using a centralized project repository on GitHub.
     
-    \item An automated build, verification, validation, and regression testing process then helps the CFAST development team by performing automatic error checking and collecting performance and accuracy statistics between CFAST revisions.
+    \item An automated build, verification, validation, and regression testing process that helps the CFAST development team by performing automatic error checking and collecting performance and accuracy statistics between CFAST revisions.
     
     \item Details of the review process used by the developers and NIST to ensure the quality of the model and related publications.
     

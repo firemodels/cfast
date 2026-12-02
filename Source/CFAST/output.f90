@@ -185,8 +185,9 @@ module output_routines
     if (n_fires/=0) then
         do i = 1, n_fires
             fireptr => fireinfo(i)
+            roomptr => roominfo(fireptr%room)
             if (fireptr%ignited) then
-                f_height = flame_height (fireptr%qdot_actual,fireptr%firearea)
+                f_height = flame_height (fireptr%qdot_actual,fireptr%firearea,roomptr%absp,roomptr%temp(l))
                 write (iofilo,5010) trim(fireptr%id), 'Y', fireptr%mdot_plume, fireptr%mdot_pyrolysis, fireptr%qdot_actual, &
                     f_height, fireptr%qdot_convective, fireptr%qdot_radiative, fireptr%total_pyrolysate, fireptr%total_trace
             else

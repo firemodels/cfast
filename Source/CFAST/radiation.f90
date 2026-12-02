@@ -74,7 +74,7 @@ module radiation_routines
                 yrfire(nrmfire) = fireptr%y_position
                 f_height = 0.0_eb ! This is fire radiation at base of the fire
                 ! This is fire radiation at 1/3 the height of the fire (bounded by the ceiling height)
-                f_height = flame_height (fireptr%qdot_actual,fireptr%firearea)
+                f_height = flame_height (fireptr%qdot_actual,fireptr%firearea,roomptr%absp,roomptr%temp(l))
                 if (f_height+(fireptr%z_position+fireptr%z_offset)>roomptr%cheight) then
                     f_height = roomptr%cheight-(fireptr%z_position+fireptr%z_offset)
                 end if

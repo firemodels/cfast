@@ -1,4 +1,4 @@
-## Introduction 
+## Introduction
 
 To keep CFAST consistent and easier to develop and debug, it is important that we follow some ground rules that will allow us to work together efficiently.  The guidelines below closely align with this article on [Best Practices for Scientific Computing](http://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.1001745).
 
@@ -10,7 +10,7 @@ With that said, we obviously do not want to spend all day, everyday fixing error
 
 1. Your code should have verification (unit) tests.  [Here](https://github.com/firemodels/fds/wiki/Verification-Case-Setup-Example) is a guide to setting up a verification test.
 
-2. Your code should have documentation. You can find information on compiling the maunals [here](hhttps://github.com/firemodels/cfast/wiki/Compiling-the-CFAST-Validation-Guide.  Note that once a feature is documented users will expect it to be ready for use in the next release.  Features that are in beta testing should be documented as such.  In some special cases we may opt to maintain a separate document during development (for example, this is being done with Complex Geometry), but it is still important that other developers have access to the documentation.
+2. Your code should have documentation. You can find information on compiling the maunals [here](hhttps://github.com/firemodels/cfast/wiki/Compiling-the-CFAST-Validation-Guide). Note that once a feature is documented users will expect it to be ready for use in the next release.  Features that are in beta testing should be documented as such.  In some special cases we may opt to maintain a separate document during development (for example, this is being done with Complex Geometry), but it is still important that other developers have access to the documentation.
 
 3. Your code should compile without warnings in debug mode with Intel (if possible) and GNU compilers. You can find information on compiling CFAST [here](https://github.com/firemodels/cfast/wiki/Compiling-CFAST).
 
@@ -20,22 +20,22 @@ With that said, we obviously do not want to spend all day, everyday fixing error
 
 Please note, there may be times, usually close to a minor release, where we will not accept major code or documentation changes.
 
-## Responsibilities of a Developer 
+## Responsibilities of a Developer
 
-  * Stay up-to-date with the latest code.  Generally, this means pulling changes from the central repository branch [firemodels/master](https://github.com/firemodels/cfast) on a daily basis.  For more instructions on how to setup remote tracking in Git see the [Git Notes Getting Started](https://github.com/firemodels/cfast/wiki/Getting-Started-with-Git) wiki.
-  * Update the [theory manual](https://github.com/firemodels/cfast/tree/master/Manuals/Tech_Ref) as necessary.
-  * Update the [verification/validation](https://github.com/firemodels/cfast/tree/master/Manuals/Validation_Guide) guides as necessary.
-  * Update the [users guide](https://github.com/firemodels/cfast/tree/master/Manuals/Users_Guide) as necessary (hide developer hooks with comments, but do still include them!).  
+  * Stay up-to-date with the latest code.  Generally, this means pulling changes from the central repository branch [firemodels/cfast](https://github.com/firemodels/cfast) on a daily basis.  For more instructions on how to setup remote tracking in Git see the [Git Notes Getting Started](https://github.com/firemodels/cfast/wiki/Getting-Started-with-Git) wiki.
+  * Update the [theory manual](https://github.com/firemodels/cfast/tree/master/Manuals/CFAST_Tech_Ref) as necessary.
+  * Update the [verification/validation](https://github.com/firemodels/cfast/tree/master/Manuals/CFAST_Validation_Guide) guides as necessary.
+  * Update the [users guide](https://github.com/firemodels/cfast/tree/master/Manuals/CFAST_Users_Guide) as necessary (hide developer hooks with comments, but do still include them!).
   * Update [release notes](https://github.com/firemodels/cfast/wiki/Release-Notes).
-  * IMPORTANT: Code changes should come with a test case, usually a *verification* test.  **Code modifications that do not have a test case have no guarantee of surviving in future development work.** All test cases must be added to the guides.  Either modify the [script configuration file](https://github.com/firemodels/cfast/blob/master/Utilities/Matlab/CFAST_verification_dataplot_inputs.csv) to process plots for the manuals or add your own script to the [master script](https://github.com/firemodels/cfast/blob/master/Utilities/Matlab/CFAST_verification_script.m).
-  * Monitor the [discussion forum](https://groups.google.com/forum/?fromgroups#!forum/cfast) for topics related to your areas of the code.
+  * IMPORTANT: Code changes should come with a test case, usually a *verification* test.  **Code modifications that do not have a test case have no guarantee of surviving in future development work.** All test cases must be added to the guides.  Either modify the [script configuration file](https://github.com/firemodels/cfast/blob/master/Utilities/Python/CFAST_verification_dataplot_inputs.csv) to process plots for the manuals or add your own script to the [master script](https://github.com/firemodels/cfast/blob/master/Utilities/Python/CFAST_verification_script.py).
+  * Monitor the [discussion forum](https://github.com/firemodels/cfast/discussions) for topics related to your areas of the code.
   * Make use of the GitHub [issues](https://github.com/firemodels/cfast/issues) page to track progress of development work or bugs.
   * A little passion doesn't hurt: We strive to make cfast the best fire code it can be. Our team is dedicated to this goal and works tirelessly in its pursuit.
 
-## Source Code 
+## Source Code
 
   * IMPLICIT NONE (enough said).
-  * Use lower case in F90 text files (readability and easy searching). 
+  * Use lower case in F90 text files (readability and easy searching).
   * Use 4 spaces (NO TABS!) for indention of loops, IF statements, etc. (readability, portability across text editors).
   * Do not include excess white space.  You can see the spaces with an editor like [Sublime Text](http://www.sublimetext.com/) or [Atom](https://atom.io/).
   * Double space between subroutines and single space within subroutines (readability).
@@ -63,7 +63,7 @@ It is helpful is we all use the same conventions for commit messages as this aid
 * CFAST Source
 * CFAST User Guide, CFAST Tech Guide, CFAST Validation Guide, Biliography
 * CFAST Validation, CFAST Verification
-* Matlab
+* Python
 * [others]
 
 A couple of convenient ways to search the logs are by either `grep` or looking at particular directory.  For example, you could grep on `CFAST Source` commit tag like this
@@ -76,11 +76,11 @@ $ git log --oneline --no-merges Source
 ```
 
 
-## Manuals 
+## Manuals
 
-  * The mathematical style of the documents should follow [A. Thompson and B.N. Taylor. The NIST Guide for the Use of the International System of Units. NIST Special Publication 881, 2008](http://www.nist.gov/pml/pubs/sp811/index.cfm).     
+  * The mathematical style of the documents should follow [A. Thompson and B.N. Taylor. The NIST Guide for the Use of the International System of Units. NIST Special Publication 881, 2008](http://www.nist.gov/pml/pubs/sp811/index.cfm).
   * Remember to add new input parameters to the [FDS User's Guide](https://github.com/firemodels/fds/tree/master/Manuals/FDS_User_Guide). If the parameter is not for public viewing yet, just put a comment character in front of it. This helps us keep track of inputs.
-  * Before committing a change to a manual, pdflatex it and make sure nothing is broken.  You should be able to run the `make_guide.sh` script in the guide directory and get the message `<guide> built successfully!`.  If you don't, then cfastbot will get errors or warning messages that someone will have to clean up. 
+  * Before committing a change to a manual, pdflatex it and make sure nothing is broken.  You should be able to run the `make_guide.sh` script in the guide directory and get the message `<guide> built successfully!`.  If you don't, then cfastbot will get errors or warning messages that someone will have to clean up.
   * Do not commit the PDF version of a manual to the 'All PDFs' folder in the Repository until we do a release. Sometimes, input parameters get introduced in the guides before an actual release version of the code.
   * Avoid HTML links in the manuals. They too often break.
   * Use conventional (soft) wrapping! This means that there are no hard character returns embedded in your paragraphs. Please help us by reformatting any sections that you find yourself working on. (portability across text editors)
@@ -88,7 +88,7 @@ $ git log --oneline --no-merges Source
   * Use \textbf, \texttt, etc., instead of \bf, \tt, etc. because [the latter are deprecated](http://www.tex.ac.uk/cgi-bin/texfaq2html?label=2letterfontcmd).
 
 
-## Verification and Validation Suites 
+## Verification and Validation Suites
 
   * Read the wiki pages that describes the process of compiling the V&V Guides. Make sure that you can compile the Guides before making any changes.
   * File naming convention: try not to use a hyphen (causes problems with tab completion in Cygwin).

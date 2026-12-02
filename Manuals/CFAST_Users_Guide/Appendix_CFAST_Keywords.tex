@@ -152,7 +152,7 @@ Group Name & Namelist Group Description  & Reference Sec.    & Parameter Table \
 \ct{DEPTH}                              & Real                   & Sec.~\ref{info:COMP}         & m                  & \\ \hline
 \ct{FLOOR_MATL_ID}                      & Character Triplet      & Sec.~\ref{info:COMP2}        &                    & \\ \hline
 \ct{FLOOR_THICKNESS}                    & Real Triplet           & Sec.~\ref{info:COMP2}        & m                  & \\ \hline
-\ct{FLOW_COEFFICIENT}                   & Real                   & Sec.~\ref{info:COMP}         &                    & 0 \\ \hline
+\ct{FLOW_COEFFICIENT}                   & Real                   & Sec.~\ref{info:COMP5}         &                    & 0 \\ \hline
 \ct{FYI}                                & Character              & Sec.~\ref{info:COMP6}        &                    & \\ \hline
 \ct{GRID}                               & Integer Triplet        & Sec.~\ref{info:SLCF2}        &                    & 50,50,50 \\ \hline
 \ct{HALL}                               & Logical                & Sec.~\ref{info:COMP3}        &                    & \ct{F} \\ \hline
@@ -188,20 +188,20 @@ Group Name & Namelist Group Description  & Reference Sec.    & Parameter Table \
 \ct{ADIABATIC_TARGET}                    & Logical                & Sec.~\ref{chapter:targets}         &                    & \ct{F} \\ \hline
 \ct{COMP_ID}                             & Character              & Sec.~\ref{chapter:targets}         &                    & \\ \hline
 \ct{CONVECTION_COEFFICIENTS}             & Real Doublet           & Sec.~\ref{chapter:targets}         & \unit{kW/(m^2.K)}  & 0, 0 \\ \hline
-\ct{DEPTH_UNITS}                         & Character              & Sec.~\ref{chapter:targets}         & none or m          & \ct{'FRACTION'} \\ \hline
+\ct{DEPTH_UNITS}                         & Character              & Sec.~\ref{chapter:targets}         &                    & \ct{'FRACTION'} \\ \hline
 \ct{FYI}                                 & Character              & Sec.~\ref{chapter:targets}         &                    & \\ \hline
 \ct{ID}                                  & Character              & Sec.~\ref{chapter:targets}         &                    & \\ \hline
 \ct{LOCATION}                            & Real Triplet           & Sec.~\ref{chapter:targets}         & m                  & \\ \hline
 \ct{MATL_ID}                             & Character              & Sec.~\ref{chapter:targets}         &                    & \\ \hline
 \ct{NORMAL}                              & Real Triplet           & Sec.~\ref{chapter:targets}         &                    & 0,0,1 \\ \hline
 \ct{RTI}                                 & Real                   & Sec.~\ref{info:DEVC2}              & \unit{(m.s)\tothe{1/2}} & 50 \\ \hline
-\ct{SETPOINT}\footnote{The default is 23.93~\%/m for smoke detectors and 57.22~\degc for heat detectors and sprinklers.}
+\ct{SETPOINT}\footnote{The default is 24~\%/m for smoke detectors and 57~\unit{\degreeCelsius} for heat detectors and sprinklers.}
                                         & Real                   & Sec.~\ref{info:DEVC2}              & \unit{\degreeCelsius} or \unit{\%/m} & See note \\ \hline
 \ct{SPRAY_DENSITY}                       & Real                   & Sec.~\ref{info:DEVC2}              & m/s                & \num{6.316e-5} \\ \hline
 \ct{SURFACE_ORIENTATION}                 & Character              & Sec.~\ref{chapter:targets}         &                    & \\ \hline
-\ct{SURFACE_TEMPERATURE}                 & Real                   & Sec.~\ref{chapter:targets}         &                    & \\ \hline
-\ct{TEMPERATURE_DEPTH}                   & Real                   & Sec.~\ref{chapter:targets}         &                    & 0.5  \\ \hline
-\ct{THICKNESS}                           & Real                   & Sec.~\ref{chapter:targets}         &                    &      \\ \hline
+\ct{SURFACE_TEMPERATURE}                 & Real                   & Sec.~\ref{chapter:targets}         & \unit{\degreeCelsius} & \\ \hline
+\ct{TEMPERATURE_DEPTH}                   & Real                   & Sec.~\ref{chapter:targets}         & none or m          & 0.5  \\ \hline
+\ct{THICKNESS}                           & Real                   & Sec.~\ref{chapter:targets}         & m                  &      \\ \hline
 \ct{TYPE}                                & Character              & Sec.~\ref{chapter:targets}         &                    &      \\ \hline
 \end{xltabular}
 
@@ -360,7 +360,7 @@ These inputs are for internal diagnostic purposes used to test and verify specif
 \endhead
 {\bf Parameter} & {\bf Type} & {\bf Reference} & {\bf Units} & {\bf Default} \\ \hline
 \ct{CONDUCTIVITY}                        & Real                   & Sec.~\ref{info:MATL}         & \unit{kW/(m.K)}    & \\ \hline
-\ct{DENSITY}                             & Real                   & Sec.~\ref{info:MATL}         & \unit{kg/m3}       & \\ \hline
+\ct{DENSITY}                             & Real                   & Sec.~\ref{info:MATL}         & \unit{kg/m^3}       & \\ \hline
 \ct{EMISSIVITY}                          & Real                   & Sec.~\ref{info:MATL}         &                    & 0.9 \\ \hline
 \ct{FYI}                                 & Character              & Sec.~\ref{info:MATL}         &                    & \\ \hline
 \ct{ID}                                  & Character              & Sec.~\ref{info:MATL}         &                    & \\ \hline
@@ -388,7 +388,7 @@ These inputs are for internal diagnostic purposes used to test and verify specif
 \endhead
 {\bf Parameter} & {\bf Type} & {\bf Reference} & {\bf Units} & {\bf Default} \\ \hline
 \ct{ADIABATIC}                           & Logical                & Sec.~\ref{info:MISC}         &                    & \ct{F} \\ \hline
-\ct{LOWER_OXYGEN_LIMIT}                  & Real                   & Sec.~\ref{info:MISC}         &                    & 0.15 \\ \hline
+\ct{LOWER_OXYGEN_LIMIT}                  & Real                   & Sec.~\ref{info:MISC}         & \unit{kg/kg}         & 0.15 \\ \hline
 \ct{MAX_ITERATION}                       & Real                   & Sec.~\ref{info:MISC}         &                    & Unlimited \\ \hline
 \ct{MAX_TIME_STEP}                       & Real                   & Sec.~\ref{info:MISC}         & s                  & 1 \\ \hline
 \ct{OVERWRITE}                           & Logical                & Sec.~\ref{info:MISC}         &                    & \ct{T} \\ \hline
@@ -439,7 +439,7 @@ These inputs are for internal diagnostic purposes used to test and verify specif
 \ct{COMP_ID}                             & Character              & Sec.~\ref{info:SLCF}         &                    & \\ \hline
 \ct{DOMAIN}                              & Character              & Sec.~\ref{info:SLCF}         &                    & \\ \hline
 \ct{PLANE}                               & Character              & Sec.~\ref{info:SLCF}         &                    & \\ \hline
-\ct{POSITION}                            & Real                   & Sec.~\ref{info:SLCF}         &                    & \\ \hline
+\ct{POSITION}                            & Real                   & Sec.~\ref{info:SLCF}         & m                  & \\ \hline
 \end{xltabular}
 
 
@@ -519,7 +519,7 @@ These inputs are for internal diagnostic purposes used to test and verify specif
 \ct{FILTER_EFFICIENCY}      & Real                   & Sec.~\ref{info:VENT5}        & \% removed         & 0               \\ \hline
 \ct{FILTER_TIME}            & Real                   & Sec.~\ref{info:VENT5}        & s                  & 0               \\ \hline
 \ct{FLOW}                   & Real                   & Sec.~\ref{info:VENT4}        &\unit{m^3/s}        &                 \\ \hline
-\ct{FLOW_COEFFICIENT}       & Real                   & Sec.~\ref{info:VENT}         &                    & 0.7             \\ \hline
+\ct{FLOW_COEFFICIENT}       & Real                   & Sec.~\ref{info:VENT}         & \unit{(m^3/s)/Pa^{1/2}} & 0.7             \\ \hline
 \ct{FYI}                    & Character              & Sec.~\ref{info:VENT}         &                    &                 \\ \hline
 \ct{HEIGHT}                 & Real                   & Sec.~\ref{info:VENT}         & m                  & TBD$^*$         \\ \hline
 \ct{HEIGHTS(1:2)}           & Real                   & Sec.~\ref{info:VENT3}        & m                  & TBD$^*$         \\ \hline
@@ -547,6 +547,7 @@ $^*$TBD stands for ``To Be Determined'' based on the compartment dimensions. Typ
 
 
 \chapter{Running CFAST from a Command Prompt}
+\label{app:command_line}
 
 CFAST can be run from a Windows command prompt or a macOS or Linux terminal. The installation bundle includes a platform-specific environment script that defines \texttt{CFAST\_HOME} and adds the CFAST executable, and Smokeview when it is installed, to the command search path. After the environment has been configured, CFAST can be invoked from any folder containing the input file.
 

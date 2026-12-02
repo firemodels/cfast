@@ -6,7 +6,7 @@ module output_routines
 
     use utility_routines, only: get_filenumber
     use exit_routines, only: cfastexit
-    use fire_routines, only : flame_height
+    use fire_routines, only : flame_height, location_factor
     use target_routines, only: get_target_temperatures
 
     use cfast_types, only: detector_type, fire_type, room_type, target_type, material_type, vent_type
@@ -177,7 +177,7 @@ module output_routines
     subroutine results_fires
 
     integer i, icomp
-    real(eb) :: f_height, xems, pyrolysis_rate, xqf, xqupr, xqlow
+    real(eb) :: f_height, xems, pyrolysis_rate, xqf, xqupr, xqlow, xf
     type(room_type), pointer :: roomptr
     type(fire_type), pointer :: fireptr
 
@@ -188,9 +188,8 @@ module output_routines
             fireptr => fireinfo(i)
             roomptr => roominfo(fireptr%room)
             if (fireptr%ignited) then
-                f_height = flame_height (fireptr%qdot_actual,fireptr%firearea,roomptr%absp,roomptr%temp(l))
-                write (iofilo,5010) trim(fireptr%id), 'Y', fireptr%mdot_plume, fireptr%mdot_pyrolysis, fireptr%qdot_actual, &
-                    f_height, fireptr%qdot_convective, fireptr%qdot_radiative, fireptr%total_pyrolysate, fireptr%total_trace
+                xf = location_factor(fireptr%firearea, fireptr%x_position, fireptr%y_position, roomptr%cwidth, roomptr%cdepth)
+                f_height = flame_height (fireptr%qdot_actual*xf*0.001_eb,fireptr%firearea*xf,roomptr%absp,roomptr%temp(l))
             else
                 write (iofilo,5010) trim(fireptr%id), 'N'
             end if

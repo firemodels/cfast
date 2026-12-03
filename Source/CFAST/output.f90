@@ -8,7 +8,7 @@ module output_routines
     use exit_routines, only: cfastexit
     use fire_routines, only : flame_height, location_factor
     use cfast_types, only: detector_type, fire_type, room_type, target_type, material_type, vent_type
-    use cparams, only: u, l, lbufln, ns, ns_mass, nwal, interior, smoked, heatd, ct, trigger_by_time, trigger_by_temp, &
+    use cparams, only: u, l, lbufln, ns, ns_mass, nwal, interior, smoked, heatd, trigger_by_time, trigger_by_temp, &
         w_from_room, w_from_wall, cjetvelocitymin
     use diag_data, only: radi_verification_flag, upper_layer_thickness
     use fire_data, only: n_fires, fireinfo, lower_o2_limit
@@ -238,10 +238,10 @@ module output_routines
 
     subroutine results_species 
 
-    character(len=10), dimension(ns_mass+4) :: stype = (/character(len=10) :: &
-        'N2', 'O2', 'CO2', 'CO', 'HCN', 'HCL', 'TUHC', 'H2O','OD', 'OD_F', 'OD_S', 'CT', ' TS'/)
-    character(len=10), dimension(ns_mass+4) :: sunits = (/character(len=10) :: &
-        '(%)', '(%)', '(%)', '(%)', '(%)', '(%)', '(%)', '(%)', '(1/m)', '(1/m)', '(1/m)', '(g-min/m3)', ' kg '/)
+    character(len=10), dimension(ns_mass+2) :: stype = (/character(len=10) :: &
+        'N2', 'O2', 'CO2', 'CO', 'HCN', 'HCL', 'TUHC', 'H2O','OD', 'OD_F', 'OD_S', ' TS'/)
+    character(len=10), dimension(ns_mass+2) :: sunits = (/character(len=10) :: &
+        '(%)', '(%)', '(%)', '(%)', '(%)', '(%)', '(%)', '(%)', '(1/m)', '(1/m)', '(1/m)', ' kg '/)
     character(len=5), dimension(2) :: lnames = (/character(len=5) :: 'UPPER', 'LOWER'/)
     character(len=255) :: ciout, cjout
     integer :: i, icomp, layer, ic, lsp
@@ -254,13 +254,10 @@ module output_routines
             ciout = 'Compartment'
             cjout = ' '
             ic = 16
-            do lsp = 1, ns_mass+4
-                !if (lsp/=10) then
-                if (lsp/=ct) then
-                    write (ciout(ic:ic+9),5000) stype(lsp)
-                    write (cjout(ic:ic+9),5000) sunits(lsp)
-                    ic = ic + 11
-                end if
+            do lsp = 1, ns_mass+2
+                write (ciout(ic:ic+9),5000) stype(lsp)
+                write (cjout(ic:ic+9),5000) sunits(lsp)
+                ic = ic + 11
             end do
             write (iofilo,5020) ciout(1:len_trim(ciout))
             write (iofilo,5020) cjout(1:len_trim(cjout))
@@ -271,12 +268,9 @@ module output_routines
                 write (ciout,5060) roomptr%id
                 ic = 14
                 if (layer==u.or..not.roomptr%shaft) then
-                    do lsp = 1, ns_mass+4
-                        !if (lsp/=10) then
-                        if (lsp/=ct) then
-                            write (ciout(ic:ic+9),5040) roomptr%species_output(layer,lsp)
-                            ic = ic + 11
-                        end if
+                    do lsp = 1, ns_mass+2
+                        write (ciout(ic:ic+9),5040) roomptr%species_output(layer,lsp)
+                        ic = ic + 11
                     end do
                 end if
                 write (iofilo,5020) ciout(1:len_trim(ciout))

@@ -10,8 +10,8 @@ module fire_routines
         
     use cenviro, only: cp, mw_n2, mw_o2, mw_co2, mw_h2o, mw_c, mw_co, mw_hcn, mw_hcl, rgas
     use cparams, only: u, l, m, q, ts, fuel, n2, o2, o2f, mxfires, mxrooms, fuel_moles, fuel_q, fuel_n2, fuel_o2, fuel_co2, &
-        fuel_co, fuel_hcn, fuel_hcl, hcl, fuel_h2o, h2o, fuel_soot, co2, co, hcn, soot, ct, &
-        mx_hsep, t_max, ns_mass, trigger_by_time, trigger_by_temp, trigger_by_flux, &
+        fuel_co, fuel_hcn, fuel_hcl, hcl, fuel_h2o, h2o, fuel_soot, co2, co, hcn, soot, &
+        mx_hsep, t_max, ns_mass, trigger_by_time, trigger_by_temp, trigger_by_flux,  &
         check_state, set_state
     use fire_data, only: n_fires, fireinfo, lower_o2_limit, tgignt, sigma_s
     use option_data, only: option, on, off
@@ -525,7 +525,7 @@ module fire_routines
 
     real(eb) :: o2_entrained, o2_factor, o2_available, o2f2
     real(eb) :: nu_o2, nu_co2, nu_h2o, nu_co, nu_soot, nu_hcl, nu_hcn, nu_n2
-    real(eb) :: net_n2, net_o2, net_co2, net_h2o, net_co, net_soot, net_hcl, net_hcn, net_fuel, net_ct
+    real(eb) :: net_n2, net_o2, net_co2, net_h2o, net_co, net_soot, net_hcl, net_hcn, net_fuel
     real(eb) :: factor
 
     ! now do the chemistry balance with supplied inputs.
@@ -561,7 +561,6 @@ module fire_routines
     net_hcn = pyrolysis_rate_constrained*nu_hcn*mw_hcn/molar_mass
     net_soot = pyrolysis_rate_constrained*nu_soot*mw_c/molar_mass
     net_n2 = pyrolysis_rate_constrained*nu_n2*mw_n2/molar_mass
-    net_ct = 0.0_eb
     
     if (-net_o2 > o2_available) then
         factor = -o2_available/net_o2
@@ -588,7 +587,6 @@ module fire_routines
     species_rates(fuel) = net_fuel
     species_rates(h2o) = net_h2o
     species_rates(soot) = net_soot
-    species_rates(ct) = net_ct
 
     end subroutine chemistry
 
@@ -1116,14 +1114,10 @@ module fire_routines
 !> \brief   calculate species in appropriate output units
 !>          (molar/volume fraction or %), mass density (kg/m^3), opacity (1/m), ct (mg-s/m^3)
     
-!> \param   deltt (input): current time step (s)
-
-    subroutine update_species (deltt)
-
-    real(eb), intent(in) :: deltt
+    subroutine update_species
 
     ! molar_masses of the species
-    real(eb) :: molar_mass(ns_mass) = (/mw_n2, mw_o2, mw_co2, mw_co, mw_hcn, mw_hcl, mw_c, mw_h2o, mw_c/)
+    real(eb) :: molar_mass(ns_mass-1) = (/mw_n2, mw_o2, mw_co2, mw_co, mw_hcn, mw_hcl, mw_c, mw_h2o, mw_c/)
 
     ! reciprocal of avagadro's number (so you can't have less than an atom of a species)
     real(eb), parameter :: avagad = 1.0_eb/6.02214076e23_eb
@@ -1138,7 +1132,7 @@ module fire_routines
         v(l) = roomptr%volume(l)
         do layer = u, l
             air_moles(layer) = 0.0_eb
-            do lsp = 1, ns_mass
+            do lsp = 1, ns_mass-1
                 if (lsp/=fuel) then
                     air_moles(layer) = air_moles(layer) + roomptr%species_mass(layer,lsp)/molar_mass(lsp)
                 else
@@ -1171,12 +1165,6 @@ module fire_routines
         ! of 8700 m^2/kg or 8700/ln(10)=3778 converted to optical density
         do layer = u, l
             roomptr%species_output(layer,soot) = roomptr%species_rho(layer,soot) * sigma_s/log10eb
-        end do
-
-        ! ct is the integration of the total "junk" being transported
-        do layer = u, l
-            roomptr%species_output(layer,ct) = roomptr%species_output(layer,ct) + &
-                roomptr%species_rho(layer,ct)*1000.0_eb*deltt/60.0_eb
         end do
 
         ! ts (trace species) is the filtered concentration - this is the total mass.

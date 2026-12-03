@@ -12,7 +12,7 @@ module spreadsheet_routines
 
     use cparams, only: u, l, in, out, mxrooms, mxfires, mxdtect, mxtarg, mxhvents, mxfslab, mxvvents, mxmvents, mxleaks, &
         ns, soot, smoked, mxss, cjetvelocitymin, &
-        n2, o2, co2, co, hcn, hcl, fuel, h2o, soot, ct, ts, &
+        n2, o2, co2, co, hcn, hcl, fuel, h2o, soot, ts, &
         fuel_moles, fuel_Q, fuel_n2, fuel_o2, fuel_co2, fuel_co, fuel_hcn, fuel_hcl, fuel_h2o, fuel_soot
     
     use devc_data, only: n_detectors, detectorinfo, n_targets, targetinfo

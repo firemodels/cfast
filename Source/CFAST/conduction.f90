@@ -162,17 +162,17 @@ module conduction_routines
     ! set up tri-diagonal coefficient matrix
 
     ! setup first row
-!   if (iwbound/=4) then
-!       a(1) = 1.0_eb
-!       b(1) = 0.0_eb
-!       c(1) = 0.0_eb
-!       tnew(1) = tempin
-!   else
+    if (iwbound/=4) then
+        a(1) = 1.0_eb
+        b(1) = 0.0_eb
+        c(1) = 0.0_eb
+        tnew(1) = tempin
+    else
         a(1) = 1.0_eb
         b(1) = 0.0_eb
         c(1) = -1.0_eb
         tnew(1) = walldx(1)*wfluxin/wk(1)
-!   end if
+    end if
 
     ! do interior points for each slab
 
@@ -203,24 +203,17 @@ module conduction_routines
 
     ! setup last row, note: last row depends on form of boundary condition
 
-    if (iwbound==1) then
-
-        ! constant temperature boundary condition (if we ever solve for both interior and exterior wall temperatures
-        ! then use change tnew(nx) = tamb to tnew(nx) = tempout)
+    if (iwbound==1) then  ! constant temperature back boundary condition
         a(nx) = 1.0_eb
         b(nx) = 0.0_eb
         c(nx) = 0.0_eb
         tnew(nx) = tempout
-    else if (iwbound==2) then
-
-        ! insulated boundary condition
+    else if (iwbound==2) then  ! insulated back boundary condition
         a(nx) = 1.0_eb
         b(nx) = -1.0_eb
         c(nx) = 0.0_eb
         tnew(nx) = 0.0_eb
-    else if (iwbound==3.or.iwbound==4) then
-
-        ! flux boundary condition (using lagged temperatures
+    else if (iwbound==3.or.iwbound==4) then  ! flux back boundary condition (using lagged temperatures)
         a(nx) = 1.0_eb
         b(nx) = -1.0_eb
         c(nx) = 0.0_eb
@@ -230,7 +223,6 @@ module conduction_routines
     ! now perform an l-u factorization of this matrix (see atkinson p.455) note: matrix is
     ! diagonally dominant so we don't have to pivot
 
-    ! note we do the following in case a(1) is not 1
     c(1) = c(1)/a(1)
     do i = 2, nx - 1
         a(i) = a(i) - b(i)*c(i-1)
@@ -240,9 +232,8 @@ module conduction_routines
     tderiv(1:nx) = 0.0_eb
     tderiv(1) = 1.0_eb
 
-    ! now construct guess at new temperature profile
-
     ! forward substition
+
     tnew(1) = tnew(1)/a(1)
     tderiv(1) = tderiv(1)/a(1)
     do i = 2, nx
@@ -251,12 +242,14 @@ module conduction_routines
     end do
 
     ! backward substition
+
     do i = nx - 1, 1, -1
         tnew(i) = tnew(i) - c(i)*tnew(i+1)
         tderiv(i) = tderiv(i) - c(i)*tderiv(i+1)
     end do
 
     ! we don't keep solution unless update is 1 or 2
+
     if (update/=0) then
         wtemp(1:nx) = tnew(1:nx)
     end if

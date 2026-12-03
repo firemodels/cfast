@@ -35,7 +35,7 @@ module target_routines
     subroutine target(dt)
 
     real(eb), intent(in) :: dt
-    real(eb) :: tgrad(2), tempin, tempout
+    real(eb) :: tgrad(2)
     real(eb) :: wfluxin, wfluxout
     real(eb) :: flux(2), dflux(2), ttarg(2), t_inf
     real(eb) :: nu_co2, fed_gas_increment, fed_heat_increment
@@ -60,7 +60,7 @@ module target_routines
             t_inf = roomptr%temp(l)
         end if
         ttarg(1) = targptr%temperature(1)
-        ttarg(2) = targptr%temperature(targptr%n_nodes) - 2
+        ttarg(2) = targptr%temperature(targptr%n_nodes)
         
         call target_flux(front,itarg,ttarg,flux,dflux)
         targptr%flux_incident_front = targptr%flux_surface(front) + targptr%flux_fire(front)+ targptr%flux_gas(front)
@@ -92,8 +92,8 @@ module target_routines
             endif
             nodes(1) = targptr%n_nodes
             nodes(2:targptr%n_slabs+1) = targptr%n_slab_nodes(1:targptr%n_slabs) - 2
-            call conductive_flux (1,tempin,tempout,dt,targptr%k(1:targptr%n_slabs),targptr%c(1:targptr%n_slabs),&
-                                  targptr%rho(1:targptr%n_slabs),targptr%temperature,targptr%walldx,&
+            call conductive_flux (1,targptr%temperature(1),targptr%temperature(nodes(1)),dt,targptr%k(1:targptr%n_slabs),&
+                                  targptr%c(1:targptr%n_slabs),targptr%rho(1:targptr%n_slabs),targptr%temperature,targptr%walldx,&
                                   nodes,targptr%n_slabs,wfluxin,wfluxout,iwbound,tgrad,targptr%equation_type)
             targptr%tfront = targptr%temperature(1)
 

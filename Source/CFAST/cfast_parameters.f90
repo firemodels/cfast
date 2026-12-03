@@ -20,8 +20,8 @@
 
     ! fire related input parameters
     integer, parameter :: mxpts = 200               ! maximum number of data points in a input curve/ramp
-    integer, parameter :: ns = 21                   ! number of species
-    integer, parameter :: ns_mass = 9               ! number of species that count toward total mass
+    integer, parameter :: ns = 20                   ! number of species
+    integer, parameter :: ns_mass = 10               ! number of species that count toward total mass
     integer, parameter :: mxfires = mxitems         ! maximum number of fires
     integer, parameter :: mxtabls = mxfires         ! maximum number of table inputs, currently only used for fires
     integer, parameter :: mxtablcols = ns+2         ! maximum columns in a table of fire inputs
@@ -115,18 +115,17 @@
     integer, parameter :: fuel = 7
     integer, parameter :: h2o = 8
     integer, parameter :: soot = 9
-    integer, parameter :: ct = 10
-    integer, parameter :: ts = 11
-    integer, parameter :: fuel_moles = 12
-    integer, parameter :: fuel_Q = 13
-    integer, parameter :: fuel_n2 = 14
-    integer, parameter :: fuel_o2 = 15
-    integer, parameter :: fuel_co2 = 16
-    integer, parameter :: fuel_co = 17
-    integer, parameter :: fuel_hcn = 18
-    integer, parameter :: fuel_hcl = 19
-    integer, parameter :: fuel_h2o = 20
-    integer, parameter :: fuel_soot = 21
+    integer, parameter :: ts = 10
+    integer, parameter :: fuel_moles = 11
+    integer, parameter :: fuel_Q = 12
+    integer, parameter :: fuel_n2 = 13
+    integer, parameter :: fuel_o2 = 14
+    integer, parameter :: fuel_co2 = 15
+    integer, parameter :: fuel_co = 16
+    integer, parameter :: fuel_hcn = 17
+    integer, parameter :: fuel_hcl = 18
+    integer, parameter :: fuel_h2o = 19
+    integer, parameter :: fuel_soot = 20
 
     ! detector types
     integer, parameter :: smoked = 1    ! smoke detector

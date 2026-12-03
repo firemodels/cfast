@@ -343,7 +343,7 @@ module solve_routines
     ! at the moment we do only the total and the radiological species
     ! make sure that the INTEGRATE routine is called before update_species
     call integrate_mass (dt)
-    call update_species (0.0_eb)
+    call update_species
 
     ! main solve loop
 
@@ -616,7 +616,7 @@ module solve_routines
             call integrate_mass (dt)
 
             ! calculate gas dosage
-            call update_species (dt)
+            call update_species
 
             ! call output routines one more time for final timestep
             if (t == tstop) then 

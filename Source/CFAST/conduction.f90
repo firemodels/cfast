@@ -6,7 +6,7 @@ module conduction_routines
     
     use cfast_types, only: room_type
 
-    use cparams, only: u, l, q, m, w_from_wall, w_from_room, w_boundary_condition, mxrooms, nwal, mxslb, ns_mass
+    use cparams, only: u, l, q, m, w_from_wall, w_from_room, w_boundary_condition, mxrooms, nwal, mxslb
     use room_data, only: n_rooms, roominfo, n_cons, surface_connections, nnodes, exterior_ambient_temperature, adiabatic_walls
     use solver_data, only: nofwt, i_wallmap
 

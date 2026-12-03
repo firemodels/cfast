@@ -819,13 +819,13 @@ module initialization_routines
         else if (targptr%surface_orientation == "FLOOR") then
             targptr%normal = (/0._eb, 0._eb, -1._eb/)
         else if (targptr%surface_orientation == "FRONT WALL") then
-            targptr%normal = (/1._eb, 0._eb, 0._eb/)
-        else if (targptr%surface_orientation == "BACK WALL") then
-            targptr%normal = (/-1._eb, 0._eb, 0._eb/)
-        else if (targptr%surface_orientation == "RIGHT WALL") then
-            targptr%normal = (/0._eb, 1._eb, 0._eb/)
-        else if (targptr%surface_orientation == "LEFT WALL") then
             targptr%normal = (/0._eb, -1._eb, 0._eb/)
+        else if (targptr%surface_orientation == "BACK WALL") then
+            targptr%normal = (/0._eb, 1._eb, 0._eb/)
+        else if (targptr%surface_orientation == "RIGHT WALL") then
+            targptr%normal = (/1._eb, 0._eb, 0._eb/)
+        else if (targptr%surface_orientation == "LEFT WALL") then
+            targptr%normal = (/-1._eb, 0._eb, 0._eb/)
         else
             do j = 1, n_fires
                 fireptr => fireinfo(j)

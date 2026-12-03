@@ -27,7 +27,7 @@ module fire_routines
     private
 
     public vent_jets, fire, flame_height, get_gas_temp_and_velocity, integrate_mass, collect_fire_data_for_smokeview, &
-        update_fire_ignition, update_species
+        update_fire_ignition, update_species, location_factor
 
     contains
 
@@ -105,8 +105,6 @@ module fire_routines
         flows_fires(iroom,q,l) = flows_fires(iroom,q,l) - q_entrained
         flows_fires(iroom,3:ns+2,u) = flows_fires(iroom,3:ns+2,u) + species_mass_rate(u,1:ns)
         flows_fires(iroom,3:ns+2,l) = flows_fires(iroom,3:ns+2,l) + species_mass_rate(l,1:ns)
-!        write(6,10)tsec,roomptr%depth(l),m_entrained,q_entrained,factor,fireptr%z_position+fireptr%z_offset
-!10      format(e13.6,1x,e15.8,1x,e15.8,1x,e15.8,1x,e15.8,1x,e15.8)
     end do
 
     end subroutine fire
@@ -460,13 +458,8 @@ module fire_routines
     real(eb) :: d, qj, z0, z_l, deltaz, xf, factor, rho_inf
     real(eb) :: c1, c2
 
-    ! determine which entrainment factor to use by fire position.  if we're on the wall or in the corner, entrainment is modified.
-    ! by reflection, entrainment on a wall is 1/2 the entrainment of a fire 2 times larger;
-    !                            in a corner, 1/4 the entrainment of a fire 4 times larger
-    xf = 1.0_eb
-    ! V&V experiments show no effect for walls
-    if (x<=sqrt(fire_area)*0.5_eb.or.y<=sqrt(fire_area)*0.5_eb) xf = 1.0_eb 
-    if (x<=sqrt(fire_area)*0.5_eb.and.y<=sqrt(fire_area)*0.5_eb) xf = 4.0_eb
+    ! x and y have already been adjusted for the fire location and the room dimensions.
+    xf = location_factor(fire_area, x, y, 1.e10_eb, 1.e10_eb)
 
     ! virtual origin correlation is based on total HRR
     qj = 0.001_eb*q_t*xf
@@ -476,7 +469,7 @@ module fire_routines
         z0 = -1.02_eb*d + 0.083_eb*qj**0.4_eb
 
         ! entrainment is based on convective HRR and the mean flame height
-        z_l = flame_height(qj,fire_area,p_inf,t_inf)
+        z_l = flame_height(qj,fire_area*xf,p_inf,t_inf)
         qj = 0.001_eb*q_c*xf
         if (z>z_l) then
             factor = 1.0_eb
@@ -806,6 +799,7 @@ module fire_routines
 ! --------------------------- flame_height -------------------------------------------
 
 !> \brief   calculate flame height for a given fire size and fire_area from Heskestad's correlation
+!>          for a fire in a corner the values for hrr and fire_area should be the scaled values
 
 !> \param   hrr (input): fire size (W)
 !> \param   fire_area (input): area of the base of the fire (m^2)
@@ -834,6 +828,32 @@ module fire_routines
     end if
     
     end function flame_height
+
+
+! --------------------------- location_factor -------------------------------------------
+
+!> \brief   given room dimensions and fire location, calculate a location factor for the fire
+
+!> \param   area: area of the base of the fire (m^2)
+!> \param   x: fire location in x direction (m)
+!> \param   y: fire location in y direction (m)
+!> \param   rx: room x-dimension (m)
+!> \param   ry: room y-dimension (m)
+
+    real(kind=eb) function location_factor (area, x, y, rx, ry)
+
+    real(eb), intent(in) :: area, x, y, rx, ry
+    real(eb) :: l,xf,yf
+
+    ! Determine which entrainment factor to use by fire position.  If the fire is close to a corner, entrainment is modified.
+    ! Based on EPRI 3002005303, the factor ranges from 4 to 1 based on the distance from eiter side of the fire to the corner.
+    ! Expontential decay was fit to the mean values in Table 3-1.
+    xf = min(x,rx-x)
+    yf = min(y,ry-y)
+    l = sqrt(area)*0.5_eb
+    location_factor = min(max(1.0_eb,4.0_eb*exp(-2.5_eb*max(0._eb,(xf-l)))),max(1.0_eb,4.0_eb*exp(-2.5_eb*max(0._eb,(yf-l)))))
+    
+    end function location_factor
 
 
 ! --------------------------- get_gas_temp_and_velocity -------------------------------------------
@@ -932,6 +952,7 @@ module fire_routines
 
 !> \brief   calculate ceiling jet temperature and velocity at a specified distance from the fire 
 !>          from Alpert / Heskestad correlation or Delichastsios correlation (for long hallways)
+!>          for a fire in a corner the hrr passed should be the scaled value.
 
 !> \param   hrr (input): total heat release rate of the fire (W)
 !> \param   tu (input): upper layer gas temperature (K)
@@ -1019,6 +1040,7 @@ module fire_routines
 !> \brief   calculate plume centerline temperature at a specified height and distance from the fire.
 !>          uses Heskestad's correlation to calculate plume temperature with Evan's method to determine virtual 
 !>          fire size and fire origin when fire is in the lower layer and position is in the upper layer
+!>          for fire in a corner, the hrr and area passed should be the scaled values.
 
 !> \param   hrr (input): total heat release rate of the fire (W)
 !> \param   chirad (input): fraction of fire HRR released as radiation

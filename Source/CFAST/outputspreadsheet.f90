@@ -3,7 +3,7 @@ module spreadsheet_routines
     use precision_parameters
 
     !use exit_routines, only: cfastexit
-    use fire_routines, only : flame_height
+    use fire_routines, only : flame_height,location_factor
     use opening_fractions, only : get_vent_opening
     use spreadsheet_header_routines
     use utility_routines, only: ssaddtolist, tointstring
@@ -668,7 +668,7 @@ module spreadsheet_routines
     real(eb), intent(out) :: outarray(*)
     
     integer i, j, idir, layer
-    real(eb) :: fire_ignition, f_height, ssvalue, tjet, flow(4)
+    real(eb) :: fire_ignition, f_height, ssvalue, tjet, flow(4), xf
     
     character(len=50) :: measurement, device
     
@@ -1196,7 +1196,8 @@ module spreadsheet_routines
             fireptr => fireinfo(i)
             roomptr => roominfo(fireptr%room)
             if (fireptr%id==device) then
-                f_height = flame_height (fireptr%qdot_actual,fireptr%firearea,roomptr%absp,roomptr%temp(l))
+                xf = location_factor(fireptr%firearea, fireptr%x_position, fireptr%y_position, roomptr%cwidth, roomptr%cdepth)
+                f_height = flame_height (fireptr%qdot_actual*xf*0.001_eb,fireptr%firearea*xf,roomptr%absp,roomptr%temp(l))
                 call ssaddtolist (position,f_height,outarray)
             end if
         end do
@@ -1536,7 +1537,7 @@ module spreadsheet_routines
 
     real(eb), intent(in) :: time
 
-    real(eb) :: f_height, avent, slabs, vflow, vheight, half_width, layer_height, slab_bottom, slab_top
+    real(eb) :: f_height, avent, slabs, vflow, vheight, half_width, layer_height, slab_bottom, slab_top,xf
     logical :: firstc
     integer :: position
     integer :: i, j, endpoint, iroom
@@ -1583,7 +1584,8 @@ module spreadsheet_routines
         do i = 1, n_fires
             fireptr => fireinfo(i)
             roomptr => roominfo(fireptr%room)
-            f_height = flame_height (fireptr%qdot_actual,fireptr%firearea,roomptr%absp,roomptr%temp(l))
+            xf = location_factor(fireptr%firearea, fireptr%x_position, fireptr%y_position, roomptr%cwidth, roomptr%cdepth)
+            f_height = flame_height (fireptr%qdot_actual*xf*0.001_eb,fireptr%firearea*xf,roomptr%absp,roomptr%temp(l))
             call ssaddtolist (position,fireptr%qdot_actual/1000.,outarray)
             call ssaddtolist (position,f_height,outarray)
             call ssaddtolist (position,fireptr%z_position+fireptr%z_offset,outarray)

@@ -4,7 +4,7 @@ module radiation_routines
 
     use precision_parameters
 
-    use fire_routines, only: flame_height
+    use fire_routines, only: flame_height, location_factor
     use numerics_routines, only : ddot, dnrm2, dgefa, dgesl
 
     use cfast_types, only: fire_type, room_type
@@ -44,7 +44,7 @@ module radiation_routines
     ! work and dummy arrays passed to rad4
 
     real(eb) :: taufl(mxfires,nwal), taufu(mxfires,nwal), firang(nwal,mxfires)
-    real(eb) :: xrfire(mxfires), yrfire(mxfires), zrfire(mxfires), qrfire(mxfires)
+    real(eb) :: xrfire(mxfires), yrfire(mxfires), zrfire(mxfires), qrfire(mxfires),xf
 
     fluxes_radiation(1:n_rooms,1:nwal) = 0.0_eb
     flows_radiation(1:n_rooms,1:2) = 0.0_eb
@@ -74,7 +74,8 @@ module radiation_routines
                 yrfire(nrmfire) = fireptr%y_position
                 f_height = 0.0_eb ! This is fire radiation at base of the fire
                 ! This is fire radiation at 1/3 the height of the fire (bounded by the ceiling height)
-                f_height = flame_height (fireptr%qdot_actual,fireptr%firearea,roomptr%absp,roomptr%temp(l))
+                xf = location_factor(fireptr%firearea, fireptr%x_position, fireptr%y_position, roomptr%cwidth, roomptr%cdepth)
+                f_height = flame_height (fireptr%qdot_actual*xf*0.001_eb,fireptr%firearea*xf,roomptr%absp,roomptr%temp(l))
                 if (f_height+(fireptr%z_position+fireptr%z_offset)>roomptr%cheight) then
                     f_height = roomptr%cheight-(fireptr%z_position+fireptr%z_offset)
                 end if

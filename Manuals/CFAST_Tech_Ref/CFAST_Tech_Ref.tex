@@ -289,7 +289,7 @@ The molecular formula of the surrogate fuel is found by solving Eqs.~(\ref{nu_s}
 
 \section{Plume Entrainment}
 
-A fire pumps mass and energy from the lower layer into the upper layer. The vertical flow of mass through a horizontal plane at height $z$ above the base of the fire is called the mass entrainment rate, $\dme(z)$. The vertical flow of energy through this horizontal plane is given by $\dQ_{\mathrm{c}} + \dme(z) \, \cp \, \Tl$. The empirical correlation for the mass entrainment rate depends on whether the plume is unobstructed, against a wall, or in a corner.
+A fire pumps mass and energy from the lower layer into the upper layer. The vertical flow of mass through a horizontal plane at height $z$ above the base of the fire is called the mass entrainment rate, $\dme(z)$. The vertical flow of energy through this horizontal plane is given by $\dQ_{\mathrm{c}} + \dme(z) \, \cp \, \Tl$. The empirical correlation for the mass entrainment rate depends on whether the plume is unobstructed  or in a corner.
 
 \subsection{Unobstructed Plumes}
 
@@ -310,9 +310,13 @@ where the mean flame height is defined as the distance from the fuel source to t
 
 \subsection{Wall and Corner Plumes}
 
-If the fire is located in a corner or against a wall\footnote{CFAST assumes that the fire is in a corner or against a wall \emph{only} when the user specifies the \emph{exact} coordinates of the corner or wall.}, the unobstructed plume entrainment correlation, Eq.~(\ref{mdot_e}), is modified. CFAST does this by testing if the distance from the center of CFAST determines the location by checking if the center of the fire is within $\sqrt{A}$ of one or both walls of a corner where $A$ is the fire area. For a corner, it is assumed that the fire is mirrored in each wall face, quadrupling the convective HRR, $\dQ_{\mathrm{c}}$, and doubling the base diameter, $D$. The entrainment rate, $\dme(z)$, of this hypothetical larger fire is then divided by a factor of 4. The effective entrainment rate is approximately $4^{1/3}/4 \approx 0.40$ of its unobstructed value. Of course, the virtual origin, $z_0$, in Eq.~(\ref{mdot_e}) is affected by the change in effective diameter as well.
+Historically a mirror correction was applied for a fire in a corner or a fire against a wall. The fire size was respectively increased by a factor of 4 or 2 to account for the reduction in entraiment. Computer modeling~\cite{EPRI_Fire_PRA} and experiments~\cite{McGrattan:TN1984} have shown that there is no significant impact for being against a wall. The corner was shown to have an impact. Using data from computer modeling of fires of different sizes at different distances from a corner~\cite{EPRI_Fire_PRA}, the following factor is applied to the fire size:
+\be
+    f = \max \left(1,\,4 \, \rm{e}^{-2.5 \,x} \right)
+\ee
+where $x$ is the larger of the distances from the edges of the fire to the two sides of the corner.
 
-Historically for a fire against a wall it assumed a similar mirror correction was needed. That is the convective HRR was doubled, the diameter was multiplied by $\sqrt{2}$, and the result of Eq.~(\ref{mdot_e}) was divided by 2. The effective entrainment rate was $2^{1/3}/2 \approx 0.63$ of its unobstructed value. However, experiments have shown that there is no significant impact of a wall on the entrainment~\cite{McGrattan:TN1984}; therefore, no correction is performed for a wall fire.
+When evaluating Eq.~(\ref{mdot_e}) the convective fire size, $\dQ_{\mathrm{c}}$, and the diameter, $D$, are increased by the factor, $f$. The entrainment rate, $\dme(z)$, of this hypothetical larger fire is then divided by $f$. At a factor of 4, the effective entrainment rate is approximately $4^{1/3}/4 \approx 0.40$ of its unobstructed value. Of course, the virtual origin, $z_0$, in Eq.~(\ref{mdot_e}) is affected by the change in effective diameter as well.
 
 \subsection{Weak Plumes}
 

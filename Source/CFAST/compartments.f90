@@ -71,7 +71,7 @@
 
 ! --------------------------- synchronize_species_mass -------------------------------------------
 
-!> \brief   resyncronize the total mass of the species with that of the total mass to insure overall and individual mass balance
+!> \brief   resynchronize the total mass of the species with that of the total mass to insure overall and individual mass balance
 
 !> \param   ibeg (input): the point at which species are started in solver array
 !> \param   pdif (output): the solver array to synchronize_species_mass
@@ -107,23 +107,6 @@
         end do
     end do
     
-    do iprod = 1, 2
-        do iroom = 1, n_rooms
-            if (pdif(isof) >= 0.0_eb) then
-                smoke(iroom, u) = smoke(iroom,u) + pdif(isof)
-            else
-                pdif(isof) = 0.0_eb
-            end if
-            isof = isof + 1
-            if (pdif(isof) >= 0.0_eb) then
-                smoke(iroom, l) = smoke(iroom,l) + pdif(isof)
-            else
-                pdif(isof) = 0.0_eb
-            end if
-            isof = isof + 1
-        end do
-    end do
-
     do iroom = 1, n_rooms
         if (factor(iroom,u)>0._eb) then
             factor(iroom, u) = roominfo(iroom)%mass(u)/factor(iroom,u)
@@ -160,15 +143,6 @@
             smoke(iroom,l) = 1.0_eb
         end if
         isof = isof + 1
-    end do
-
-    do iprod = 1, 2
-        do iroom = 1, n_rooms
-            pdif(isof) = pdif(isof) * smoke(iroom,u)
-            isof  = isof + 1
-            pdif(isof) = pdif(isof) * smoke(iroom,l)
-            isof  = isof + 1
-        end do
     end do
 
     end subroutine synchronize_species_mass

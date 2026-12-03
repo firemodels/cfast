@@ -875,7 +875,7 @@ module fire_routines
     real(eb), intent(out) :: tg, vg(4)
 
     real(eb) :: hrr, chirad, area, tu, tl, zfire, zlayer, zceil, r, tplume, vplume, tplume_ceiling, vplume_ceiling, tcj, vcj
-    real(eb) :: xdistance, ydistance, distance, hall_width, xf, x_fire_position, y_fire_position
+    real(eb) :: xdistance, ydistance, distance, hall_width, xf
     integer :: i
     type(room_type), pointer :: roomptr
     type(fire_type), pointer :: fireptr
@@ -893,16 +893,8 @@ module fire_routines
     do i = 1,n_fires
         fireptr => fireinfo(i)
         if (fireptr%room==iroom) then
-            ! determine which entrainment factor to use by fire position.  if we're on the wall or in the corner, entrainment is modified.
-            ! by reflection, entrainment on a wall is 1/2 the entrainment of a fire 2 times larger;
-            !                            in a corner, 1/4 the entrainment of a fire 4 times larger
-
-            x_fire_position = min(fireptr%x_position, roomptr%cwidth-fireptr%x_position)
-            y_fire_position = min(fireptr%y_position, roomptr%cdepth-fireptr%y_position)
-            xf = 1.0_eb
-            ! V&V experiments show no effect for walls
-            if (x_fire_position<=sqrt(fireptr%firearea)*0.5_eb.or.y_fire_position<=sqrt(fireptr%firearea)*0.5_eb) xf = 1.0_eb
-            if (x_fire_position<=sqrt(fireptr%firearea)*0.5_eb.and.y_fire_position<=sqrt(fireptr%firearea)*0.5_eb) xf = 4.0_eb
+            ! determine which entrainment factor to use by fire position.  if we're in the corner, entrainment is modified.
+            xf = location_factor(fireptr%firearea, fireptr%x_position, fireptr%y_position, roomptr%cwidth, roomptr%cdepth)
             hrr = xf*fireptr%qdot_actual
             chirad = fireptr%chirad
             area = xf*fireptr%firearea
@@ -1028,7 +1020,7 @@ module fire_routines
             end if
             if (w>0.0_eb.and.xin>w/2) then
                 !compartment is a hallway and we've hit the walls, use delichastsios
-                vcj = max(vcj,0.114_eb*sqrt(h*(tcj-t_layer))*(h/w)**(1.0_eb/6.0_eb))
+                vcj = max(vcj,0.114_eb*sqrt(h*(max(0._eb,tcj-t_layer))*(h/w)**(1.0_eb/6.0_eb)))
             end if
         end if
     end if

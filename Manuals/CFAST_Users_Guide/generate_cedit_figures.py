@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass
+from io import BytesIO
 from pathlib import Path
 from typing import Optional, Tuple
 
@@ -32,16 +33,16 @@ class TabFigure:
 
 
 TAB_FIGURES = (
-    TabFigure("Simulation", "Environment_Tab.png"),
-    TabFigure("Thermal Properties", "Thermal_Properties_Tab.png"),
-    TabFigure("Compartments", "Compartment_Geometry_Tab.png"),
-    TabFigure("Wall Vents", "Natural_Flow_Tab.png"),
-    TabFigure("Ceiling/Floor Vents", "Vertical_Flow_Tab.png"),
-    TabFigure("Mechanical Ventilation", "Mechanical_Vent_Tab.png"),
-    TabFigure("Fires", "Fire_Tab.png"),
-    TabFigure("Targets", "Target_Tab.png"),
-    TabFigure("Detection / Suppression", "Detector_Tab.png"),
-    TabFigure("Output", "Visualizations_Tab.png"),
+    TabFigure("Simulation", "Environment_Tab.pdf"),
+    TabFigure("Thermal Properties", "Thermal_Properties_Tab.pdf"),
+    TabFigure("Compartments", "Compartment_Geometry_Tab.pdf"),
+    TabFigure("Wall Vents", "Natural_Flow_Tab.pdf"),
+    TabFigure("Ceiling/Floor Vents", "Vertical_Flow_Tab.pdf"),
+    TabFigure("Mechanical Ventilation", "Mechanical_Vent_Tab.pdf"),
+    TabFigure("Fires", "Fire_Tab.pdf"),
+    TabFigure("Targets", "Target_Tab.pdf"),
+    TabFigure("Detection / Suppression", "Detector_Tab.pdf"),
+    TabFigure("Output", "Visualizations_Tab.pdf"),
 )
 
 _QT_MESSAGE_HANDLER = None
@@ -68,7 +69,7 @@ def configure_windows_font(app, font_dir: Path) -> None:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Generate CFAST Users Guide screenshots from the current CEdit Qt UI."
+            "Generate CFAST Users Guide vector PDF figures from the current CEdit Qt UI."
         )
     )
     parser.add_argument(
@@ -82,7 +83,7 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=None,
         help=(
-            "Input file to load before capturing screenshots. Defaults to "
+            "Input file to load before rendering figures. Defaults to "
             "Verification/Bundle_Examples/Users_Guide_Example.in."
         ),
     )
@@ -119,7 +120,7 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=None,
         help=(
-            "Directory for generated PNG files. Defaults to "
+            "Directory for generated PDF figures. Defaults to "
             "Manuals/CFAST_Users_Guide/SCRIPT_FIGURES."
         ),
     )
@@ -181,7 +182,7 @@ def is_executable(path: Path) -> bool:
 
 
 def candidate_cfast_executables(repo_root: Path) -> list[Path]:
-    # Cfastbot generates these screenshots during verification plotting on Linux.
+    # Cfastbot generates these figures during verification plotting on Linux.
     # Keep the GNU Linux build first for that workflow. For manual runs on macOS,
     # Windows, or another build tree, pass --cfast-exe with the desired executable.
     candidates = [
@@ -221,7 +222,7 @@ def find_cfast_executable(repo_root: Path, requested: Optional[Path]) -> Path:
 
     raise FileNotFoundError(
         "Could not find a CFAST executable. Use --cfast-exe to generate "
-        "Standard_Output.png when the .status and .log files are absent."
+        "Standard_Output.pdf when the .status and .log files are absent."
     )
 
 
@@ -278,9 +279,81 @@ def tab_index(window, tab_name: str) -> int:
 
 
 def save_widget_figure(app, widget, output_path: Path) -> Path:
+    from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+    from pypdf import PdfReader, PdfWriter, Transformation
+    from PySide6.QtCore import QMarginsF, QPoint, QRect, QSizeF, Qt
+    from PySide6.QtGui import QPainter, QPageSize, QPdfWriter, QPicture, QRegion
+    from PySide6.QtWidgets import QWidget
+
     process_events(app)
-    if not widget.grab().save(str(output_path)):
-        raise RuntimeError(f"Could not save screenshot: {output_path}")
+    plots = []
+    clips = []
+
+    def render_child(child, parent_clip):
+        if not child.isVisible():
+            return
+        position = child.mapTo(widget, QPoint(0, 0))
+        clip = parent_clip.intersected(QRect(position, child.size()))
+        if clip.isEmpty():
+            return
+        if isinstance(child, FigureCanvasQTAgg):
+            plot_pdf = BytesIO()
+            child.figure.savefig(plot_pdf, format="pdf")
+            plots.append((plot_pdf, position.x(), position.y(), child.width(), child.height()))
+            return
+        if clips and not device.newPage():
+            raise RuntimeError(f"Could not render figure: {output_path}")
+        clips.append(clip)
+        # QPicture records vector commands without macOS's QPainter raster fallback.
+        picture = QPicture()
+        child.render(picture, QPoint(0, 0), QRegion(child.rect()), QWidget.RenderFlag.DrawWindowBackground)
+        painter.drawPicture(position, picture)
+        for descendant in child.findChildren(QWidget, options=Qt.FindChildOption.FindDirectChildrenOnly):
+            render_child(descendant, clip)
+
+    with tempfile.TemporaryDirectory(prefix="cedit-vector-", dir=output_path.parent) as directory:
+        interface_pdf = Path(directory) / "interface.pdf"
+        device = QPdfWriter(str(interface_pdf))
+        device.setResolution(96)
+        if hasattr(device, "setColorModel"):
+            device.setColorModel(QPdfWriter.ColorModel.RGB)
+        device.setPageSize(QPageSize(
+            QSizeF(widget.width() * 25.4 / 96, widget.height() * 25.4 / 96),
+            QPageSize.Unit.Millimeter,
+        ))
+        device.setPageMargins(QMarginsF(0, 0, 0, 0))
+        painter = QPainter(device)
+        if not painter.isActive():
+            raise RuntimeError(f"Could not render figure: {output_path}")
+        try:
+            render_child(widget, widget.rect())
+        finally:
+            painter.end()
+        del device
+
+        layers = PdfReader(interface_pdf)
+        page = layers.pages[0]
+        x_scale = float(page.mediabox.width) / widget.width()
+        y_scale = float(page.mediabox.height) / widget.height()
+        # PDF clipping keeps widget paint outside its visible bounds out of the figure.
+        for layer, clip in zip(layers.pages[1:], clips[1:]):
+            layer.cropbox.lower_left = (clip.x() * x_scale, (widget.height() - clip.y() - clip.height()) * y_scale)
+            layer.cropbox.upper_right = ((clip.x() + clip.width()) * x_scale, (widget.height() - clip.y()) * y_scale)
+            page.merge_page(layer)
+        for plot_pdf, x, y, width, height in plots:
+            plot = PdfReader(plot_pdf).pages[0]
+            transform = Transformation().scale(
+                width * x_scale / float(plot.mediabox.width),
+                height * y_scale / float(plot.mediabox.height),
+            ).translate(x * x_scale, (widget.height() - y - height) * y_scale)
+            page.merge_transformed_page(plot, transform)
+        writer = PdfWriter()
+        writer.add_page(page)
+        writer.pages[0].compress_content_streams()
+        writer.compress_identical_objects()
+        result = Path(directory) / "figure.pdf"
+        writer.write(result)
+        os.replace(result, output_path)
     return output_path
 
 
@@ -319,7 +392,7 @@ def save_standard_output_figure(
     process_events(app)
 
     try:
-        return save_widget_figure(app, dialog, output_dir / "Standard_Output.png")
+        return save_widget_figure(app, dialog, output_dir / "Standard_Output.pdf")
     finally:
         dialog.close()
         process_events(app)

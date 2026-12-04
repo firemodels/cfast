@@ -162,7 +162,7 @@ module conduction_routines
     ! set up tri-diagonal coefficient matrix
 
     ! setup first row
-    if (iwbound/=4) then
+    if (iwbound==3) then
         a(1) = 1.0_eb
         b(1) = 0.0_eb
         c(1) = 0.0_eb

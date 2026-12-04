@@ -1,12 +1,9 @@
     module utility_routines
 
     use precision_parameters
-    
     use exit_routines, only: cfastexit
-
     use cparams, only: mxss
-    use room_data, only: nwpts, slab_splits, iwbound
-    use setup_data, only: iofill, errormessage
+    use setup_data, only: errormessage
 
     implicit none
 

@@ -89,6 +89,67 @@ class Series:
     y: list[float]
 
 
+def check_guide_vector_figures():
+    import runpy
+    from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+    from matplotlib.figure import Figure
+    from pypdf import PdfReader
+    from PySide6.QtCore import QSize, Qt
+    from PySide6.QtGui import QPainter, QPalette
+    from PySide6.QtPdf import QPdfDocument
+    from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
+
+    repo_root = Path(__file__).resolve().parents[2]
+    generator = runpy.run_path(str(repo_root / "Manuals/CFAST_Users_Guide/generate_cedit_figures.py"))
+    window = QWidget()
+    palette = window.palette()
+    palette.setColor(QPalette.ColorRole.Window, Qt.GlobalColor.white)
+    window.setPalette(palette)
+    window.setAutoFillBackground(True)
+    layout = QVBoxLayout(window)
+    layout.addWidget(QLabel("Guide vector regression"))
+    hidden = QLabel("Hidden regression label")
+    layout.addWidget(hidden)
+    hidden.hide()
+    canvas = FigureCanvasQTAgg(Figure(figsize=(4, 2)))
+    axes = canvas.figure.subplots()
+    axes.plot([0, 1], [0, 1])
+    axes.set_title("Vector plot regression")
+    layout.addWidget(canvas)
+
+    class OverflowWidget(QWidget):
+        def paintEvent(self, event):
+            painter = QPainter(self)
+            painter.fillRect(0, 0, 40, 40, Qt.GlobalColor.red)
+            painter.end()
+
+    overflow = OverflowWidget(window)
+    overflow.setGeometry(0, 0, 10, 10)
+    window.resize(500, 350)
+    window.show()
+    try:
+        with tempfile.TemporaryDirectory(prefix="cedit-guide-test-") as directory:
+            pdf = Path(directory) / "figure.pdf"
+            generator["save_widget_figure"](QApplication.instance(), window, pdf)
+            page = PdfReader(pdf).pages[0]
+            text = " ".join(page.extract_text().split())
+            assert "Guide vector regression" in text, "Interface text was rasterized"
+            assert "Vector plot regression" in text, "Plot text was rasterized"
+            assert "Hidden regression label" not in text, "Hidden widget was rendered"
+            assert not list(page.images), "Unexpected raster image in the vector fixture"
+            assert canvas.figure.canvas is canvas, "PDF export replaced the UI canvas"
+            document = QPdfDocument()
+            try:
+                assert document.load(str(pdf)) == QPdfDocument.Error.None_
+                image = document.render(0, QSize(window.width(), window.height()))
+                assert image.pixelColor(5, 5) == Qt.GlobalColor.red
+                assert image.pixelColor(15, 5) == Qt.GlobalColor.white, "Widget painting escaped its visible bounds"
+            finally:
+                document.close()
+    finally:
+        window.close()
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
@@ -2862,6 +2923,7 @@ def main() -> int:
     if not args.skip_editor_checks:
         print("Running general editor checks", flush=True)
         editor_checks = (
+            check_guide_vector_figures,
             check_verification_case_discovery,
             check_compartment_header_palettes,
             check_compartment_leakage_methods,

@@ -1,11 +1,8 @@
 module conduction_routines
 
     use precision_parameters
-
     use convection_routines, only: convective_flux
-    
     use cfast_types, only: room_type
-
     use cparams, only: u, l, q, m, w_from_wall, w_from_room, w_boundary_condition, mxrooms, nwal, mxslb
     use room_data, only: n_rooms, roominfo, n_cons, surface_connections, nnodes, exterior_ambient_temperature, adiabatic_walls
     use solver_data, only: nofwt, i_wallmap
@@ -18,14 +15,12 @@ module conduction_routines
 
     contains
 
-!> \brief   interface between calculate_residuals and the conduction calculation. for each active wall surface in each routine this
-!>          routine calculates the residual function
-!> \brief   q'' + k dt/dx, which when zero is simply fourier's law of heat conduction.
-    
-!> \param   update (input): keep solution if update is 1 or 2. if update is 2 then we don't calculate delta or use fluxes_total
-!> \param   dt (input): time step interval from last valid solution point
-!> \param   fluxes_total (output): total flux striking walls
-!> \param   delta: (output): the residual of q'' + k dt/dx
+
+    !> \brief Set up heat conduction calculation for wall, floor, ceiling
+    !> \param update (input): keep solution if update is 1 or 2. if update is 2 then we don't calculate delta or use fluxes_total
+    !> \param dt (input): time step interval from last valid solution point
+    !> \param fluxes_total (output): total flux striking walls
+    !> \param delta: (output): the residual of q'' + k dt/dx
     
     subroutine conduction(update,dt,fluxes_total,delta)
 
@@ -90,6 +85,7 @@ module conduction_routines
     end do
 
     ! dassl will try to force delta to be zero, so that fourier's law, q = -k dt/dx, is satisfied at the wall surface
+
     if (update/=2) then
         do iw = 1, n_cons
             icond = nofwt + iw
@@ -103,7 +99,7 @@ module conduction_routines
     end subroutine conduction
 
 
-    !> \brief   handles cfast conduction for compartment surfaces and planar targets
+    !> \brief   Compute conduction for compartment surfaces and all targets
     !> \param   update (input): we don't keep solution unless update is 1 or 2
     !> \param   tempin (input): temperature at interior wall
     !> \param   tempout (input): temperature at exterior wall

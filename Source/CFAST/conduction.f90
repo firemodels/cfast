@@ -125,7 +125,7 @@ module conduction_routines
     integer, intent(in) :: update, nslab, iwbound, n_nodes(*),equation_type
     real(eb), intent(inout) :: wtemp(*), tgrad(2)
     integer :: nx, i, ibeg, iend, islab, nintx, ibreak
-    real(eb) :: a(n_nodes(1)), b(n_nodes(1)), c(n_nodes(1)), r(n_nodes(1)), tnew(n_nodes(1)), tderiv(n_nodes(1)), ddif(3),&
+    real(eb) :: a(n_nodes(1)), b(n_nodes(1)), c(n_nodes(1)), r(n_nodes(1)), tnew(n_nodes(1)), ddif(3),&
                 rdx(n_nodes(1)), rdxn(n_nodes(1))
     real(eb) :: alpha, rho_c, total_thickness
 
@@ -225,23 +225,18 @@ module conduction_routines
         c(i) = c(i)/a(i)
     end do
     a(nx) = a(nx) - b(nx)*c(nx-1)
-    tderiv(1:nx) = 0.0_eb
-    tderiv(1) = 1.0_eb
 
     ! forward substition
 
     tnew(1) = tnew(1)/a(1)
-    tderiv(1) = tderiv(1)/a(1)
     do i = 2, nx
         tnew(i) = (tnew(i)-b(i)*tnew(i-1))/a(i)
-        tderiv(i) = (tderiv(i)-b(i)*tderiv(i-1))/a(i)
     end do
 
     ! backward substition
 
     do i = nx - 1, 1, -1
         tnew(i) = tnew(i) - c(i)*tnew(i+1)
-        tderiv(i) = tderiv(i) - c(i)*tderiv(i+1)
     end do
 
     ! we don't keep solution unless update is 1 or 2

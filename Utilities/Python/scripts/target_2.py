@@ -25,16 +25,8 @@ devices = pd.read_csv(filename, header=0, skiprows=range(1, 4))
 # strncmpi is a case-insensitive comparison of the first 7 characters
 col_names = [s for s in devices.columns if str(s)[:7].lower() == 'trgflxf']
 
-# cfast_targ_flux_first = Z.data(:,col);
-cfast_targ_flux_first = devices[col_names].to_numpy()
-
-# cfast_targ_flux_fire = cfast_targ_flux_first(1:8)';
-# In Matlab, linear indexing (1:8) on a matrix returns a column vector of the first 8 
-# elements in column-major order. The single quote (') then transposes it.
-# However, as established in the script's logic for horizontal concatenation, 
-# for [X1, cfast_targ_flux_fire] to work where X1 is 8x1, cfast_targ_flux_fire 
-# must also be 8x1.
-cfast_targ_flux_fire = cfast_targ_flux_first.flatten('F')[:8].reshape(-1, 1)
+# Extract the final time step from each selected target column.
+cfast_targ_flux_fire = devices[col_names].iloc[-1].to_numpy().reshape(-1, 1)
 
 header1 = 'Z, FIRE_HEAT_FLUX'
 # data1 = [X1, cfast_targ_flux_fire];

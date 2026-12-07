@@ -280,12 +280,14 @@ Wall vents (\ct{TYPE='WALL'}) are doors or windows that connect compartments tha
 \item[First Compartment] (namelist: \ct{COMP_IDS(1)}) First of the two compartments connected by a door or window. All specifications of the vent are made relative to the floor of the first compartment.
 \item[Second Compartment] (namelist: \ct{COMP_IDS(2)}) Second of the two compartments connected by a door or window.
 \item[Bottom] (default: 0 m; namelist: \ct{BOTTOM}) Distance of the bottom of the opening to the floor of the first compartment.
-\item[Height] (default: 2 m; namelist: \ct{HEIGHT}) Height of the opening relative to the \textbf{Bottom}. Note that older versions of CFAST used the parameter \ct{TOP} to designate the height of the vent off the floor of the compartment. This parameter is still accepted, even though \textbf{HEIGHT} is preferred.
+\item[Height] (default: 2 m; namelist: \ct{HEIGHT}) Height of the opening relative to the \textbf{Bottom}. Note that older versions of CFAST used the parameter \ct{TOP} to designate the height of the vent off the floor of the compartment (negative value from the ceiling). This parameter is still accepted, even though \textbf{HEIGHT} is preferred.
 \item[Width] (default: 1 m; namelist: \ct{WIDTH}) The width of the opening.
 \item[Vent Offset] (default: 1.3 m; namelist: \ct{OFFSET}) For visualization only, the horizontal distance between the near edge of the vent and the origin of the axis defined by the selected face (below) in the first compartment.
 \item[Face] (default: \ct{'FRONT'}; namelist: \ct{FACE}) The wall on which the vent is positioned.  Choices are \ct{'FRONT'}, \ct{'REAR'}, \ct{'RIGHT'}, and \ct{'LEFT'}. The Front and Rear faces are parallel to the $x$-axis; the Left and Right are parallel to the $y$-axis.
 \end{description}
 Natural vents can be opened or closed based on several \textbf{Open/Close Criteria}, \textbf{Time}, \textbf{Temperature}, or {\textbf{Heat Flux}. To control the opening based on \textbf{Time}, input the desired \textbf{Time} points and the corresponding opening \textbf{Fraction} values ranging from 0 (fully closed) to 1 (fully open). A linear transition is assumed between time points. If the specified \textbf{Time} values do not span the entire simulation, the first and/or last opening \textbf{Fraction} shall be extended to the beginning and/or end of the simulation.
+
+All default values are limited based on compartment dimensions.
 
 To control the opening based either on \textbf{Temperature} or {\textbf{Heat Flux}, specify a desired \textbf{Setpoint} value of an associated \textbf{Target}, and vent opening fractions before and after the setpoint value has been reached.
 
@@ -336,7 +338,7 @@ CFAST models mechanical ventilation (\ct{TYPE='MECHANICAL'}) in terms of user-sp
 \item[From Compartment] (namelist: \ct{COMP_IDS(1)}) The compartment \underline{from} which the fan flow originates.
 \item[To Compartment] (namelist: \ct{COMP_IDS(2)}) The compartment \underline{to} which the fan flow terminates.
 \item[Area] (default: 0.25~\unit{m^2}; namelist: \ct{AREAS(1:2)}): Cross-sectional area of the opening. Notice that both the \textbf{From} and \textbf{To} compartments take an area value because it is assumed that a duct connects the exhaust and supply vents and they might have different areas. The area of the vent impacts the simulation in a minor way in that the vent exhausts and/or supplies air based on its center height and the extent of its upper and lower boundaries.
-\item[Center Height] (default: 1.2~m; namelist: \ct{HEIGHTS(1:2)}): Height of the midpoint of the duct opening above the floor for the \textbf{From} and \textbf{To} compartments, respectively.
+\item[Center Height] (default: TBD; namelist: \ct{HEIGHTS(1:2)}): Height of the midpoint of the duct opening above the floor (a negative value it taken from the ceiling) for the \textbf{From} and \textbf{To} compartments, respectively. In Cedit the default takes the value of the mid-height of the first compartment. In an input file, if one of \ct{HEIGHTS} is 
 \item[Orientation] (default: \textbf{Vertical}; namelist: \ct{ORIENTATIONS(1:2)}) A horizontal diffuser implies vertical flow through the ceiling or floor of the compartment.  A vertical diffuser implies horizontal flow through a wall of the compartment.
 \item[Vent Offset X, Y] (default: (0.0,1.2)~m; namelist: \ct{OFFSETS(1:2,1:2)}) For visualization only, the horizontal distances between the center of the vent and the origin of the $x$ and $y$ axes in the first (\textbf{From}) or second (\textbf{To}) compartment. The first argument of \ct{OFFSETS} refers to the $(x,y)$ pair, the second to the compartment.
 \end{description}
@@ -644,7 +646,7 @@ Sample visualizations are included below.
 
 CFAST generates formatted text output and spreadsheet files with the complete set of available results, including detailed target heat fluxes, species masses, and vent flows. Spreadsheet gas concentrations are reported as mole fractions, and compartment smoke concentrations are reported in mg/m$^3$. Startup information, compact results at each print interval, and termination and error messages are also written to standard error (stderr), which is displayed in the terminal unless redirected.
 \begin{description}
-    \item[Spreadsheet Output] (default: \textbf{ALL}; namelist: \ct{SPREADSHEET\_OUTPUT}) String of output-category letters that selects and orders spreadsheet outputs. \ct{ALL} selects every category.
+    \item[Spreadsheet Output] (default: \textbf{Empty String}; namelist: \ct{SPREADSHEET\_OUTPUT}) String of output-category letters that selects and orders spreadsheet outputs where a string containing \ct{C} selects compartment outputs, \ct{D} selects device outputs, \ct{M} selects mass outputs, \ct{V} selects vent outputs, and \ct{W} selects wall outputs. Setting to \ct{NONE} disables all outputs. An empty string selects all outputs.
     \item[Debug Output] (default: \textbf{F}; namelist: \ct{DIAG/RESIDUAL_DEBUG_PRINT}) If checked, CFAST will create a detailed output spreadsheet that contains values of all the solution variables at each successful solution time step. This file is typically only of use to model developers diagnosing a problem with the model.
 \end{description}
 

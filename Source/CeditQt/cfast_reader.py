@@ -135,7 +135,6 @@ CFAST_NAMELIST_PARAMETERS: dict[str, set[str]] = {
         "SOOT_YIELD",
         "TABLE_ID",
         "TRACE_YIELD",
-        "FLAMING_TRANSITION_TIME",
     },
     "VENT": {
         "AREA",
@@ -235,128 +234,9 @@ CFAST_NAMELIST_PARAMETERS: dict[str, set[str]] = {
 }
 
 
-# Current CData/preprocessor namelists from Source/Cdata/input_pp_namelist.f90.
-CDATA_NAMELIST_PARAMETERS: dict[str, set[str]] = {
-    "MHDR": {
-        "NUMBER_OF_CASES",
-        "SEEDS",
-        "WRITE_SEEDS",
-        "WORK_FOLDER",
-        "OUTPUT_FOLDER",
-        "PARAMETER_FILE",
-        "WRITE_VALIDATION_OUTPUT",
-    },
-    "MRND": {
-        "ID",
-        "FYI",
-        "DISTRIBUTION_TYPE",
-        "MINIMUM",
-        "MAXIMUM",
-        "MEAN",
-        "STDEV",
-        "ALPHA",
-        "BETA",
-        "PEAK",
-        "RANDOM_SEEDS",
-        "VALUES",
-        "PROBABILITIES",
-        "CONSTANT",
-        "MINIMUM_FIELD",
-        "MAXIMUM_FIELD",
-        "MINIMUM_OFFSET",
-        "MAXIMUM_OFFSET",
-        "ADD_FIELD",
-    },
-    "MFLD": {
-        "ID",
-        "FYI",
-        "FIELD_TYPE",
-        "FIELD",
-        "RAND_ID",
-        "PARAMETER_COLUMN_LABEL",
-        "ADD_TO_PARAMETERS",
-        "REAL_VALUES",
-        "INTEGER_VALUES",
-        "STRING_VALUES",
-        "LOGICAL_VALUES",
-        "SCENARIO_TITLES",
-        "BASE_SCALING_VALUE",
-        "POSITION",
-    },
-    "MSTT": {
-        "ID",
-        "FYI",
-        "ANALYSIS_TYPE",
-        "INPUT_FILENAME",
-        "OUTPUT_FILENAME",
-        "ERROR_FILENAME",
-        "LOG_FILENAME",
-        "COLUMN_LABEL",
-    },
-    "MFIR": {
-        "ID",
-        "FYI",
-        "FIRE_ID",
-        "BASE_FIRE_ID",
-        "SCALING_FIRE_HRR_RANDOM_GENERATOR_ID",
-        "SCALING_FIRE_TIME_RANDOM_GENERATOR_ID",
-        "MODIFY_FIRE_AREA_TO_MATCH_HRR",
-        "ADD_HRR_SCALE_TO_PARAMETERS",
-        "ADD_TIME_SCALE_TO_PARAMETERS",
-        "HRR_SCALE_COLUMN_LABEL",
-        "TIME_SCALE_COLUMN_LABEL",
-        "FIRE_COMPARTMENT_RANDOM_GENERATOR_ID",
-        "FIRE_COMPARTMENT_IDS",
-        "ADD_FIRE_COMPARTMENT_ID_TO_PARAMETERS",
-        "FIRE_COMPARTMENT_ID_COLUMN_LABEL",
-        "FLAMING_SMOLDERING_INCIPIENT_RANDOM_GENERATOR_ID",
-        "FLAMING_INCIPIENT_DELAY_RANDOM_GENERATOR_ID",
-        "FIRE_LABEL_PARAMETER_COLUMN_LABEL",
-        "FLAMING_INCIPIENT_PEAK_RANDOM_GENERATOR_ID",
-        "SMOLDERING_INCIPIENT_DELAY_RANDOM_GENERATOR_ID",
-        "SMOLDERING_INCIPIENT_PEAK_RANDOM_GENERATOR_ID",
-        "FIRE_HRR_GENERATOR_IDS",
-        "FIRE_TIME_GENERATOR_IDS",
-        "TYPE_OF_INCIPIENT_GROWTH",
-        "INCIPIENT_FIRE_TYPES",
-        "INCIPIENT_TYPE_COLUMN_LABEL",
-        "SMOLDERING_TIME_COLUMN_LABEL",
-        "SMOLDERING_HRR_PEAK_COLUMN_LABEL",
-        "FLAMING_TIME_COLUMN_LABEL",
-        "FLAMING_HRR_PEAK_COLUMN_LABEL",
-        "ADD_INCIPIENT_TYPE_TO_PARAMETERS",
-        "ADD_INCIPIENT_PEAK_HRR_TO_PARAMETERS",
-        "ADD_INCIPIENT_TIME_TO_PARAMETERS",
-        "NUMBER_OF_GROWTH_POINTS",
-        "NUMBER_OF_DECAY_POINTS",
-        "GROWTH_EXPONENT",
-        "DECAY_EXPONENT",
-        "ADD_HRR_TO_PARAMETERS",
-        "ADD_TIME_TO_PARAMETERS",
-        "HRR_LABELS",
-        "TIME_LABELS",
-        "ADD_FIRE_TO_PARAMETERS",
-        "GENERATOR_IS_TIME_TO_1054_KW",
-    },
-    "MDIA": {
-        "ID",
-        "TYPE",
-        "FIRST_FIELD",
-        "SECOND_FIELD",
-        "ZERO_EXCEPTIONS",
-        "TEST",
-        "CRITERION",
-        "COLUMN_OUTPUT",
-        "CUTOFFS",
-        "TEST_COLUMN",
-        "COLUMN_HEADERS",
-    },
-}
-
 
 VALID_NAMELIST_PARAMETERS: dict[str, set[str]] = {
     **CFAST_NAMELIST_PARAMETERS,
-    **CDATA_NAMELIST_PARAMETERS,
 }
 
 
@@ -630,12 +510,12 @@ def validate_records_against_input_schema(records: list[NamelistRecord]) -> None
         if len(unknown_parameters) == 1:
             raise ValueError(
                 f"Line {record.line}: {unknown_parameters[0]} is not a valid "
-                f"&{record.name} parameter for current CFAST or CData inputs."
+                f"&{record.name} parameter for current CFAST inputs."
             )
 
         raise ValueError(
             f"Line {record.line}: {', '.join(unknown_parameters)} are not valid "
-            f"&{record.name} parameters for current CFAST or CData inputs."
+            f"&{record.name} parameters for current CFAST inputs."
         )
 
 
@@ -644,7 +524,7 @@ def validate_namelist_name(name: str, line: int) -> None:
         return
 
     raise ValueError(
-        f"Line {line}: &{name} is not a valid CFAST or CData namelist "
+        f"Line {line}: &{name} is not a valid CFAST namelist "
         "for the current version."
     )
 
@@ -978,9 +858,11 @@ def apply_record(
         )
         case.max_iteration = int(number_field(fields, "MAX_ITERATION", case.max_iteration))
         case.overwrite = bool_field(fields, "OVERWRITE", case.overwrite)
-        case.specific_extinction = tuple(number_vector(
-            fields, "SPECIFIC_EXTINCTION", list(case.specific_extinction), length=2,
-        ))
+        case.specific_extinction = number_field(
+            fields,
+            "SPECIFIC_EXTINCTION",
+            case.specific_extinction,
+            )
         if "MAX_TIME_STEP" in fields:
             case.max_time_step = number_field(fields, "MAX_TIME_STEP", 0.0)
     elif name == "DIAG":

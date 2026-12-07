@@ -132,20 +132,6 @@ module namelist_data
     
     integer :: input_file_line_number               ! current line number read in a namelist-format input file
     character(len=lbufln) :: input_file_line        ! text of current line read in a namelist-format input file
-    logical :: compflag = .false.                   ! true if each namelist type has been read in
-    logical :: devcflag = .false.
-    logical :: tablflag = .false.
-    logical :: insfflag = .false.
-    logical :: fireflag = .false.
-    logical :: headflag = .false.
-    logical :: initflag = .false.
-    logical :: isofflag = .false.
-    logical :: matlflag = .false.
-    logical :: miscflag = .false.
-    logical :: slcfflag = .false.
-    logical :: timeflag = .false.
-    logical :: ventflag = .false. 
-    logical :: diagflag = .false.
 
 end module namelist_data
     
@@ -225,7 +211,7 @@ module room_data
                                                         !   4 = to wall number
                                                         !   5 = boundary condition type for exterior surface
 
-    logical :: adiabatic_walls  ! true if all surfaces are adiabatic
+    logical :: adiabatic_walls ! true if all surfaces are adiabatic
 
 end module room_data
 
@@ -242,7 +228,7 @@ module setup_data
     real(eb) :: stime, deltat
     character(len=128) :: title
     
-    integer :: cfast_version = 7705     ! current cfast version
+    integer :: cfast_version = 8000     ! current cfast version
 
     logical :: overwrite=.true.
     integer :: outputformat = 0

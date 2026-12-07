@@ -862,7 +862,7 @@ module output_routines
                 else
                     iramp = iramp + 1
                     write (crout,'(a6,1x,i0)') 'RAMP #',iramp
-                    write (iofilo,5130) ciout, cjout, ventptr%counter, ventptr%coeff(1), ventptr%diffuser_area(1), crout
+                    write (iofilo,5130) ciout, cjout, ventptr%counter, ventptr%diffuser_area(1), ventptr%coeff(1), crout
                 end if
             else if (ventptr%opening_type==trigger_by_temp) then
                 ctrigger = 'Temp'
@@ -880,7 +880,7 @@ module output_routines
         end do
     end if
 5060 format (//,'There are no mechanical flow connections')
-     5120 format (//,'Mechanical Vents (Fans)',//,&
+5120 format (//,'Mechanical Vents (Fans)',//,&
         'From           To              Fan        Area      Flowrate     Open/Close  Trigger                 ', &
         'Initial     Initial     Final       Final',/, &
         'Compartment    Compartment     Number                            Type        Value       Target      ', &
@@ -1013,7 +1013,7 @@ module output_routines
     use cenviro, only: mw_hcn, mw_hcl
 
     integer :: io, i, is
-    real(eb) :: y_hcn, y_hcl
+    real(eb) :: y_hcl
 
     character(len=13), dimension(0:4) :: ftype = &
         (/character(len=13) :: 'Undefined', 'Unconstrained', 'Constrained','Pool Fire', 'Furniture'/)
@@ -1038,9 +1038,8 @@ module output_routines
             write (iofilo,5010) ('-',i = 1,is-1)
             do i = 1, fireptr%n_qdot
                 write (cbuf,5060) fireptr%t_qdot(i), fireptr%mdot(i), fireptr%hoc(i), fireptr%qdot(i), fireptr%height(i)
-                y_HCN = fireptr%n_N*mw_hcn/fireptr%molar_mass
                 y_HCl = fireptr%n_Cl*mw_hcl/fireptr%molar_mass
-                write (cbuf(51:132),5070) fireptr%y_soot(i), fireptr%y_co(i), y_HCN, y_HCl, fireptr%y_trace(i)
+                write (cbuf(51:132),5070) fireptr%y_soot(i), fireptr%y_co(i), fireptr%y_hcn(i), y_HCl, fireptr%y_trace(i)
                 write (iofilo,'(a)') cbuf(1:len_trim(cbuf))
             end do
         end do

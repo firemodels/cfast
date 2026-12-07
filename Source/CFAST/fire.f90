@@ -1080,12 +1080,12 @@ module fire_routines
             ! fire is in lower and and target point is in upper layer
             z0_prime = zlayer-(tu/tl)**0.6_eb * (zlayer-z0)
             rho = p_inf/(rgas*tu)
-            deltaz = max(0.1_eb,zin-zfire-z0_prime)
+            deltaz = max(0.01_eb,zin-zfire-z0_prime)
             t_excess = min(t_max,9.1_eb*(tu/(grav_con*cpg**2*rho**2))**onethird * hrr_c**twothirds * deltaz**(-fivethirds))
         else
             ! fire and target point are both in the same layer
             rho = p_inf/(rgas*t_inf)
-            deltaz = max(0.1_eb,zin-zfire-z0)
+            deltaz = max(0.01_eb,zin-zfire-z0)
             t_excess = min(t_max,9.1_eb*(t_inf/(grav_con*cpg**2*rho**2))**onethird * hrr_c**twothirds * deltaz**(-fivethirds))
         end if
 

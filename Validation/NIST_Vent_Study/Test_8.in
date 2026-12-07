@@ -1,4 +1,4 @@
-&HEAD VERSION = 7600, TITLE = 'Test_8' /
+&HEAD VERSION = 8000, TITLE = 'Test_8' /
 
 !! Scenario Configuration
 &TIME SIMULATION = 6000 PRINT = 1 SMOKEVIEW = 1 SPREADSHEET = 1 /

@@ -1,4 +1,4 @@
-&HEAD VERSION = 7600, TITLE = 'CFAST Simulation' /
+&HEAD VERSION = 8000, TITLE = 'CFAST Simulation' /
 
 !! Scenario Configuration
 &TIME SIMULATION = 7500 PRINT = 60 SMOKEVIEW = 15 SPREADSHEET = 15 /

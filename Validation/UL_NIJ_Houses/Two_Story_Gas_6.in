@@ -1,17 +1,17 @@
-&HEAD VERSION = 7600, TITLE = 'CFAST Simulation' /
- 
-!! Scenario Configuration 
-&TIME SIMULATION = 1800 PRINT = 60 SMOKEVIEW = 15 SPREADSHEET = 15 / 
+&HEAD VERSION = 8000, TITLE = 'CFAST Simulation' /
+
+!! Scenario Configuration
+&TIME SIMULATION = 1800 PRINT = 60 SMOKEVIEW = 15 SPREADSHEET = 15 /
 &INIT PRESSURE = 101325 RELATIVE_HUMIDITY = 50 INTERIOR_TEMPERATURE = 20 EXTERIOR_TEMPERATURE = 20 /
 
- 
-!! Material Properties 
-&MATL ID = 'Gyp' MATERIAL = 'Gypsum Board', 
+
+!! Material Properties
+&MATL ID = 'Gyp' MATERIAL = 'Gypsum Board',
       CONDUCTIVITY = 0.16 DENSITY = 480 SPECIFIC_HEAT = 1, THICKNESS = 0.025 EMISSIVITY = 0.9 /
-&MATL ID = 'TC' MATERIAL = 'Thermocouple (small steel target for plume temp)', 
+&MATL ID = 'TC' MATERIAL = 'Thermocouple (small steel target for plume temp)',
       CONDUCTIVITY = 54 DENSITY = 7850 SPECIFIC_HEAT = 0.425, THICKNESS = 0.001 EMISSIVITY = 0.95 /
- 
-!! Compartments 
+
+!! Compartments
 &COMP ID = 'Kitchen'
       DEPTH = 4.85 HEIGHT = 2.5 WIDTH = 6.04
       CEILING_MATL_ID = 'Gyp' CEILING_THICKNESS = 0.025 WALL_MATL_ID = 'Gyp' WALL_THICKNESS = 0.025 FLOOR_MATL_ID = 'Gyp' FLOOR_THICKNESS = 0.025
@@ -80,7 +80,7 @@
       DEPTH = 4.57 HEIGHT = 2.8 WIDTH = 3.02
       CEILING_MATL_ID = 'Gyp' CEILING_THICKNESS = 0.025 WALL_MATL_ID = 'Gyp' WALL_THICKNESS = 0.025 FLOOR_MATL_ID = 'Gyp' FLOOR_THICKNESS = 0.025
       ORIGIN = 11.84, 5.41, 2.5 GRID = 50, 50, 50 LEAK_AREA_RATIO = 0, 0.001251 /
- 
+
 !! Wall Vents
 &VENT TYPE = 'WALL' ID = 'Front Door' COMP_IDS = 'Foyer High' 'OUTSIDE' , BOTTOM = 0 HEIGHT = 2.05, WIDTH = 0.88
   CRITERION = 'TIME' T = 0, 1200, 1200 F = 0, 0, 1 FACE = 'FRONT' OFFSET = 0.34 /
@@ -156,20 +156,20 @@
   FACE = 'FRONT' OFFSET = 2.02 /
 &VENT TYPE = 'WALL' ID = 'Window P' COMP_IDS = 'Family Room', 'Upstairs Hallway', BOTTOM = 3.45 HEIGHT = 1.26, WIDTH = 1.51
   FACE = 'FRONT' OFFSET = 4.06 /
- 
-!! Fires 
-&FIRE ID = 'Gas Burner'  COMP_ID = 'Family Room', FIRE_ID = 'Gas Burner Fire'  LOCATION = 5.36, 3.57 / 
-&CHEM ID = 'Gas Burner Fire' CARBON = 1 CHLORINE = 0 HYDROGEN = 4 NITROGEN = 0 OXYGEN = 0 HEAT_OF_COMBUSTION = 50000 RADIATIVE_FRACTION = 0.2 / 
+
+!! Fires
+&FIRE ID = 'Gas Burner'  COMP_ID = 'Family Room', FIRE_ID = 'Gas Burner Fire'  LOCATION = 5.36, 3.57 /
+&CHEM ID = 'Gas Burner Fire' CARBON = 1 CHLORINE = 0 HYDROGEN = 4 NITROGEN = 0 OXYGEN = 0 HEAT_OF_COMBUSTION = 50000 RADIATIVE_FRACTION = 0.2 /
 &TABL ID = 'Gas Burner Fire' LABELS = 'TIME', 'HRR' , 'HEIGHT' , 'AREA' , 'CO_YIELD' , 'SOOT_YIELD' , 'HCN_YIELD' , 'HCL_YIELD' , 'TRACE_YIELD'  /
 &TABL ID = 'Gas Burner Fire', DATA = 0, 0, 0.6, 0, 0, 0.001, 0, 0, 0 /
 &TABL ID = 'Gas Burner Fire', DATA = 5, 500, 0.6, 0.36, 0, 0.001, 0, 0, 0 /
 &TABL ID = 'Gas Burner Fire', DATA = 1500, 500, 0.6, 0.36, 0, 0.001, 0, 0, 0 /
 &TABL ID = 'Gas Burner Fire', DATA = 1505, 0, 0.6, 0, 0, 0.001, 0, 0, 0 /
- 
+
 !! Devices
 &DEVC ID = '8TC' COMP_ID = 'Family Room' LOCATION = 2.11, 1.97, 5.195 TYPE = 'PLATE' MATL_ID = 'TC' SURFACE_ORIENTATION = 'CEILING'
      TEMPERATURE_DEPTH = 0.0005 DEPTH_UNITS = 'M' /
 &DEVC ID = '12TC' COMP_ID = 'Foyer High' LOCATION = 0.915, 0.95, 5.195 TYPE = 'PLATE' MATL_ID = 'TC' SURFACE_ORIENTATION = 'CEILING'
      TEMPERATURE_DEPTH = 0.0005 DEPTH_UNITS = 'M' /
- 
+
 &TAIL /

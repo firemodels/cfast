@@ -1,4 +1,4 @@
-&HEAD VERSION = 7600, TITLE = 'Per-fire water suppression in three rooms' /
+&HEAD VERSION = 8000, TITLE = 'Per-fire water suppression in three rooms' /
 !! Suppression with per-fire decay time constants.
 !! Shared methane burners: 0.6 m by 0.6 m, 100 kW/m2, hence 36 kW.
 !! Room A: decay times of 30, 15, 1000, and the default 432.8 s.

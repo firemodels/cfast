@@ -83,12 +83,14 @@ module target_routines
             end do
         else
             ! do conduction into target
-            wfluxin = targptr%flux_net_front
-            wfluxout = targptr%flux_net_back
             if (targptr%equation_type==pde) then
                 iwbound = 4
+                wfluxin = targptr%flux_net_front
+                wfluxout = targptr%flux_net_back
             else
                 iwbound = 2
+                wfluxin = 0.5_eb*(targptr%flux_net_front + targptr%flux_net_back)
+                wfluxout = 0._eb
             endif
             nodes(1) = targptr%n_nodes
             nodes(2:targptr%n_slabs+1) = targptr%n_slab_nodes(1:targptr%n_slabs) - 2

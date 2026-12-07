@@ -867,7 +867,7 @@ module initialization_routines
 
         targptr%initialized = .true.
         do slab_index=1,targptr%n_slabs
-            dx = 0.2_eb*sqrt(targptr%k(slab_index)/(targptr%rho(slab_index)*targptr%c(slab_index)))
+            dx = sqrt(targptr%k(slab_index)/(targptr%rho(slab_index)*targptr%c(slab_index)))
             targptr%n_slab_nodes(slab_index) = max(20,nint(targptr%thickness(slab_index)/dx))
             targptr%dx(slab_index) = targptr%thickness(slab_index)/(real(targptr%n_slab_nodes(slab_index),eb)-1._eb)
         enddo
@@ -883,13 +883,14 @@ module initialization_routines
             ibeg = iend + 1
         enddo
         x = 0._eb
-        do node_index=1,targptr%n_nodes
+        do node_index=1,targptr%n_nodes-1
             x = x + targptr%walldx(node_index)
             if (targptr%depth_loc<=x) then
-                targptr%depth_index = node_index
+                targptr%depth_index = node_index + nint( 1._eb - (x-targptr%depth_loc)/targptr%walldx(node_index) )
                 exit
             endif
         enddo
+        if (targptr%depth_index==0) targptr%depth_index = targptr%n_nodes
         tempin = 0.0_eb
         tempout = 0.0_eb
 

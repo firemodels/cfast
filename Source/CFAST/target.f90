@@ -81,6 +81,7 @@ module target_routines
                 h_conv = targptr%h_conv(i)
                 call adiabatic_surface_temperature(targptr%emissivity(i),h_conv,t_inf,qinc_targ,targptr%temperature(i))
             end do
+            targptr%tfront = targptr%temperature(front)
         else
             ! do conduction into target
             if (targptr%equation_type==pde) then

@@ -76,8 +76,6 @@
     ! target parameters
     integer, parameter :: mxtarg = mxitems                  ! maximum number of targets
     integer, parameter :: nnodes_trg = nnodes-1             ! number of interior nodes in a target for conduction calculation
-    integer, parameter :: idx_tempf_trg = 1                 ! position of front temperature of target (front surface temperature)
-    integer, parameter :: idx_tempb_trg = idx_tempf_trg+nnodes_trg-1 ! position of back temperature of target
 
     integer, parameter :: mxdtect=mxitems                   ! maximum number of detectors
 

@@ -65,7 +65,7 @@ module  diag_data
     real(eb) :: partial_pressure_h2o, partial_pressure_co2, gas_temperature
     ! Diagnostic variables for adiabatic target surface temperature
     logical :: verification_ast=.false.
-    real(eb) :: radiative_incident_flux_AST = 0._eb
+    real(eb) :: radiative_incident_flux_ast = 0._eb
     ! Diagnostic variable for surface opening fraction
     real(eb) :: upper_layer_thickness = 0._eb
     ! Diagnostic variable for fire to target radiative heat flux

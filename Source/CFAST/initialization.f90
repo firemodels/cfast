@@ -10,7 +10,7 @@ module initialization_routines
 
     use cenviro, only: constvar, odevara, rgas, mw_h2o, mw_air
     use cparams, only: u, l, mxrooms, mxthrmplen, mxmatl, mxhvents, mxvvents, mxmvents, mxleaks, &
-        mxdtect, mxtarg, mxslb, mx_vsep, mxtabls, mxfires, pde, interior, nwal, idx_tempf_trg, idx_tempb_trg, &
+        mxdtect, mxtarg, mxslb, mx_vsep, mxtabls, mxfires, pde, interior, nwal, &
         xlrg, default_grid, face_front, trigger_by_time, h2o, ns_mass, w_from_room, w_to_room, w_from_wall, w_to_wall, &
         smoked, mxss
     use defaults, only: default_temperature, default_pressure, default_relative_humidity, default_rti, &
@@ -169,7 +169,7 @@ module initialization_routines
     do itarg = 1, n_targets
         targptr => targetinfo(itarg)
         iroom = targptr%room
-        targptr%temperature(idx_tempf_trg:idx_tempb_trg) = interior_ambient_temperature
+        targptr%temperature = interior_ambient_temperature
         targptr%tgas = interior_ambient_temperature
 
         ! scale normal vectors to have length 1
@@ -602,9 +602,11 @@ module initialization_routines
         n_targets = 0
         targetinfo(1:mxtarg)%id = ' '
         targetinfo(1:mxtarg)%room = 0
-        targetinfo(1:mxtarg)%equaton_type = pde
+        targetinfo(1:mxtarg)%equation_type = pde
         targetinfo(1:mxtarg)%back = interior
-        targetinfo(1:mxtarg)%material = 'DEFAULT'
+        targetinfo(1:mxtarg)%material(1) = 'DEFAULT'
+        targetinfo(1:mxtarg)%material(2) = 'DEFAULT'
+        targetinfo(1:mxtarg)%material(3) = 'DEFAULT'
         targetinfo(1:mxtarg)%fed_gas = 0.0_eb
         targetinfo(1:mxtarg)%dfed_gas = 0.0_eb
         targetinfo(1:mxtarg)%fed_heat = 0.0_eb
@@ -776,9 +778,8 @@ module initialization_routines
 
     subroutine initialize_targets
 
-    real(eb) :: hypotenuse
-    integer :: itarg, iroom, tp, j
-    character(len=mxthrmplen) :: tcname
+    real(eb) :: hypotenuse, x, dx, tempin, tempout
+    integer :: itarg, iroom, tp, j, n, ibeg, iend, slab_index, node_index
 
     type(target_type), pointer :: targptr
     type(room_type), pointer :: roomptr
@@ -847,23 +848,52 @@ module initialization_routines
         end if
 
         ! set up target thermal properties
-        tcname = targptr%material(1:len(tcname))
-        if (tcname==' ') then
-            tcname = 'DEFAULT'
-            targptr%material = tcname
-        end if
-        call get_thermal_property(tcname,tp)
-        thrmpptr => material_info(tp)
-        targptr%k = thrmpptr%k(1)
-        targptr%c = thrmpptr%c(1)
-        targptr%rho = thrmpptr%rho(1)
-        if (targptr%thickness<=0._eb) targptr%thickness = thrmpptr%thickness(1)
+        do n=1,targptr%n_slabs
+           call get_thermal_property(targptr%material(n),tp)
+           thrmpptr => material_info(tp)
+           targptr%k(n) = thrmpptr%k(1)
+           targptr%c(n) = thrmpptr%c(1)
+           targptr%rho(n) = thrmpptr%rho(1)
+           if (targptr%thickness(n)<=0._eb) targptr%thickness(n) = thrmpptr%thickness(1)
+        enddo
         if (targptr%depth_units=='FRACTION') then
-            targptr%depth_loc = max(0.0_eb,min(targptr%thickness*targptr%depth_loc,targptr%thickness))
+            targptr%depth_loc = max(0.0_eb,min(sum(targptr%thickness(:))*targptr%depth_loc,sum(targptr%thickness(:))))
         else
-            targptr%depth_loc = max(0.0_eb,min(targptr%depth_loc,targptr%thickness))
+            targptr%depth_loc = max(0.0_eb,min(targptr%depth_loc,sum(targptr%thickness(:))))
         end if
         targptr%emissivity = thrmpptr%eps
+
+        ! initialize target node thicknesses the first time target is called
+
+        targptr%initialized = .true.
+        do slab_index=1,targptr%n_slabs
+            dx = sqrt(targptr%k(slab_index)/(targptr%rho(slab_index)*targptr%c(slab_index)))
+            targptr%n_slab_nodes(slab_index) = max(20,nint(targptr%thickness(slab_index)/dx))
+            targptr%dx(slab_index) = targptr%thickness(slab_index)/(real(targptr%n_slab_nodes(slab_index),eb)-1._eb)
+        enddo
+        targptr%n_nodes = sum(targptr%n_slab_nodes(1:targptr%n_slabs)) - targptr%n_slabs + 1
+        allocate(targptr%temperature(targptr%n_nodes)) ; targptr%temperature = interior_ambient_temperature
+        allocate(targptr%walldx(targptr%n_nodes-1))
+        targptr%tfront = interior_ambient_temperature
+        targptr%total_thickness = sum(targptr%thickness(1:targptr%n_slabs))
+        ibeg = 1
+        do slab_index=1,targptr%n_slabs
+            iend = ibeg + targptr%n_slab_nodes(slab_index) - 2
+            targptr%walldx(ibeg:iend) = targptr%dx(slab_index)
+            ibeg = iend + 1
+        enddo
+        x = 0._eb
+        do node_index=1,targptr%n_nodes-1
+            x = x + targptr%walldx(node_index)
+            if (targptr%depth_loc<=x) then
+                targptr%depth_index = node_index + nint( 1._eb - (x-targptr%depth_loc)/targptr%walldx(node_index) )
+                exit
+            endif
+        enddo
+        if (targptr%depth_index==0) targptr%depth_index = targptr%n_nodes
+        tempin = 0.0_eb
+        tempout = 0.0_eb
+
     end do
 
     end subroutine initialize_targets

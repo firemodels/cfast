@@ -643,19 +643,18 @@
     integer, intent(in) :: lu
     
     integer :: ios
-    integer :: iroom, ii, jj ,i1, counter1, counter2
+    integer :: iroom, ii, jj ,i1, counter1, counter2, n
     character(len=128) :: compartment_id
-    character(len=128) :: tcname
     logical :: idcheck
 
     type(room_type), pointer :: roomptr
     type(target_type), pointer :: targptr
     type(detector_type), pointer :: dtectptr
 
-    real(eb) :: thickness, surface_temperature, temperature_depth, rti, setpoint, spray_density
+    real(eb) :: thickness(3), surface_temperature, temperature_depth, rti, setpoint, spray_density
     real(eb),dimension(3) :: location,normal
-    character(len=64) ::  type, depth_units, surface_orientation
-    character(len=128) :: comp_id, id, matl_id, fyi
+    character(len=64) :: comp_id, id, matl_id(3), type, depth_units, surface_orientation
+    character(len=128) :: fyi
     logical :: adiabatic_target
     real(eb), dimension(2) :: convection_coefficients
     namelist /DEVC/ comp_id, type, id, temperature_depth, depth_units, location, matl_id, normal, surface_orientation, &
@@ -768,19 +767,25 @@
                 call cfastexit('read_devc', 6)
              end if
              targptr%id = id
-                
              targptr%fyi = fyi
 
-             ! material type
-             tcname = matl_id
-             if (tcname=='NULL') tcname = 'DEFAULT'
-             targptr%material = tcname
+             ! count the slabs
+
+             targptr%n_slabs = 3
+             do n=2,3
+                if (matl_id(n)=='NULL') then
+                   targptr%n_slabs = n - 1
+                   exit
+                endif
+             enddo
+             if (matl_id(1)=='NULL') matl_id(1) = 'DEFAULT'
+             targptr%material = matl_id
 
              ! equation type, pde or cyl.  ode is outdated and changed to pde if it's in an input file.
              if (type=='PLATE') then
-                targptr%equaton_type = pde
+                targptr%equation_type = pde
              else if (type=='CYLINDER') then
-                targptr%equaton_type = cylpde
+                targptr%equation_type = cylpde
              else
                 write (errormessage,5002) type
                 call cfastexit('read_devc',7)
@@ -2233,7 +2238,7 @@
     end if 
     if (trim(adiabatic_target_verification) == 'ON') then 
        verification_ast = .true.
-       radiative_incident_flux_AST = radiative_incident_flux*1000._eb ! W/m^2 is used in the calculation
+       radiative_incident_flux_ast = radiative_incident_flux*1000._eb ! W/m^2 is used in the calculation
     end if
     
     contains

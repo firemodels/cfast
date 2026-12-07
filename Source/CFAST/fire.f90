@@ -11,7 +11,7 @@ module fire_routines
     use cenviro, only: cp, mw_n2, mw_o2, mw_co2, mw_h2o, mw_c, mw_co, mw_hcn, mw_hcl, rgas
     use cparams, only: u, l, m, q, ts, fuel, n2, o2, o2f, mxfires, mxrooms, fuel_moles, fuel_q, fuel_n2, fuel_o2, fuel_co2, &
         fuel_co, fuel_hcn, fuel_hcl, hcl, fuel_h2o, h2o, fuel_soot, co2, co, hcn, soot, &
-        mx_hsep, t_max, ns_mass, trigger_by_time, trigger_by_temp, trigger_by_flux, idx_tempf_trg, &
+        mx_hsep, t_max, ns_mass, trigger_by_time, trigger_by_temp, trigger_by_flux,  &
         check_state, set_state
     use fire_data, only: n_fires, fireinfo, lower_o2_limit, tgignt, sigma_s
     use option_data, only: option, on, off
@@ -1259,7 +1259,7 @@ module fire_routines
                 end if
             else if (ignflg==trigger_by_temp) then
                 targptr => targetinfo(itarg)
-                call check_fire_ignition (told,dt,targptr%temperature(idx_tempf_trg),fireptr%ignition_criterion, &
+                call check_fire_ignition (told,dt,targptr%temperature(1),fireptr%ignition_criterion, &
                     fireptr%temperature,i,ifobj,tobj,tmpob(1,i))
             else if (ignflg==trigger_by_flux) then
                 targptr => targetinfo(itarg)
@@ -1282,7 +1282,7 @@ module fire_routines
                 itarg = fireptr%ignition_target
                 if (ignflg/=trigger_by_time) then
                     targptr => targetinfo(itarg)
-                    fireptr%temperature = targptr%temperature(idx_tempf_trg)
+                    fireptr%temperature = targptr%temperature(1)
                     fireptr%incident_flux = targptr%flux_incident_front
                 end if
                 if (iflag==set_state.and.tmpob(1,i)>0.0_eb) then

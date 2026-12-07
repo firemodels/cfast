@@ -1,12 +1,9 @@
     module utility_routines
 
     use precision_parameters
-    
     use exit_routines, only: cfastexit
-
     use cparams, only: mxss
-    use room_data, only: nwpts, slab_splits, iwbound
-    use setup_data, only: iofill, errormessage
+    use setup_data, only: errormessage
 
     implicit none
 
@@ -389,7 +386,7 @@
     
     use cfast_types, only: target_type, vent_type
 
-    use cparams, only: trigger_by_time, trigger_by_temp, trigger_by_flux, idx_tempf_trg
+    use cparams, only: trigger_by_time, trigger_by_temp, trigger_by_flux
     
     use devc_data, only: targetinfo
     use vent_data, only: hventinfo, vventinfo, mventinfo
@@ -447,7 +444,7 @@
     else if (ventptr%opening_type==trigger_by_temp.and..not.ventptr%opening_triggered) then
         targptr => targetinfo(ventptr%opening_target)
         fraction = ventptr%f(1)
-        if (targptr%temperature(idx_tempf_trg)>ventptr%opening_criterion) then
+        if (targptr%temperature(1)>ventptr%opening_criterion) then
             ventptr%t(1) = time
             ventptr%t(2) = time + 1.0_eb
             ventptr%opening_type = trigger_by_time

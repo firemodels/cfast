@@ -180,7 +180,7 @@ module cfast_types
 
     ! target data structure
     type, extends(cfast_type) :: target_type
-        character(len=128) :: material      ! material for the target (used to match materials properties)
+        character(len=128) :: material(3)   ! materials for the target (used to match materials properties)
         character(len=128) :: depth_units   ! specify units for temperature depth location, 'FRACTION' or 'M'
                                             ! default is 'FRACTION' for backwards compatibility
         character(len=128) :: surface_orientation
@@ -188,28 +188,35 @@ module cfast_types
         real(eb) :: surface_temperature   ! fixed front surface temperature for calculation of gauge heat flux.
         real(eb) :: center(3)           ! position of target center
         real(eb) :: normal(3)           ! target normal vector
-        real(eb) :: k                   ! target thermal conductivity (from matching thermal properties input)
-        real(eb) :: rho                 ! target density (from matching thermal properties input)
-        real(eb) :: c                   ! target specific heat (from matching thermal properties input)
-        real(eb) :: emissivity          ! target emissivity (from matching thermal properties input)
-        real(eb) :: thickness           ! target thickness (from matching thermal properties input)
+        real(eb) :: k(3)                ! target thermal conductivity (from matching thermal properties input)
+        real(eb) :: rho(3)              ! target density (from matching thermal properties input)
+        real(eb) :: c(3)                ! target specific heat (from matching thermal properties input)
+        real(eb) :: emissivity(2)       ! target emissivity (from matching thermal properties input)
+        real(eb) :: thickness(3)        ! slab thickness
+        real(eb) :: total_thickness     ! total target thickness (from matching thermal properties input)
         real(eb) :: depth_loc           ! depth location for output of internal temperature
                                         !       (from user input with default of 0.5*thickness)
 
         integer :: room                 ! compartment where the target is located (user input)
         character(len=128) :: room_id   ! compartment id 
-        integer :: equaton_type         ! equation type for calculation (ODE, PDE) (user input)
+        integer :: equation_type        ! equation type for calculation (pde vs cylpde) (user input)
         integer :: back                 ! whether the back surface of the target is exposed to interior or exterior temperatures
+        integer :: n_slabs              ! number of layers of materials
+        integer :: n_slab_nodes(3)      ! nodes per layer
+        integer :: n_nodes              ! total nodes
+        integer :: depth_index          ! index of the node corresponding to depth_loc
 
         ! These are calculated results for the current time step
         real(eb) :: flux_incident_front ! incident heat flux to front surface of target (calculated)
         real(eb) :: flux_incident_back  ! incident heat flux to back surface of target (calculated)
         real(eb) :: flux_net_front      ! net heat flux to front surface of target (calculated)
         real(eb) :: flux_net_back       ! net heat flux to back surface of target (calculated)
-        real(eb), dimension(nnodes_trg) :: temperature  ! target temperatures from front to back
+        real(eb) :: dx(3)               ! node width of the slab
+        real(eb), allocatable, dimension(:) :: temperature  ! target temperatures from front to back
+        real(eb), allocatable, dimension(:) :: x_node       ! target internal node positions from front to back
+        real(eb), allocatable, dimension(:) :: walldx       ! target internal node widths from front to back
         
         real(eb) :: tgas                ! gas temperature near target
-        real(eb) :: tinternal           ! target temperature at depth_loc
         real(eb) :: fed_gas             ! accumulated gas tenability at target location
         real(eb) :: dfed_gas            ! current accumulated increment (since last ss output) of gas tenability at target location
         real(eb) :: fed_heat            ! accumulated heat tenability at target location
@@ -220,7 +227,8 @@ module cfast_types
         real(eb), dimension(2) :: flux_net, flux_fire, flux_gas, flux_surface, flux_radiation, flux_convection, flux_target
         real(eb), dimension(2) :: flux_net_gauge, flux_radiation_gauge, flux_convection_gauge, flux_target_gauge
         real(eb), dimension(2) :: h_conv ! user-defined convective heat transfer coefficient for adiabatic surface temperature
-        logical  :: adiabatic           ! true if target is adiabatic
+        logical :: adiabatic            ! flag to indicate that the target is adiabatic
+        logical :: initialized=.false.  ! flag to indicate if the target noding has been set up
     end type target_type
 
     ! thermal properties structure

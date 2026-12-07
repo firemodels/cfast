@@ -7,12 +7,9 @@ module output_routines
     use utility_routines, only: get_filenumber
     use exit_routines, only: cfastexit
     use fire_routines, only : flame_height, location_factor
-    use target_routines, only: get_target_temperatures
-
     use cfast_types, only: detector_type, fire_type, room_type, target_type, material_type, vent_type
-    
     use cparams, only: u, l, lbufln, ns, ns_mass, nwal, interior, smoked, heatd, trigger_by_time, trigger_by_temp, &
-        w_from_room, w_from_wall, idx_tempf_trg, cjetvelocitymin
+        w_from_room, w_from_wall, cjetvelocitymin
     use diag_data, only: radi_verification_flag, upper_layer_thickness
     use fire_data, only: n_fires, fireinfo, lower_o2_limit
     use option_data, only: on, option, total_steps, foxygen
@@ -516,8 +513,6 @@ module output_routines
     if (n_targets>0) then
         write (iofilo,5000)
 
-        call get_target_temperatures
-
         do i=1,n_rooms
             roomptr => roominfo(i)
             write (iofilo,5010) roomptr%id, (roomptr%t_surfaces(1,iwptr(iw))-kelvin_c_offset,iw=1,4)
@@ -527,7 +522,7 @@ module output_routines
                 if (targptr%room==i) then
                     tgtemp = targptr%tgas
                     tttemp = targptr%tfront
-                    tctemp = targptr%tinternal
+                    tctemp = targptr%temperature(targptr%depth_index)
                     gasfed = targptr%fed_gas
                     heatfed = targptr%fed_heat
                     itotal = targptr%flux_incident_front
@@ -1083,8 +1078,9 @@ module output_routines
             location_type = 'Exterior'
         end if
         write (iofilo,5010) itarg, targptr%id, roomptr%id, (targptr%center(j),j=1,3), location_type, &
-            (targptr%normal(j),j=1,3), targptr%depth_loc,  targptr%thickness, trim(targptr%material)
-5010    format(i5,3x,a15,4x,a14,4x,3(f7.2,2x),3x,a8,4x,3(f7.2,2x),f8.3,11x,f8.3,6x,a)
+            (targptr%normal(j),j=1,3), targptr%depth_loc,  targptr%thickness(1:3), &
+            trim(targptr%material(1)), trim(targptr%material(2)), trim(targptr%material(3))
+5010    format(i5,3x,a15,4x,a14,4x,3(f7.2,2x),3x,a8,4x,3(f7.2,2x),f8.3,11x,3f8.3,6x,3a)
     end do
 
     end subroutine output_initial_targets

@@ -318,8 +318,8 @@
         varea = ventptr%area
         xyz(1) = ventptr%offset(1,1) - sqrt(varea)/2
         xyz(2) = ventptr%offset(1,1) + sqrt(varea)/2
-        xyz(3) = ventptr%offset(1,1) - sqrt(varea)/2
-        xyz(4) = ventptr%offset(1,1) + sqrt(varea)/2
+        xyz(3) = ventptr%offset(2,1) - sqrt(varea)/2
+        xyz(4) = ventptr%offset(2,1) + sqrt(varea)/2
         vtype = ventptr%shape
     else if (venttype=='M') then
         ventptr => mventinfo(ivent)

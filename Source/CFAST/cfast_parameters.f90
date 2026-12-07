@@ -147,8 +147,6 @@
     
     use precision_parameters
 
-    integer, parameter :: default_version = 0
-
     ! time-related default values
     real(eb), parameter :: default_simulation_time = 900._eb
     real(eb), parameter :: default_print_out_interval = 60._eb

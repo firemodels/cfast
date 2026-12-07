@@ -159,7 +159,7 @@ class SimulationTab(QWidget):
         self.lower_oxygen_limit_edit.setText(format_mass_fraction(case.lower_oxygen_limit))
         self.max_iteration_edit.setText(str(case.max_iteration))
         self.overwrite_checkbox.setChecked(case.overwrite)
-        self.set_extinction_value(self.extinction_edit, case.specific_extinction[0])
+        self.set_extinction_value(self.extinction_edit, case.specific_extinction)
 
     def build_times_group(self):
         group = QGroupBox("Simulation Times")
@@ -413,13 +413,12 @@ class SimulationTab(QWidget):
         case.overwrite = self.overwrite_checkbox.isChecked()
         extinction = []
         for edit, name in (
-            (self.extinction_edit, "Flaming Extinction Coefficient"),
+            (self.extinction_edit, "Extinction Coefficient"),
         ):
             value = self.extinction_value(edit, name)
             if not math.isfinite(value) or value < 0:
                 raise ValueError(f"{name} must be a finite, non-negative number.")
-            extinction.append(value)
-        case.specific_extinction = tuple(extinction)
+        case.specific_extinction = value
 
     @staticmethod
     def o2_mass_fraction_value(edit: QLineEdit, field_name: str) -> float:

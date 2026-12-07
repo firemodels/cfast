@@ -2363,7 +2363,7 @@ def check_unrecognized_namelists():
             parse_namelists(f"&{name} ID='Test' /\n")
         except ValueError as exc:
             assert str(exc) == (
-                f"Line 1: &{name.upper()} is not a valid CFAST or CData namelist "
+                f"Line 1: &{name.upper()} is not a valid CFAST namelist "
                 "for the current version."
             )
         else:

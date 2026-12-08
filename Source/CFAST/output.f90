@@ -1005,7 +1005,7 @@ module output_routines
 !> \brief   outputs the fire specification for all the object fires
 
     subroutine output_initial_fires
-    use cenviro, only: mw_hcn, mw_hcl
+    use cenviro, only: mw_hcl
 
     integer :: io, i, is
     real(eb) :: y_hcl

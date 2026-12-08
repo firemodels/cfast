@@ -923,8 +923,8 @@ module fire_routines
             ! include ceiling jet effects if desired location is in the ceiling jet
             call get_plume_temp_and_velocity (hrr, chirad, area, roomptr%absp, tu, tl, zfire, zlayer, zceil, 0.0_eb, &
                 tplume_ceiling, vplume_ceiling)
-            call get_ceiling_jet_temp_and_velocity(hrr, roomptr%absp, tu, tl, tplume_ceiling, zfire, zlayer, zceil, z, distance, r, &
-                hall_width, tcj, vcj)
+            call get_ceiling_jet_temp_and_velocity(hrr, roomptr%absp, tu, tl, tplume_ceiling, zfire, zlayer, zceil, &
+                z, distance, r, hall_width, tcj, vcj)
 
             tg = max(tg,tplume,tcj)
             if (r/=0.0_eb) then

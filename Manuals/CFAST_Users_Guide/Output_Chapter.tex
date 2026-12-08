@@ -170,7 +170,7 @@ Name      Conductivity      Specific Heat     Density        Thickness     Emiss
 CONCRETE       1.75           1.000E+03       2.200E+03       0.150           0.940
 DEFAULT       0.120            900.            800.           1.200E-02       0.900
 \end{lstlisting}
-Material choices for the ceiling, walls, and floors are discussed in Sec.~\ref{info:COMP2}. Setting thermophysical properties is done in the Thermal Properties tab discussed in Sec.~\ref{info:MATL}. Units for thermal properties are standard S.I. units.  For thermal conductivity,  \unit{W/(m.K)}; for specific heat, \unit{J/(kg.K}); for density, \unit{kg/m^3}; for thickness, m; emissivity is dimensionless.
+Material choices for the ceiling, walls, and floors are discussed in Sec.~\ref{info:COMP2}. Setting thermophysical properties is done in the Thermal Properties tab discussed in Sec.~\ref{info:MATL}. The output lists thermal conductivity in \unit{W/(m.\degreeCelsius)}, specific heat in \unit{J/(kg.\degreeCelsius)}, density in \unit{kg/m^3}, and thickness in m; emissivity is dimensionless. The letter C in the output headings denotes degrees Celsius. A temperature interval of 1~\unit{\degreeCelsius} equals 1~K, so the conductivity and specific heat values are also valid in \unit{W/(m.K)} and \unit{J/(kg.K)}, respectively.
 
 
 \subsubsection{Fires}
@@ -367,10 +367,10 @@ Several spreadsheet files are generated with each CFAST simulation:
 
 \begin{enumerate}
 \item \textbf{project\_compartments.csv} contains layer temperature and height, species concentrations, and fire-related outputs.
-\item \textbf{project\_devices.csv} contains outputs for targets and detectors including detailed target heat fluxes
-\item \textbf{project\_masses.csv} contains mass of species in compartment layers and total trace species masses including detailed unburned fuel information
-\item \textbf{project\_vents.csv} contains vent flows including upper- and lower-layer inflows and outflows
-\item \textbf{project\_walls.csv} contains compartment surface temperatures
+\item \textbf{project\_devices.csv} contains outputs for targets and detectors including detailed target heat fluxes.
+\item \textbf{project\_masses.csv} contains mass of species in compartment layers and total trace species masses including detailed unburned fuel information.
+\item \textbf{project\_vents.csv} contains vent flows including upper- and lower-layer inflows and outflows.
+\item \textbf{project\_walls.csv} contains compartment surface temperatures.
 \end{enumerate}
 
 \subsection{Primary Output Variables (project\_compartments.csv)}

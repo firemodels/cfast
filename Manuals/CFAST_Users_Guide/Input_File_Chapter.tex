@@ -364,11 +364,11 @@ For condition-based opening changes, the inputs specify an associated target, tr
 \subsection{Fans}
 \label{info:VENT4}
 
-CFAST does not allow reverse flow through a fan or a fan curve. Rather, you may specify a pressure above which the flow linearly decreases to zero.
+CFAST does not allow reverse flow through a fan or a fan curve. Rather, you may specify a pressure above which the flow decreases to zero following a hyperbolic tangent function to ensure a smooth transition.
 \begin{description}
 \item[Flow Rate] (default: 0.02~\unit{m^3/s}; namelist: \ct{FLOW}) Constant flow rate of the fan.
-\item[Begin Drop Off At] (default: 200~Pa (0.08~\unit{inH_2O}); namelist: \ct{CUTOFFS(1)}) Pressure above which the flow begins a decrease to zero. A hyperbolic tangent function is used to ensure a smooth transition from full flow to zero.
-\item[Zero Flow At] (default: 300~Pa (0.12~\unit{inH_2O}); namelist: \ct{CUTOFFS(2)}) The pressure above which the flow is zero.
+\item[Begin Drop Off At] (default: 200~Pa; namelist: \ct{CUTOFFS(1)}) Pressure above which the flow begins a decrease to zero.
+\item[Zero Flow At] (default: 300~Pa; namelist: \ct{CUTOFFS(2)}) The pressure above which the flow is zero.
 \end{description}
 
 
@@ -454,7 +454,7 @@ Once a fuel is defined, CEdit will compute the heat of combustion based on oxyge
 \subsection{Time-Dependent Properties}
 \label{info:FIRE2}
 
-Time-dependent fire quantities are listed in the table, with a maximum of 199 points. Data points are linearly interpolated. If the simulation time is longer than the total duration of the fire, the final values specified for the fire are continued until the end of the simulation. Normal copy (Ctrl-C), cut (Ctrl-X), and paste (Ctrl-V) keyboard shortcuts work for data editing. A rectangular block copied from a spreadsheet is pasted into the fire table starting at the selected cell in the upper left corner of the selected range. In addition, Alt-Insert will insert a complete row above the currently-selected row in the spreadsheet and Alt-Delete will delete the current row in the spreadsheet. The splitter between the table and the plot can be moved to provide more room while entering or pasting a fire definition. If there are multiple rows, the data is written to a set of \ct{TABL} lines.
+Time-dependent fire quantities are listed in the table, with a maximum of 199 points. Data points are linearly interpolated. If the simulation time is longer than the total duration of the fire, the final values specified for the fire are continued until the end of the simulation. Normal copy (Ctrl-C), cut (Ctrl-X), and paste (Ctrl-V) keyboard shortcuts work for data editing. A rectangular block copied from a spreadsheet is pasted into the fire table starting at the selected cell in the upper left corner of the selected range. In addition, Alt-Insert will insert a complete row above the currently-selected row in the spreadsheet, and Alt-Delete will delete the current row in the spreadsheet. The splitter between the table and the plot can be moved to provide more room while entering or pasting a fire definition. If there are multiple rows, the data is written to a set of \ct{TABL} lines.
 \begin{description}
     \item[Time] (units: s; namelist: \ct{'TIME'}) Time from ignition.
     \item[HRR] (units: kW; namelist: \ct{'HRR'}) Heat release rate as a function of time.
@@ -485,12 +485,12 @@ In the text input file, the following parameters are stored within the namelist 
 \begin{description}
 \item[Fire ID] (namelist: \ct{ID}) Unique name of the fire.
 \item[Compartment] (namelist: \ct{COMP_ID}) Name of the compartment where the fire occurs.
-\item[Position X, Y] (default: compartment center; namelist: \ct{LOCATION(1:2)}) Position of the center of the base of the fire. Positive values area relative to the front left corner of the compartment and negative values are relative to the rear right corner of the compartment.
+\item[Position X, Y] (default: compartment center; namelist: \ct{LOCATION(1:2)}) Position of the center of the base of the fire. Positive values are relative to the front left corner of the compartment, and negative values are relative to the rear right corner of the compartment.
 \item[Ignition Criterion] (namelist: \ct{IGNITION_CRITERION}) Ignition can be controlled by a user-specified \textbf{Time} (\ct{IGNITION_CRITERION='TIME'}), target's \textbf{Temperature} (\ct{IGNITION_CRITERION='TEMPERATURE'}), or incident \textbf{Heat Flux} (\ct{IGNITION_CRITERION='FLUX'}).
 \item[Set Point] (namelist: \ct{SETPOINT}) The critical value of time, temperature, heat flux at which ignition will occur.
 \item[Ignition Target] (namelist: \ct{DEVC_ID}) User-specified target used to calculate surface temperature or incident heat flux to ignite the fire. Target is typically placed at the base of the fire to be ignited.
 \item[Referenced Fire Properties ID] (namelist: \ct{FIRE_ID}) The name of the associated fire definition for this fire instance can be selected from a list of fire definitions.
-\item[Suppression Parameters] Two parameters are used to characterize the suppression of the fire. The first is the \textbf{Decay Time Constant} (default: 432.8~s; namelist: \ct{DECAY_TIME}), and the second is the \textbf{Spray Density} (default: \num{6.316e-5}~m/s; namelist: \ct{SPRAY_DENSITY}) These are empirical parameters obtained from a full-scale sprinkler suppression experiment that are appropriate for the given burning object or commodity class. The default values are chosen to be consistent with previous versions of CFAST for which the suppression characteristics were the same for every fire.
+\item[Suppression Parameters] Two parameters are used to characterize the suppression of the fire. The first is the \textbf{Decay Time Constant} (default: 432.8~s; namelist: \ct{DECAY_TIME}), and the second is the \textbf{Spray Density} (default: \num{6.316e-5}~m/s; namelist: \ct{SPRAY_DENSITY}). These are empirical parameters obtained from a full-scale sprinkler suppression experiment that are appropriate for the given burning object or commodity class. The default values are chosen to be consistent with previous versions of CFAST for which the suppression characteristics were the same for every fire.
 \end{description}
 Fire suppression by water is predicted using a simple empirical model developed by Madrzykowski \cite{Madrzykowski:1992} and Evans~\cite{Evans:1993}. After activation of the sprinkler, $t > t_{\rm act}$, the pyrolysis rate and the corresponding heat release rate are assumed to decrease exponentially:
 \be
@@ -589,7 +589,7 @@ Calculated results from a CFAST simulation can be visualized using Smokeview \ci
 \begin{description}
 \item[Visualization Type] (default: 2-D) There are three choices for this parameter. \textbf{2-D} specifies a single plane slice of temperature at the specified \textbf{Position} and \textbf{Axis}. \textbf{3-D} specifies slices in all three directions and all positions. \textbf{ISOF} specifies a surface of constant gas temperature. See the Smokeview documentation~\cite{Smokeview_Users_Guide_6} for details on the use of Smokeview.
 \item[Compartment] (default: \textbf{All}; namelist: \ct{COMP_ID}) Visualizations can be placed in a single compartment or at the same position and axis in all compartments.
-\item[Position] (default: \textbf{Depth/2} m; namelist: \ct{POSITION}) For a 2-D slice, position along the specified axes where the slice is placed measured from the compartment origin for the selected axis (0,0,0 is the bottom left corner of the compartment). See page \pageref{Compartment_Geometry}.
+\item[Position] (default: \textbf{Depth/2} m; namelist: \ct{POSITION}) For a 2-D slice, position along the specified axes where the slice is placed, measured from the compartment origin for the selected axis (0,0,0 is the bottom left corner of the compartment). See page \pageref{Compartment_Geometry}.
 \item[Axis] (default: \textbf{X-axis (Width)}; namelist: \ct{PLANE}) Axis perpendicular to the specified slice.
 \item[Temperature] (default: 20~\unit{\degreeCelsius}; namelist: \ct{VALUE}) Specified isosurface temperature.
 \end{description}

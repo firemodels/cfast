@@ -39,8 +39,10 @@ jobs:
       - name: Install GNU Fortran
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y gfortran make
-          gfortran --version
+          sudo apt-get install --no-install-recommends -y gfortran-14 make
+          gfortran-14 --version
       - name: Build CFAST debug
         working-directory: Build/CFAST/gnu_linux_db
+        env:
+          MAKEFLAGS: FCOMPL=gfortran-14
         run: ./make_cfast.sh --clean-cfast

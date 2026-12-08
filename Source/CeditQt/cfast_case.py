@@ -191,9 +191,9 @@ class Target:
     x_normal: float = 0.0
     y_normal: float = 0.0
     z_normal: float = 1.0
-    matl_id: str = "DEFAULT"
+    matl_id: tuple[str, str, str] = ("DEFAULT", "OFF", "OFF")
     target_type: str = "PLATE"
-    thickness: float = 0.0
+    thickness: tuple[float, float, float] = (0.0, 0.0, 0.0)
     temperature_depth: float = 0.5
     depth_units: str = "FRACTION"
     surface_orientation: str = "USER SPECIFIED"
@@ -202,6 +202,13 @@ class Target:
     convection_coefficient_front: float = 0.01  # kW/(m2 K), equivalent to 10 W/(m2 K)
     convection_coefficient_back: float = 0.01
     fyi: str = ""
+
+    def __post_init__(self):
+        # Accept the scalar construction used by older single-layer callers.
+        if isinstance(self.matl_id, str):
+            self.matl_id = (self.matl_id, "OFF", "OFF")
+        if isinstance(self.thickness, (int, float)):
+            self.thickness = (float(self.thickness), 0.0, 0.0)
 
 
 @dataclass

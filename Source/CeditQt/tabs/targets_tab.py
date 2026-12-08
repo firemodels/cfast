@@ -24,41 +24,16 @@ from PySide6.QtWidgets import (
 )
 
 from cfast_case import CfastCase, FireDefinition, MaterialProperty, Target
-from table_widgets import HoverEditTableWidget, UnitLineEdit, rounded_display_text
+from table_widgets import HoverEditTableWidget, UnitLineEdit
 from units import (
-    CONDUCTIVITY,
     CONVECTION_COEFFICIENT,
-    DENSITY,
     LENGTH,
-    SPECIFIC_HEAT,
     format_number,
     format_value,
     parse_number,
     parse_value,
     unit_label,
 )
-
-
-MATERIAL_LIBRARY = {
-    "DEFAULT": {
-        "conductivity": "Default",
-        "specific_heat": "Default",
-        "density": "Default",
-        "thickness": 0.0,
-    },
-    "CONCRETE": {
-        "conductivity": 1.75,
-        "specific_heat": 1.0,
-        "density": 2200.0,
-        "thickness": 0.15,
-    },
-    "GYPSUM": {
-        "conductivity": 0.16,
-        "specific_heat": 1.09,
-        "density": 800.0,
-        "thickness": 0.0127,
-    },
-}
 
 
 def table_columns() -> list[str]:
@@ -235,9 +210,15 @@ class TargetsTab(QWidget):
         group = QGroupBox("Target Construction")
         layout = QGridLayout()
 
-        self.material_combo = QComboBox()
-        self.material_combo.setEditable(True)
-        self.material_combo.addItems(self.material_ids)
+        self.material_combos = [QComboBox() for _ in range(3)]
+        self.thickness_edits = [UnitLineEdit() for _ in range(3)]
+        for layer, (combo, edit) in enumerate(zip(self.material_combos, self.thickness_edits), 1):
+            combo.setEditable(True)
+            combo.addItems(self.material_ids)
+            combo.setToolTip(f"Layer {layer}, ordered from the front face to the back face.")
+            edit.setToolTip(f"Layer {layer} thickness; zero uses the thickness from Materials.")
+        self.material_combo = self.material_combos[0]
+        self.thickness_edit = self.thickness_edits[0]
 
         self.adiabatic_checkbox = QCheckBox("Adiabatic")
         self.convection_group = QGroupBox("Convection Coefficients")
@@ -252,10 +233,6 @@ class TargetsTab(QWidget):
         self.adiabatic_checkbox.toggled.connect(self.convection_group.setVisible)
         self.adiabatic_checkbox.setToolTip("Use the selected material’s emissivity for the adiabatic target.")
 
-        self.conductivity_label = QLabel("Conductivity: ")
-        self.specific_heat_label = QLabel("Specific Heat: ")
-        self.density_label = QLabel("Density: ")
-        self.thickness_edit = UnitLineEdit()
         self.temperature_depth_label = QLabel("Internal Temperature at")
         self.depth_units_combo = QComboBox()
         self.depth_units_combo.addItem("Fraction", "FRACTION")
@@ -266,13 +243,13 @@ class TargetsTab(QWidget):
         depth_label_layout.addWidget(self.temperature_depth_label)
         depth_label_layout.addWidget(self.depth_units_combo)
 
-        layout.addWidget(QLabel("Material:"), 0, 0, alignment=Qt.AlignmentFlag.AlignRight)
-        layout.addWidget(self.material_combo, 0, 1)
-        layout.addWidget(self.conductivity_label, 1, 0, 1, 2)
-        layout.addWidget(self.specific_heat_label, 2, 0, 1, 2)
-        layout.addWidget(self.density_label, 3, 0, 1, 2)
-        layout.addWidget(QLabel("Thickness:"), 4, 0, alignment=Qt.AlignmentFlag.AlignRight)
-        layout.addWidget(self.thickness_edit, 4, 1)
+        layout.addWidget(QLabel("Material"), 0, 0)
+        layout.addWidget(QLabel("Layer Thickness"), 0, 1)
+        for row, (combo, edit) in enumerate(zip(self.material_combos, self.thickness_edits), 1):
+            layout.addWidget(combo, row, 0)
+            layout.addWidget(edit, row, 1)
+        layout.setColumnStretch(0, 1)
+        layout.setColumnStretch(1, 1)
         layout.addLayout(depth_label_layout, 5, 0)
         layout.addWidget(self.temperature_depth_edit, 5, 1)
 
@@ -299,6 +276,9 @@ class TargetsTab(QWidget):
             if select_row is None:
                 select_row = max(0, min(self.current_index, len(self.targets) - 1))
             self.summary_table.selectRow(select_row)
+            if self.current_index != select_row:
+                self.current_index = select_row
+                self.load_target_into_editor(self.targets[select_row])
         else:
             self.current_index = -1
             self.load_target_into_editor(None)
@@ -308,7 +288,7 @@ class TargetsTab(QWidget):
 
         for col, value in enumerate(values):
             item = QTableWidgetItem(value)
-            if col == 0:
+            if col in (0, 9):
                 item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
             self.summary_table.setItem(row, col, item)
 
@@ -323,7 +303,7 @@ class TargetsTab(QWidget):
             format_number(target.x_normal),
             format_number(target.y_normal),
             format_number(target.z_normal),
-            target.matl_id,
+            ", ".join(value for value in target.matl_id if value.upper() != "OFF") or "OFF",
             display_target_type(target.target_type),
         ]
 
@@ -376,13 +356,12 @@ class TargetsTab(QWidget):
             self.adiabatic_checkbox.setChecked(False)
             self.convection_front_edit.setText(format_value(CONVECTION_COEFFICIENT, 0.01, include_unit=False))
             self.convection_back_edit.setText(format_value(CONVECTION_COEFFICIENT, 0.01, include_unit=False))
-            set_combo_text(self.material_combo, "OFF")
-            self.thickness_edit.clear()
+            for combo, edit in zip(self.material_combos, self.thickness_edits):
+                set_combo_text(combo, "OFF")
+                edit.clear()
+                edit.setEnabled(False)
             self.depth_units_combo.setCurrentIndex(0)
             self.temperature_depth_units = "FRACTION"
-            self.conductivity_label.setText("Conductivity: ")
-            self.specific_heat_label.setText("Specific Heat: ")
-            self.density_label.setText("Density: ")
             self.updating = False
             return
 
@@ -412,7 +391,11 @@ class TargetsTab(QWidget):
         self.convection_back_edit.setText(
             format_value(CONVECTION_COEFFICIENT, target.convection_coefficient_back, include_unit=False)
         )
-        set_combo_text(self.material_combo, target.matl_id)
+        for layer, (combo, edit) in enumerate(zip(self.material_combos, self.thickness_edits)):
+            set_combo_text(combo, target.matl_id[layer])
+            active = target.matl_id[layer].upper() != "OFF"
+            edit.setEnabled(active)
+            edit.setText(format_value(LENGTH, self.effective_layer_thickness(target, layer)) if active else "")
         self.depth_units_combo.setCurrentIndex(0 if target.depth_units.upper() == "FRACTION" else 1)
         self.temperature_depth_units = self.depth_units_combo.currentData()
         self.temperature_depth_edit.setText(
@@ -420,8 +403,6 @@ class TargetsTab(QWidget):
             if target.depth_units.upper() == "FRACTION"
             else format_value(LENGTH, target.temperature_depth)
         )
-        self.thickness_edit.setText(format_value(LENGTH, self.effective_thickness(target)))
-        self.update_material_labels(target.matl_id)
 
         self.updating = False
 
@@ -436,13 +417,15 @@ class TargetsTab(QWidget):
         for widget in self.editor_widgets():
             widget.textChanged.connect(self.editor_changed)
 
-        self.thickness_edit.editingFinished.connect(self.commit_thickness)
+        for layer, edit in enumerate(self.thickness_edits):
+            edit.editingFinished.connect(lambda layer=layer: self.commit_thickness(layer))
         self.depth_units_combo.currentIndexChanged.connect(self.depth_units_changed)
         for combo in self.editor_combos():
             combo.currentTextChanged.connect(self.editor_changed)
 
         self.adiabatic_checkbox.toggled.connect(self.editor_changed)
-        self.material_combo.currentTextChanged.connect(self.material_changed)
+        for layer, combo in enumerate(self.material_combos):
+            combo.currentTextChanged.connect(lambda _text, layer=layer: self.material_changed(layer))
         self.editor_connections_ready = True
 
     def convection_coefficients_from_editor(self) -> tuple[float, float]:
@@ -505,20 +488,18 @@ class TargetsTab(QWidget):
         combo.setCurrentIndex(combo.findText(current))
         del blocker
 
-    def material_changed(self):
+    def material_changed(self, layer: int = 0):
         if self.updating:
             return
-        if self.current_index < 0:
-            self.preview_material()
-            return
-
-        target = self.targets[self.current_index]
-        if target.thickness == 0.0:
-            thickness = self.material_properties(
-                self.material_combo.currentText()
-            ).get("thickness", 0.0)
-            self.thickness_edit.setText(format_value(LENGTH, float(thickness)))
-
+        edit = self.thickness_edits[layer]
+        material_id = self.material_combos[layer].currentText().strip() or "OFF"
+        active = material_id.upper() != "OFF"
+        edit.setEnabled(active)
+        existing = self.targets[self.current_index] if self.current_index >= 0 else None
+        thickness = existing.thickness[layer] if existing is not None else 0.0
+        if not thickness or not active:
+            thickness = self.material_properties(material_id)["thickness"] if active else 0.0
+        edit.setText(format_value(LENGTH, thickness) if active else "")
         self.editor_changed()
 
     def editor_changed(self):
@@ -531,39 +512,59 @@ class TargetsTab(QWidget):
             return
 
         self.targets[self.current_index] = target
-        self.update_material_labels(target.matl_id)
         self.refresh_summary_table(select_row=self.current_index)
 
-    def commit_thickness(self):
-        """Store Thickness in CFAST units and redisplay it in the active units."""
+    def commit_thickness(self, layer: int = 0):
+        """Commit an explicitly entered thickness, including a material-default value."""
         if self.updating or self.current_index < 0:
             return
-
+        edit = self.thickness_edits[layer]
+        if not edit.isEnabled():
+            return
         try:
-            thickness = parse_value(LENGTH, self.thickness_edit.text(), "Thickness")
+            thickness = parse_value(LENGTH, edit.text(), "Layer Thickness")
+            if not math.isfinite(thickness) or thickness < 0.0:
+                return
         except ValueError:
             return
-
-        blocker = QSignalBlocker(self.thickness_edit)
-        self.thickness_edit.setText(format_value(LENGTH, thickness))
-        del blocker
+        if not edit.isModified() and math.isclose(
+            thickness, self.effective_layer_thickness(self.targets[self.current_index], layer), abs_tol=1e-12
+        ):
+            return
+        values = list(self.targets[self.current_index].thickness)
+        values[layer] = thickness
+        self.targets[self.current_index] = replace(self.targets[self.current_index], thickness=tuple(values))
+        edit.setText(format_value(LENGTH, self.effective_layer_thickness(self.targets[self.current_index], layer)))
         self.editor_changed()
+
+    def layers_from_editor(self):
+        materials = tuple(combo.currentText().strip() or "OFF" for combo in self.material_combos)
+        existing = self.targets[self.current_index] if self.current_index >= 0 else None
+        thicknesses = []
+        for layer, (material_id, edit) in enumerate(zip(materials, self.thickness_edits)):
+            if material_id.upper() == "OFF":
+                thicknesses.append(0.0)
+                continue
+            displayed = parse_value(LENGTH, edit.text(), "Layer Thickness")
+            if not math.isfinite(displayed) or displayed < 0.0:
+                raise ValueError("Layer thickness must be finite and non-negative.")
+            default = self.material_properties(material_id)["thickness"]
+            inherited = not edit.isModified() and (existing is None or existing.thickness[layer] == 0.0)
+            thicknesses.append(0.0 if inherited and math.isclose(displayed, default, abs_tol=1e-12) else displayed)
+        return materials, tuple(thicknesses)
+
+    def displayed_total_thickness(self):
+        materials, thicknesses = self.layers_from_editor()
+        return sum(thickness or self.material_properties(material_id)["thickness"]
+                   for material_id, thickness in zip(materials, thicknesses) if material_id.upper() != "OFF")
 
     def target_from_editor(self) -> Target:
         convection_coefficients = self.convection_coefficients_from_editor()
-        matl_id = self.material_combo.currentText().strip() or "OFF"
+        matl_id, thickness = self.layers_from_editor()
         existing = self.targets[self.current_index] if 0 <= self.current_index < len(self.targets) else None
         specify_direction = self.normal_mode_combo.currentText() == "Specify Direction"
         if specify_direction and not self.surface_orientation_combo.currentText():
             raise ValueError("Target: select a surface orientation or a fire in its compartment.")
-        displayed_thickness = parse_value(LENGTH, self.thickness_edit.text(), "Thickness")
-        material_thickness = self.material_properties(matl_id).get("thickness", 0.0)
-        thickness = (
-            0.0
-            if isinstance(material_thickness, (float, int))
-            and math.isclose(displayed_thickness, material_thickness, abs_tol=1.0e-12)
-            else displayed_thickness
-        )
 
         return Target(
             id=self.id_edit.text().strip() or f"Targ {self.current_index + 1}",
@@ -579,7 +580,7 @@ class TargetsTab(QWidget):
             z_normal=existing.z_normal if specify_direction and existing else parse_number(self.nz_edit.text(), "Z Normal"),
             matl_id=matl_id,
             target_type=self.target_type_combo.currentText().strip().upper(),
-            thickness=float(thickness) if isinstance(thickness, (float, int)) else 0.0,
+            thickness=thickness,
             temperature_depth=self.temperature_depth_from_editor(),
             depth_units=self.depth_units_combo.currentData(),
             surface_orientation=(
@@ -594,7 +595,7 @@ class TargetsTab(QWidget):
 
     def target_from_summary(self, row: int) -> Target:
         existing = self.targets[row]
-        matl_id = self.summary_text(row, 9) or existing.matl_id or "OFF"
+        matl_id = existing.matl_id
         thickness = existing.thickness
 
         return replace(
@@ -636,42 +637,27 @@ class TargetsTab(QWidget):
             ),
             matl_id=matl_id,
             target_type=(self.summary_text(row, 10) or existing.target_type).upper(),
-            thickness=float(thickness) if isinstance(thickness, (float, int)) else 0.0,
+            thickness=thickness,
         )
 
     def summary_text(self, row: int, col: int) -> str:
         item = self.summary_table.item(row, col)
         return "" if item is None else item.text().strip()
 
-    def update_material_labels(self, matl_id: str):
-        material = self.material_properties(matl_id)
-        self.conductivity_label.setText(
-            f"Conductivity: {format_property(material.get('conductivity'), CONDUCTIVITY)} {unit_label(CONDUCTIVITY)}"
-        )
-        self.specific_heat_label.setText(
-            f"Specific Heat: {format_property(material.get('specific_heat'), SPECIFIC_HEAT)} {unit_label(SPECIFIC_HEAT)}"
-        )
-        self.density_label.setText(
-            f"Density: {format_property(material.get('density'), DENSITY)} {unit_label(DENSITY)}"
-        )
     def preview_material(self):
-        matl_id = self.material_combo.currentText().strip()
-        if matl_id.upper() not in self.materials_by_id:
-            self.conductivity_label.setText("Conductivity: ")
-            self.specific_heat_label.setText("Specific Heat: ")
-            self.density_label.setText("Density: ")
-            self.thickness_edit.clear()
-            return
-        self.update_material_labels(matl_id)
-        thickness = self.material_properties(matl_id)["thickness"]
-        self.thickness_edit.setText(format_value(LENGTH, thickness))
+        for combo, edit in zip(self.material_combos, self.thickness_edits):
+            material_id = combo.currentText().strip()
+            active = material_id.upper() in self.materials_by_id
+            edit.setEnabled(active)
+            edit.setText(format_value(LENGTH, self.material_properties(material_id)["thickness"]) if active else "")
+
+    def effective_layer_thickness(self, target: Target, layer: int) -> float:
+        if target.matl_id[layer].upper() == "OFF":
+            return 0.0
+        return target.thickness[layer] or self.material_properties(target.matl_id[layer])["thickness"]
 
     def effective_thickness(self, target: Target) -> float:
-        if target.thickness > 0.0:
-            return target.thickness
-
-        thickness = self.material_properties(target.matl_id).get("thickness", 0.0)
-        return float(thickness) if isinstance(thickness, (float, int)) else 0.0
+        return sum(self.effective_layer_thickness(target, layer) for layer in range(3))
 
     def depth_units_changed(self):
         if self.updating or self.current_index < 0:
@@ -684,7 +670,7 @@ class TargetsTab(QWidget):
                 text = self.temperature_depth_edit.text().strip()
                 value = (float(text.replace("D", "E").replace("d", "e")) if old_fraction
                          else parse_value(LENGTH, text, "Internal Temperature Depth"))
-                thickness = parse_value(LENGTH, self.thickness_edit.text(), "Thickness")
+                thickness = self.displayed_total_thickness()
                 if new_fraction:
                     value = value / thickness if thickness > 0.0 else value
                     if math.isclose(value, 1.0, rel_tol=1.0e-10, abs_tol=1.0e-12):
@@ -711,7 +697,7 @@ class TargetsTab(QWidget):
                 raise ValueError("Internal temperature fraction must be 0 to 1.")
         else:
             value = parse_value(LENGTH, text, "Internal Temperature Depth")
-            thickness = parse_value(LENGTH, self.thickness_edit.text(), "Thickness")
+            thickness = self.displayed_total_thickness()
             if not math.isfinite(value) or value < 0.0:
                 raise ValueError("Internal temperature depth must be a finite, nonnegative number.")
             if not math.isfinite(thickness) or thickness < 0.0 or (
@@ -732,7 +718,7 @@ class TargetsTab(QWidget):
                 x_position=0.0,
                 y_position=0.0,
                 z_position=0.0,
-                matl_id=self.material_combo.currentText().strip() or "OFF",
+                matl_id=tuple(combo.currentText().strip() or "OFF" for combo in self.material_combos),
                 adiabatic=self.adiabatic_checkbox.isChecked(),
                 convection_coefficient_front=convection_coefficients[0],
                 convection_coefficient_back=convection_coefficients[1],
@@ -793,6 +779,7 @@ class TargetsTab(QWidget):
             if self.material_combo.currentText().strip() not in {m.id for m in case.materials}:
                 raise ValueError("Adiabatic target: select a material defined in Thermal Properties for its emissivity.")
         if self.current_index >= 0:
+            self.layers_from_editor()
             self.temperature_depth_from_editor()
             if self.normal_mode_combo.currentText() == "Specify Direction" and not self.surface_orientation_combo.currentText():
                 raise ValueError("Target: select a surface orientation or a fire in its compartment.")
@@ -846,13 +833,14 @@ class TargetsTab(QWidget):
             if material_id and material_id not in choices:
                 choices.append(material_id)
         self.material_ids = choices
-        current = self.material_combo.currentText()
-        self.material_combo.blockSignals(True)
-        self.material_combo.clear()
-        self.material_combo.addItems(self.material_ids)
-        if current:
-            set_combo_text(self.material_combo, current)
-        self.material_combo.blockSignals(False)
+        for combo in self.material_combos:
+            current = combo.currentText()
+            blocker = QSignalBlocker(combo)
+            combo.clear()
+            combo.addItems(self.material_ids)
+            if current:
+                set_combo_text(combo, current)
+            del blocker
 
     def set_material_properties(self, materials: list[MaterialProperty]):
         self.materials_by_id = {
@@ -874,7 +862,7 @@ class TargetsTab(QWidget):
                 "density": material.density,
                 "thickness": material.thickness,
             }
-        return material_properties(matl_id)
+        return {"thickness": 0.0}
 
 
 def set_combo_text(combo: QComboBox, text: str):
@@ -890,16 +878,6 @@ def display_target_type(value: str) -> str:
     if value == "CYLINDER":
         return "Cylinder"
     return "Plate"
-
-
-def material_properties(matl_id: str) -> dict:
-    return MATERIAL_LIBRARY.get(matl_id.strip().upper(), MATERIAL_LIBRARY["DEFAULT"])
-
-
-def format_property(value, kind: str) -> str:
-    if isinstance(value, str):
-        return value
-    return rounded_display_text(format_value(kind, float(value), include_unit=False))
 
 
 def unique_id(base: str, existing: set[str]) -> str:

@@ -383,27 +383,38 @@ def validate_case(case: CfastCase) -> None:
             raise ValueError(
                 f"Target {target.id!r}: compartment {target.comp_id!r} does not exist."
             )
-        if target.adiabatic and target.matl_id.strip() not in material_ids:
+        if len(target.matl_id) != 3 or len(target.thickness) != 3:
+            raise ValueError(f"Target {target.id!r}: at most three material layers are supported.")
+        if target.adiabatic and target.matl_id[0].strip() not in material_ids:
             raise ValueError(
                 f"Adiabatic target {target.id!r}: select a material defined in "
                 "Thermal Properties for its emissivity."
             )
-        if target.matl_id.strip().upper() == "OFF":
+        if target.matl_id[0].strip().upper() == "OFF":
             raise ValueError(
                 f"Target {target.id!r}: OFF is not a valid target material. "
                 "Select a material defined in Thermal Properties."
             )
-        if not material_is_defined(target.matl_id):
-            raise ValueError(
-                f"Target {target.id!r}: material {target.matl_id!r} is not "
-                "defined in Thermal Properties."
-            )
+        unused_layer = False
+        for layer, (material_id, thickness) in enumerate(zip(target.matl_id, target.thickness), 1):
+            if not math.isfinite(thickness) or thickness < 0.0:
+                raise ValueError(f"Target {target.id!r}, layer {layer}: layer thickness must be finite and non-negative.")
+            if material_id.strip().upper() == "OFF":
+                unused_layer = True
+                if thickness != 0.0:
+                    raise ValueError(f"Target {target.id!r}, layer {layer}: select a material for this layer thickness.")
+                continue
+            if unused_layer:
+                raise ValueError(f"Target {target.id!r}: select material layers in order without gaps.")
+            if not material_is_defined(material_id):
+                raise ValueError(
+                    f"Target {target.id!r}, layer {layer}: material {material_id!r} is not "
+                    "defined in Thermal Properties."
+                )
         if target.target_type.upper() not in {"PLATE", "CYLINDER"}:
             raise ValueError(
                 f"Target {target.id!r}: target type must be PLATE or CYLINDER."
             )
-        if target.thickness < 0.0:
-            raise ValueError(f"Target {target.id!r}: thickness must be non-negative.")
         if not math.isfinite(target.temperature_depth) or target.temperature_depth < 0.0:
             raise ValueError(
                 f"Target {target.id!r}: internal temperature depth must be non-negative."
@@ -423,9 +434,12 @@ def validate_case(case: CfastCase) -> None:
                     f"Target {target.id!r}: internal temperature depth fraction must be 0 to 1."
                 )
         else:
-            thickness = target.thickness or next(
-                (material.thickness for material in case.materials if material.id == target.matl_id),
-                0.0,
+            thickness = sum(
+                layer_thickness or next(
+                    (material.thickness for material in case.materials if material.id == material_id), 0.0
+                )
+                for material_id, layer_thickness in zip(target.matl_id, target.thickness)
+                if material_id.strip().upper() != "OFF"
             )
             if not math.isfinite(thickness) or (
                 target.temperature_depth > thickness
@@ -903,13 +917,17 @@ def write_cfast_input(case: CfastCase, path: str | Path) -> None:
                     if target.surface_orientation == "USER SPECIFIED"
                     else f"SURFACE_ORIENTATION = {cfast_string(target.surface_orientation)}"
                 ),
-                f"MATL_ID = {cfast_string(target.matl_id)}",
+                f"MATL_ID = {cfast_string_vector([value for value in target.matl_id if value.upper() != 'OFF'])}",
                 f"TEMPERATURE_DEPTH = {cfast_number(target.temperature_depth)}",
                 f"DEPTH_UNITS = {cfast_string(target.depth_units.upper())}",
             ]
 
-            if target.thickness != 0.0:
-                fields.append(f"THICKNESS = {cfast_number(target.thickness)}")
+            specified = [i for i, value in enumerate(target.thickness) if value != 0.0]
+            if specified == list(range(len(specified))) and specified:
+                fields.append(f"THICKNESS = {cfast_vector(target.thickness[:len(specified)])}")
+            else:
+                for i in specified:
+                    fields.append(f"THICKNESS({i + 1}) = {cfast_number(target.thickness[i])}")
 
             if target.adiabatic:
                 fields.extend([

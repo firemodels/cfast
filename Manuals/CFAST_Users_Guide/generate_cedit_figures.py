@@ -332,7 +332,9 @@ def save_widget_figure(app, widget, output_path: Path) -> Path:
         del device
 
         layers = PdfReader(interface_pdf)
-        page = layers.pages[0]
+        writer = PdfWriter()
+        # pypdf 7 requires the destination page to belong to a writer before merging.
+        page = writer.add_page(layers.pages[0])
         x_scale = float(page.mediabox.width) / widget.width()
         y_scale = float(page.mediabox.height) / widget.height()
         # PDF clipping keeps widget paint outside its visible bounds out of the figure.
@@ -347,9 +349,7 @@ def save_widget_figure(app, widget, output_path: Path) -> Path:
                 height * y_scale / float(plot.mediabox.height),
             ).translate(x * x_scale, (widget.height() - y - height) * y_scale)
             page.merge_transformed_page(plot, transform)
-        writer = PdfWriter()
-        writer.add_page(page)
-        writer.pages[0].compress_content_streams()
+        page.compress_content_streams()
         writer.compress_identical_objects()
         result = Path(directory) / "figure.pdf"
         writer.write(result)

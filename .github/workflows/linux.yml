@@ -1,0 +1,46 @@
+name: CFAST Linux builds
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/linux.yml
+      - Build/CFAST/**
+      - Build/scripts/**
+      - Source/CFAST/**
+  pull_request:
+    paths:
+      - .github/workflows/linux.yml
+      - Build/CFAST/**
+      - Build/scripts/**
+      - Source/CFAST/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cfast-linux-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  gnu-debug:
+    name: CFAST / GNU Linux debug
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install GNU Fortran
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y gfortran make
+          gfortran --version
+      - name: Build CFAST debug
+        working-directory: Build/CFAST/gnu_linux_db
+        run: ./make_cfast.sh --clean-cfast

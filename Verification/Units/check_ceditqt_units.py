@@ -474,7 +474,7 @@ def check_ui_matrix(repo_root):
     case.compartments[0].cross_section_areas = [20, 18, 16]
     case.targets[0].convection_coefficient_front = .01
     case.targets[0].convection_coefficient_back = .02
-    case.targets[0].thickness = .12
+    case.targets[0].thickness = (.12, 0.0, 0.0)
     case.detection_devices.append(replace(case.detection_devices[0], id="Heat", device_type="HEAT_DETECTOR"))
     covered_edits, covered_tabs, table_checks = set(), set(), 0
     covered_columns = {}
@@ -614,7 +614,7 @@ def check_ui_matrix(repo_root):
                     attributes(tab, target, [(a, a + "_position", "length") for a in ("x", "y", "z")])
                     for col, attr in enumerate(("x_position", "y_position", "z_position"), 3):
                         cell(tab.summary_table, row, col, "length", getattr(target, attr))
-                    field(tab, "thickness_edit", "length", target.thickness or case.materials[0].thickness)
+                    field(tab, "thickness_edit", "length", target.thickness[0] or case.materials[0].thickness)
                     field(tab, "temperature_depth_edit", "length", target.temperature_depth)
                     for side in ("front", "back"):
                         field(tab, f"convection_{side}_edit", "convection_coefficient",

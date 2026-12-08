@@ -1064,7 +1064,7 @@ def check_target_material_initialization():
         assert tab.temperature_depth_edit.text() == ""
         assert tab.material_ids == ["OFF"]
         assert tab.thickness_edit.text() == ""
-        assert tab.conductivity_label.text().strip() == "Conductivity:"
+        assert len(tab.material_combos) == len(tab.thickness_edits) == 3
 
         from dataclasses import replace
         from units import CONDUCTIVITY, DENSITY, LENGTH, SPECIFIC_HEAT, format_value
@@ -1075,19 +1075,16 @@ def check_target_material_initialization():
         tab.set_material_properties([material])
         tab.material_combo.setCurrentText("NM 1")
         assert not tab.targets
-        assert format_value(CONDUCTIVITY, material.conductivity, include_unit=False) in tab.conductivity_label.text()
-        assert format_value(SPECIFIC_HEAT, material.specific_heat, include_unit=False) in tab.specific_heat_label.text()
-        assert format_value(DENSITY, material.density, include_unit=False) in tab.density_label.text()
         assert tab.thickness_edit.text() == format_value(LENGTH, material.thickness)
         tab.set_material_properties([replace(material, thickness=0.02)])
         assert tab.thickness_edit.text() == format_value(LENGTH, 0.02)
         tab.add_target()
-        assert tab.targets[0].matl_id == "NM 1"
+        assert tab.targets[0].matl_id[0] == "NM 1"
         assert tab.effective_thickness(tab.targets[0]) == 0.02
         window.load_case(opening_case())
 
         tab.add_target()
-        assert tab.targets[0].matl_id == "OFF"
+        assert tab.targets[0].matl_id[0] == "OFF"
         assert tab.summary_table.item(0, 9).text() == "OFF"
         assert tab.material_combo.currentText() == "OFF"
 
@@ -1099,13 +1096,12 @@ def check_target_material_initialization():
         assert tab.material_combo.currentText() == "CONCRETE"
         assert tab.effective_thickness(tab.targets[0]) == 0.15
         tab.add_target()
-        assert tab.targets[-1].matl_id == "CONCRETE"
+        assert tab.targets[-1].matl_id[0] == "CONCRETE"
 
         window.load_case(case)
         tab.remove_target()
         assert tab.material_combo.currentText() == "OFF"
         assert tab.thickness_edit.text() == ""
-        assert tab.density_label.text().strip() == "Density:"
         assert tab.temperature_depth_label.text() == "Internal Temperature at"
         assert tab.depth_units_combo.currentText() == "Fraction"
         assert tab.temperature_depth_edit.text() == ""
@@ -1116,8 +1112,128 @@ def check_target_material_initialization():
         tab.add_target()
         case = opening_case()
         tab.add_to_case(case)
-        assert case.targets[0].matl_id == "OFF"
+        assert case.targets[0].matl_id[0] == "OFF"
     finally:
+        window.deleteLater()
+
+
+def check_target_layers():
+    """Edit three layers and preserve only specified namelist entries."""
+    from dataclasses import replace
+    from PySide6.QtWidgets import QLabel
+    from cfast_case import Target
+    from cfast_reader import parse_namelists, read_cfast_input
+    from cfast_writer import validate_case, write_cfast_input
+    from main_window import default_concrete_material, opening_case
+    from units import LENGTH, format_value, unit_system
+
+    original_units = dict(unit_system.selected)
+    unit_system.set_indices({key: 0 for key in original_units})
+    case = opening_case()
+    case.materials = [replace(default_concrete_material(), id=name, thickness=thickness)
+                      for name, thickness in (("Front", 0.01), ("Middle", 0.02), ("Back", 0.03))]
+    case.targets = [Target("Layered target", case.compartments[0].id, matl_id="Front")]
+    window = CeditMainWindow()
+    tab = window.targets_tab
+    try:
+        window.load_case(case)
+        labels = [label.text() for label in tab.findChildren(QLabel)]
+        assert "Layer Thickness" in labels
+        assert not any(label.startswith(("Conductivity:", "Specific Heat:", "Density:")) for label in labels)
+        for combo in tab.material_combos:
+            assert [combo.itemText(i) for i in range(combo.count())] == ["OFF", "Front", "Middle", "Back"]
+        tab.commit_thickness(0)  # Merely focusing a default must not make it explicit.
+        assert tab.targets[0].thickness == (0.0, 0.0, 0.0)
+        tab.material_combos[1].setCurrentText("Middle")
+        tab.material_combos[2].setCurrentText("Back")
+        assert tab.targets[0].matl_id == ("Front", "Middle", "Back")
+        assert math.isclose(tab.effective_thickness(tab.targets[0]), 0.06)
+        tab.depth_units_combo.setCurrentText("Depth")
+        assert math.isclose(tab.temperature_depth_from_editor(), 0.03)
+        tab.depth_units_combo.setCurrentText("Fraction")
+        assert tab.temperature_depth_edit.text() == "0.5"
+
+        with tempfile.TemporaryDirectory(prefix="cedit-target-layers-") as directory:
+            path = Path(directory) / "layers.in"
+
+            def save_target():
+                saved = window.build_cfast_case()
+                write_cfast_input(saved, path)
+                record = next(record for record in parse_namelists(path.read_text()) if record.name == "DEVC")
+                reopened = read_cfast_input(path)
+                assert reopened.targets == saved.targets
+                return record.raw
+
+            raw = save_target()
+            assert "MATL_ID = 'Front', 'Middle', 'Back'" in raw
+            assert "THICKNESS" not in raw
+            # Override only the second layer; never emit zero placeholders for others.
+            tab.thickness_edits[1].setText("25 mm")
+            tab.commit_thickness(1)
+            raw = save_target()
+            assert "THICKNESS(2) = 0.025" in raw
+            assert "THICKNESS =" not in raw and "THICKNESS(1)" not in raw and "THICKNESS(3)" not in raw
+            window.load_cfast_input(path)
+            assert tab.targets[0].thickness == (0.0, 0.025, 0.0)
+            # A user can explicitly choose the same thickness as the material default.
+            tab.thickness_edits[0].setModified(True)
+            tab.commit_thickness(0)
+            assert "THICKNESS = 0.01, 0.025" in save_target()
+            tab.thickness_edits[2].setText("40 mm")
+            tab.commit_thickness(2)
+            assert "THICKNESS = 0.01, 0.025, 0.04" in save_target()
+            tab.duplicate_target()
+            assert tab.targets[1].matl_id == tab.targets[0].matl_id
+            assert tab.targets[1].thickness == tab.targets[0].thickness
+            tab.remove_target()
+
+            # Unused rows disappear from both output arrays.
+            tab.material_combos[2].setCurrentText("OFF")
+            raw = save_target()
+            assert "MATL_ID = 'Front', 'Middle'" in raw and "'Back'" not in raw
+            assert "THICKNESS = 0.01, 0.025" in raw
+            tab.material_combos[1].setCurrentText("OFF")
+            raw = save_target()
+            assert "MATL_ID = 'Front'" in raw and "'Middle'" not in raw
+            assert "THICKNESS = 0.01" in raw
+
+        # Validate every layer and use total construction depth.
+        target = replace(case.targets[0], matl_id=("Front", "Middle", "Back"),
+                         depth_units="METERS", temperature_depth=0.05)
+        case.targets = [target]
+        validate_case(case)
+        for invalid in (
+            replace(target, matl_id=("Front", "Missing", "Back")),
+            replace(target, matl_id=("Front", "OFF", "Back")),
+            replace(target, thickness=(0.0, -0.01, 0.0)),
+            replace(target, thickness=(0.0, float("nan"), 0.0)),
+            replace(target, temperature_depth=0.07),
+        ):
+            case.targets = [invalid]
+            try:
+                validate_case(case)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"Invalid target accepted: {invalid}")
+        case.targets = [target]
+        unit_system.set_indices({**original_units, "length": 3})
+        window.load_case(case)
+        for edit, material in zip(tab.thickness_edits, case.materials):
+            assert edit.text() == format_value(LENGTH, material.thickness)
+        converted = window.build_cfast_case().targets[0]
+        assert converted.matl_id == target.matl_id and converted.thickness == target.thickness
+        assert math.isclose(converted.temperature_depth, target.temperature_depth, rel_tol=1e-8)
+        for parameter, values in (("MATL_ID", "'Front', 'Middle', 'Back', 'Front'"),
+                                  ("THICKNESS", "0.01, 0.02, 0.03, 0.04")):
+            try:
+                parse_namelists(f"&DEVC {parameter} = {values} /")
+            except ValueError as exc:
+                assert "three layers" in str(exc)
+            else:
+                raise AssertionError("A fourth layer was silently discarded")
+    finally:
+        unit_system.set_indices(original_units)
         window.deleteLater()
 
 
@@ -1391,13 +1507,13 @@ def check_adiabatic_target():
         assert window.statusBar().styleSheet() == ""
         case = window.build_cfast_case()
         assert case.targets[0].adiabatic
-        assert case.targets[0].matl_id == material.id
+        assert case.targets[0].matl_id[0] == material.id
         with tempfile.TemporaryDirectory(prefix="cedit-adiabatic-") as directory:
             path = Path(directory) / "target.in"
             write_cfast_input(case, path)
             loaded = read_cfast_input(path)
             assert loaded.targets[0].adiabatic
-            assert loaded.targets[0].matl_id == material.id
+            assert loaded.targets[0].matl_id[0] == material.id
             assert loaded.materials[0].emissivity == material.emissivity
             window.load_case(loaded)
             assert tab.adiabatic_checkbox.isChecked()
@@ -2930,6 +3046,7 @@ def main() -> int:
             check_compartment_header_palettes,
             check_compartment_leakage_methods,
             check_target_material_initialization,
+            check_target_layers,
             check_target_temperature_depth,
             check_compartment_rename_updates_references,
             check_target_material_validation,

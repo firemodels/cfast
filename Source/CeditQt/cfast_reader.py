@@ -441,7 +441,7 @@ def parse_namelists(text: str) -> list[NamelistRecord]:
         body = stripped[body_start:end]
         line = stripped.count("\n", 0, index) + 1
         try:
-            fields = parse_fields(body)
+            fields = parse_fields(body, name)
         except ValueError as exc:
             raise ValueError(
                 f"Line {line}: could not parse &{name} namelist: {exc}"
@@ -581,9 +581,12 @@ def find_record_end(text: str, start: int) -> int | None:
     return None
 
 
-def parse_fields(body: str) -> dict[str, list[Any]]:
+def parse_fields(body: str, namelist_name: str = "") -> dict[str, list[Any]]:
     tokens = tokenize(body)
     fields: dict[str, list[Any]] = {}
+    array_defaults = dict(_SURFACE_ARRAY_DEFAULTS)
+    if namelist_name == "DEVC":
+        array_defaults.update(MATL_ID="NULL", THICKNESS=0.0)
     index = 0
 
     while index < len(tokens):
@@ -602,7 +605,7 @@ def parse_fields(body: str) -> dict[str, list[Any]]:
                 values.append(token.value)
 
             base_key = key.split("(", 1)[0]
-            if base_key in _SURFACE_ARRAY_DEFAULTS:
+            if base_key in array_defaults:
                 start = 0
                 if "(" in key:
                     subscript = key[key.index("(") + 1:-1].strip()
@@ -611,7 +614,7 @@ def parse_fields(body: str) -> dict[str, list[Any]]:
                     start = int(subscript) - 1
                 if not 0 <= start < 3 or start + len(values) > 3:
                     raise ValueError(f"{base_key} has only three layers: {key}.")
-                array = fields.setdefault(base_key, [_SURFACE_ARRAY_DEFAULTS[base_key]] * 3)
+                array = fields.setdefault(base_key, [array_defaults[base_key]] * 3)
                 array[start:start + len(values)] = values
             elif key.startswith("OFFSETS("):
                 apply_offset_section(fields, key, values)
@@ -731,7 +734,7 @@ def tokenize(body: str) -> list[Token]:
         ident = _IDENT_RE.match(body, index)
         if ident is not None:
             name = ident.group(0).upper()
-            if name == "OFFSETS" or name in _SURFACE_ARRAY_DEFAULTS:
+            if name in {"OFFSETS", "MATL_ID", "THICKNESS"} or name in _SURFACE_ARRAY_DEFAULTS:
                 section = re.match(r"\s*\([^)]*\)", body[ident.end():])
                 if section is not None:
                     tokens.append(Token("IDENT", name + section.group(0).strip()))
@@ -1244,6 +1247,9 @@ def target_from_fields(fields: dict[str, list[Any]], target_type: str) -> Target
     location = number_vector(fields, "LOCATION", [0.0, 0.0, 0.0], length=3)
     normal = number_vector(fields, "NORMAL", [0.0, 0.0, 1.0], length=3)
     convection = number_vector(fields, "CONVECTION_COEFFICIENTS", [0.01, 0.01], length=2)
+    materials = string_triple(fields, "MATL_ID", "NULL")
+    materials = tuple(("DEFAULT" if i == 0 else "OFF") if value.upper() == "NULL" else value
+                      for i, value in enumerate(materials))
 
     return Target(
         id=required_string(fields, "ID", "target ID"),
@@ -1254,9 +1260,9 @@ def target_from_fields(fields: dict[str, list[Any]], target_type: str) -> Target
         x_normal=normal[0],
         y_normal=normal[1],
         z_normal=normal[2],
-        matl_id=string_field(fields, "MATL_ID", "DEFAULT"),
+        matl_id=materials,
         target_type=target_type,
-        thickness=number_field(fields, "THICKNESS", 0.0),
+        thickness=number_triple(fields, "THICKNESS", 0.0),
         temperature_depth=number_field(fields, "TEMPERATURE_DEPTH", 0.5),
         depth_units=string_field(fields, "DEPTH_UNITS", "FRACTION").upper(),
         surface_orientation=string_field(

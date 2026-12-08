@@ -832,24 +832,18 @@ Here, $\Tu$ is the average temperature of the upper layer and $\Ts$ is the ceili
 
 \section{Heat Conduction within Solid Walls or Targets}
 
-The heat conduction equation is solved in the direction normal to wall and target surfaces using non-uniformly spaced nodes and a second-order accurate central difference scheme for the spatial derivatives.
-
-Wall surface temperatures are updated in time implicitly using the solver DASSL, which couples wall surface temperatures with gas solution variables (pressures, layer volumes and temperatures). Target temperatures, on the other hand, are updated in time using a semi-implicit time marching scheme. Because targets do not affect compartment conditions significantly, there is no need to couple them with the gas phase solution variables as is done with wall temperatures.
-
-At each time step, the wall temperature profiles are updated in time until the net convective and radiative heat flux striking the wall equals the heat flux into the solid~\cite{Moss:1992}:
-\be
-   \dq'' \equiv \dqr'' + \dqc'' = -k \, \left. \frac{\partial \Ts}{\partial x} \right|_{x=0} \label{eq:net_fluxes}
-\ee
-where $k$ is the thermal conductivity of the wall material.  This solution strategy requires a differential algebraic equation (DAE) solver that can simultaneously solve both differential and algebraic equations.  With this method, only one or two extra equations are required per wall segment (two if both the interior and exterior wall segment surface temperatures are computed).  This solution strategy is more efficient than the method of lines because fewer equations need to be solved.
-
-Wall and target inner temperature profiles are advanced in time by solving the heat conduction equation normal to the solid surface:
-\be \frac{\partial \Ts}{\partial t} = \frac{k}{\rho c}\frac{\partial^2 \Ts}{\partial x^2}
+The heat conduction equation is solved in the direction normal to wall and target surfaces using non-uniformly spaced nodes and a second-order accurate central difference scheme for the spatial derivatives. Both walls and targets may have up to three layers of materials. Targets can assume a planar or cylindrical geometry. The equation in either Cartesian or cylindrical coordinates is given by:
+\be \frac{\partial \Ts}{\partial t} = \frac{1}{\rho c} \frac{\partial}{\partial x} \left( k \frac{\partial \Ts}{\partial x} \right)  \quad ; \quad \frac{\partial \Ts}{\partial t} = \frac{1}{\rho c r}  \frac{\partial}{\partial r} \left( k \, r \frac{\partial \Ts}{\partial r} \right)
 \label{eq:Target_PDE} \ee
-where $k$, $\rho$ and $c$ are the thermal conductivity, density and heat capacity of the target or wall material. The boundary condition used at the front wall surface is:
+where $k$, $\rho$ and $c$ are the thermal conductivity, density and heat capacity of the target or wall materials.
+
+Unlike the target temperatures, the wall temperatures are updated in time implicitly using the solver DASSL, which couples wall surface temperatures with gas solution variables (pressures, layer volumes and temperatures). At each time step, the wall temperature profiles are updated in time until the net convective and radiative heat flux striking the wall equals the heat flux into the solid~\cite{Moss:1992}:
 \be
-   \Ts(0,t) \equiv \Tw(t)
+   \dq'' \equiv \dqr'' + \dqc'' = -k \, \left. \frac{\partial \Ts}{\partial x} \right|_{x=0} \quad ; \quad   \Ts(0,t) \equiv \Tw(t)  \label{eq:net_fluxes}
 \ee
-Walls are sub-divided into 30 cells; 20 of which span the inner half-thickness and 10 which span the outer half-thickness. The cell width increases linearly starting from the front and back surfaces. Targets are sub-divided into 60 cells; half of which span each half-thickness and increase by 50~\% starting from the front or back surfaces.
+This solution strategy requires a differential algebraic equation (DAE) solver that can simultaneously solve both differential and algebraic equations.  With this method, only one extra equation is required per wall segment.
+
+Walls are sub-divided into 30 cells; 20 of which span the inner half-thickness and 10 which span the outer half-thickness. The cell width increases linearly starting from the front and back surfaces. Targets layers are sub-divided into cells of width $\Delta x=\sqrt{\alpha}$, where $\alpha$ is the thermal diffusivity of the layer.
 
 \newcommand{\Dt}{\Delta t}
 \newcommand{\Dr}{\Delta r}
@@ -857,49 +851,37 @@ Walls are sub-divided into 30 cells; 20 of which span the inner half-thickness a
 \newcommand{\TTi}{T_{i}^{n+1}}
 \newcommand{\Timo}{T_{i-1}^{n+1}}
 
-The 1-D heat conduction equation can be written in either Cartesian or cylindrical\footnote{Only targets can take on a cylindrical geometry, and the solution of the heat conduction equation in cylindrical coordinates uses a uniform grid.} coordinates. The solution methodology shall be presented for cylindrical coordinates:
-\be
-  \frac{\partial \Ts}{\partial t} = \frac{k}{\rho c} \frac{1}{r} \frac{\partial}{\partial r} \left( r \frac{\partial \Ts}{\partial r} \right)
-\ee
-Dividing the cylinder into $N$ concentric control volumes, this equation can be written in discretized form, where $T_i^n \equiv \Ts(x_i,t_n)$:
-\begin{align}
-\TTi-\Ti^n&= \frac{\Dt}{\Dr} \frac{k}{\rho c}
-\left[
-\left(\frac{\Tipo-\TTi}{\Dr}\right)
-\frac{r_i}{r_{i-1/2}}-
-\left(\frac{\TTi-\Timo}{\Dr}\right)
-\frac{r_{i-1}}{r_{i-1/2}}
-\right]
-\nonumber\\[0.2in]
-&=\frac{\Dt \, \alpha}{\Dr^2}
-\left[
-\left(\Tipo-\TTi\right)
-\left(\frac{i}{i-0.5}\right)-
-\left(\TTi-\Timo\right)
-\left(\frac{i-1}{i-0.5}\right)
-\right]
+The solution methodology shall be presented for cylindrical coordinates. The scheme for Cartesian coordinates is the same if the radius, $r$, is taken as 1. The plate thickness or cylinder radius is divided into $N-1$ control volumes. $T_1^n$ is the front plate or outer cylinder surface temperature at time step $n$. $T_N^n$ is the back plate surface or center cylinder temperature. $r_i$  are the radii at the temperature points, $i=1 \dots N$.
+\begin{equation}
+\TTi-\Ti^n = \frac{\Dt}{\rho_i \, c_i \, r_i \, \Dr_i}
+\left[ \frac{k_{i+\ha} \, r_{i+\ha}}{\Dr_{i+\ha}} \left( \Tipo-\TTi \right) -  \frac{k_{i-\ha} \, r_{i-\ha}}{\Dr_{i-\ha}} \left( \TTi-\Timo \right) \right]
 \label{eq:cylheat6}
-\end{align}
-where $\alpha=k/(\rho c)$. Defining $C_i$ and $D_i$ as
+\end{equation}
+where
+\begin{equation}
+   \Delta r_{i+\ha}=r_{i}-r_{i+1}  \quad ; \quad
+   \frac{1}{r_i \, \Dr_i} = \frac{2}{r_i \, (\Delta r_{i+\ha}+\Delta r_{i-\ha})} \quad ; \quad
+   \frac{r_{i+\ha}}{\Dr_{i+\ha}} = \frac{1}{2} \frac{r_i^2-r_{i+1}^2}{\Delta r_{i+\ha}^2}
+\end{equation}
+Defining
 \be
-C_i = \frac{\alpha\Dt}{\Dr^2}\left(\frac{i-1}{i-0.5}\right) \quad ; \quad D_i = \frac{\alpha\Dt}{\Dr^2}\left(\frac{i}{i-0.5}\right)
+   B_i = -\frac{\Dt}{\rho_i \, c_i \, r_i \, \Dr_i} \frac{k_{i-\ha} \, r_{i-\ha}}{\Dr_{i-\ha}} \quad ; \quad
+   C_i = -\frac{\Dt}{\rho_i \, c_i \, r_i \, \Dr_i} \frac{k_{i+\ha} \, r_{i+\ha}}{\Dr_{i+\ha}} \quad ; \quad
+   A_i = 1 - B_i - C_i
 \ee
 Equation~(\ref{eq:cylheat6}) can be written:
 \be
--C_i \, \Timo + \left( 1+2\frac{\alpha\Dt}{\Dr^2} \right) \, \TTi - D_i \, \Tipo = \Ti^n  \quad \quad i=1,\ldots,N-1
-\label{eq:cylheat8}
+B_i \, \Timo + A_i \, \TTi + C_i \, \Tipo = \Ti^n  \quad \quad i=2,\ldots,N-1  \label{eq:cylheat8}
 \ee
-The boundary condition is applied at control volume $N$:
-\begin{equation*}
-T_N^{n+1}-T_N^n=\frac{\alpha\Dt}{\Dr^2}
-\left[\frac{\Dr \, \dq''}{k} \frac{N}{N-0.5} -(T_N^{n+1}-T_{N-1}^{n+1}) \frac{N-1}{N-0.5} \right]
-\end{equation*}
-or
+At the front ($i=1$) or back ($i=N$) surface of a planar target or the exterior surface of a cylindrical target:
+\begin{equation}
+T_{1}^{n+1} - T_{2}^{n+1} = \frac{\Dr_\ha \, \dq_{\mathrm{front}}''}{k_\ha}  \quad ; \quad  T_{N}^{n+1} - T_{N-1}^{n+1} = \frac{\Dr_{N-\ha} \, \dq_{\mathrm{back}}''}{k_{N-\ha}}
+\end{equation}
+For a cylinder, $\dq_{\mathrm{back}}=0$. The front boundary condition calls for a specified temperature dictated by the DASSL solution.
 \be
--C_N \, T_{N-1}^{n+1}+ \left( 1+C_N \right) T_N^{n+1} = T_N^n+D_N\frac{\Dr}{k} \dq''
-\label{eq:cylheat10}
+   T_{1}^{n+1} = T_{\mathrm w}  \label{eq:cylheat10}
 \ee
-The internal temperature profile, $\Ti$, is then obtained with a tri-diagonal linear solver.
+The internal temperature profile, $\Ti^{n+1}$, is then obtained with a tri-diagonal linear solver.
 
 
 

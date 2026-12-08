@@ -146,6 +146,8 @@ def check_guide_vector_figures():
                 assert image.pixelColor(15, 5) == Qt.GlobalColor.white, "Widget painting escaped its visible bounds"
             finally:
                 document.close()
+                # Release Qt's file handle before temporary-directory cleanup on Windows.
+                del document
     finally:
         window.close()
 

@@ -53,7 +53,8 @@ function Invoke-Build([string]$Name, [string]$Directory, [string]$ScriptName, [s
     Require-File (Join-Path $Directory $ScriptName)
     # The script name and options here are fixed by this launcher.
     Invoke-Stage $Name $Directory $env:ComSpec @('/d', '/c', "$ScriptName $Options")
-    $diagnostics = Select-String -Path (Join-Path $script:Output "$Name.log"), (Join-Path $script:Output "$Name.err") -Pattern '(?i)\b(error|warning)\s*(#\d+|[A-Z]+\d+)?\s*:'
+    # Match diagnostic headers rather than options such as /Qdiag-error:remark,warn,error.
+    $diagnostics = Select-String -Path (Join-Path $script:Output "$Name.log"), (Join-Path $script:Output "$Name.err") -Pattern '(?i)(^|\s)(error|warning)(\s+[^:]*)?:'
     if ($diagnostics) { throw "$Name reported compiler diagnostics; see the stage logs." }
 }
 

@@ -189,6 +189,9 @@ setup_python_environment()
 #                   check_compile_cfast_db
 #---------------------------------------------
 
+# Match diagnostic headers, not warning/remark names in echoed compiler options.
+COMPILER_WARNING_PATTERN='(^|[[:space:]])(warning|remark)([[:space:]]+[^:]*)?:'
+
 check_compile_cfast_db()
 {
    # Check for errors in CFAST debug compilation
@@ -203,13 +206,13 @@ check_compile_cfast_db()
    fi
 
    # Check for compiler warnings/remarks
-   if [[ `grep -A 5 -E 'warning|remark' ${OUTPUT_DIR}/stage2_build_cfast_debug` == "" ]]
+   if [[ `grep -A 5 -iE "$COMPILER_WARNING_PATTERN" ${OUTPUT_DIR}/stage2_build_cfast_debug` == "" ]]
    then
       # Continue along
       :
    else
       echo "Warnings from Stage 2 - Compile CFAST debug:" >> $WARNING_LOG
-      grep -A 5 -E 'warning|remark' ${OUTPUT_DIR}/stage2_build_cfast_debug >> $WARNING_LOG
+      grep -A 5 -iE "$COMPILER_WARNING_PATTERN" ${OUTPUT_DIR}/stage2_build_cfast_debug >> $WARNING_LOG
       echo "" >> $WARNING_LOG
    fi
 }
@@ -232,13 +235,13 @@ check_compile_cfast()
    fi
 
    # Check for compiler warnings/remarks
-   if [[ `grep -A 5 -E 'warning|remark' ${OUTPUT_DIR}/stage2_build_cfast_release` == "" ]]
+   if [[ `grep -A 5 -iE "$COMPILER_WARNING_PATTERN" ${OUTPUT_DIR}/stage2_build_cfast_release` == "" ]]
    then
       # Continue along
       :
    else
       echo "Warnings from Stage 2 - Compile CFAST release:" >> $WARNING_LOG
-      grep -A 5 -E 'warning|remark' ${OUTPUT_DIR}/stage2_build_cfast_release >> $WARNING_LOG
+      grep -A 5 -iE "$COMPILER_WARNING_PATTERN" ${OUTPUT_DIR}/stage2_build_cfast_release >> $WARNING_LOG
       echo "" >> $WARNING_LOG
    fi
    return 0
@@ -263,13 +266,13 @@ check_compile_smv_db()
 
    # Check for compiler warnings/remarks
    # grep -v 'feupdateenv ...' ignores a known FDS MPI compiler warning (http://software.intel.com/en-us/forums/showthread.php?t=62806)
-   if [[ `grep -A 5 -E 'warning|remark' ${OUTPUT_DIR}/stage2_build_smv_debug | grep -v 'feupdateenv is not implemented' | grep -v 'lcilkrts linked'` == "" ]]
+   if [[ `grep -A 5 -iE "$COMPILER_WARNING_PATTERN" ${OUTPUT_DIR}/stage2_build_smv_debug | grep -v 'feupdateenv is not implemented' | grep -v 'lcilkrts linked'` == "" ]]
    then
       # Continue along
       :
    else
       echo "Stage build_smv_debug warnings:" >> $WARNING_LOG
-      grep -A 5 -E 'warning|remark' ${OUTPUT_DIR}/stage2_build_smv_debug | grep -v 'feupdateenv is not implemented' | grep -v 'lcilkrts linked' >> $WARNING_LOG
+      grep -A 5 -iE "$COMPILER_WARNING_PATTERN" ${OUTPUT_DIR}/stage2_build_smv_debug | grep -v 'feupdateenv is not implemented' | grep -v 'lcilkrts linked' >> $WARNING_LOG
    fi
    return 0
 }
@@ -294,13 +297,13 @@ check_compile_smv()
 
    # Check for compiler warnings/remarks
    # grep -v 'feupdateenv ...' ignores a known FDS MPI compiler warning (http://software.intel.com/en-us/forums/showthread.php?t=62806)
-   if [[ `grep -A 5 -E 'warning|remark' ${OUTPUT_DIR}/stage2_build_smv_release | grep -v 'feupdateenv is not implemented' | grep -v 'lcilkrts linked'` == "" ]]
+   if [[ `grep -A 5 -iE "$COMPILER_WARNING_PATTERN" ${OUTPUT_DIR}/stage2_build_smv_release | grep -v 'feupdateenv is not implemented' | grep -v 'lcilkrts linked'` == "" ]]
    then
       # Continue along
       :
    else
       echo "Stage build_smv_release warnings:" >> $WARNING_LOG
-      grep -A 5 -E 'warning|remark' ${OUTPUT_DIR}/stage2_build_smv_release | grep -v 'feupdateenv is not implemented' | grep -v 'lcilkrts linked' >> $WARNING_LOG
+      grep -A 5 -iE "$COMPILER_WARNING_PATTERN" ${OUTPUT_DIR}/stage2_build_smv_release | grep -v 'feupdateenv is not implemented' | grep -v 'lcilkrts linked' >> $WARNING_LOG
       echo "" >> $WARNING_LOG
    fi
    return 0

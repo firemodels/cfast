@@ -62,7 +62,7 @@ These rules adapt the firemodels [Developer Commit Guidelines](https://github.co
 - Include the standard mathematical-style comment block citing this guide and its current URL near the top of every manual main `.tex` file.
 - Add every new input parameter to the User Guide. If it is not ready for public display, include the documentation as a LaTeX comment so developers can track it.
 - Do not add or update release PDF collections except as part of an explicitly requested release.
-- Avoid web links in manuals because they frequently become stale.
+- Prefer avoiding unnecessary new web links in manuals because they can become stale; this is guidance, not a prohibition on useful links. Ask the user before removing an existing link unless they have already explicitly requested its removal. Fix link wrapping or display text while preserving the destination when addressing layout comments.
 - Use soft wrapping for prose: do not insert hard line breaks within ordinary paragraphs. Reformat hard-wrapped paragraphs when already editing that section.
 - Put shared custom commands and LaTeX variables in `Manuals/Bibliography/commoncommands.tex` rather than redefining them locally.
 - Use modern LaTeX commands such as `\textbf{}` and `\texttt{}` rather than deprecated declarations such as `\bf` and `\tt`.

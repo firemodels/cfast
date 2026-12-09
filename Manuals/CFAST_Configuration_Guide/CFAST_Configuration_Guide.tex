@@ -12,6 +12,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \input{../Bibliography/commoncommands}
+\usepackage{tikz}
 
 \addbibresource{../Bibliography/CFAST_refs.bib}
 
@@ -150,13 +151,36 @@ Documentation and configuration management for its companion visualization progr
 
 \section{Project Management}
 
-CFAST is developed and maintained by the Engineering Laboratory (EL) at NIST. Like all projects at NIST, a designated project leader is responsible for directing and prioritizing model development, error correction, and preparation of documentation for the model development.  The organization chart in Figure \ref{figOrgChart} provides a graphical representation of the software quality organization structure for CFAST.
+CFAST is developed and maintained by the Engineering Laboratory (EL) at NIST. Like all projects at NIST, a designated project leader is responsible for directing and prioritizing model development, error correction, and preparation of documentation for the model development. The organization chart in Figure \ref{figOrgChart} shows the software quality organization structure for CFAST and the NIST Publication System (NPS) used for internal publication review and approval.
 
 \begin{figure}
-    \begin{center}
-        \includegraphics[width=6.5in]{FIGURES/OrgChart.pdf}\\
-    \end{center}
-    \caption{CFAST SQA Organization Structure.}
+    \centering
+    \begin{tikzpicture}[
+        font=\sffamily\footnotesize,
+        role/.style={draw, align=center, text width=2.1in, minimum height=0.36in, inner sep=3pt},
+        duties/.style={anchor=west, align=left, text width=3.8in, inner sep=3pt}
+    ]
+        \node[role] (chief) at (1.15in,0) {Fire Research Division\\Chief};
+        \node[role] (leader) at (1.15in,-0.44in) {Engineered Fire Safety\\Group Leader};
+        \node[role] (staff) at (1.15in,-0.88in) {Engineered Fire Safety\\Staff};
+        \node[role] (lead) at (1.15in,-1.32in) {CFAST\\Technical Lead};
+        \node[role] (team) at (1.15in,-1.76in) {CFAST\\Project Team};
+        \draw (chief.south) -- (leader.north);
+        \draw (leader.south) -- (staff.north);
+        \draw (staff.south) -- (lead.north);
+        \draw (lead.south) -- (team.north);
+
+        \node[duties] at (2.5in,0) {Approve research activities; review and approve reports and software.};
+        \node[duties] at (2.5in,-0.44in) {Review and approve group reports, software, and activities; oversee SQA activities.};
+        \node[duties] at (2.5in,-0.88in) {Support model development and SQA activities.};
+        \node[duties] at (2.5in,-1.32in) {Manage development, testing, maintenance, and release; ensure compliance with SQA plans; develop software specifications.};
+        \node[duties] at (2.5in,-1.76in) {Implement software quality activities; develop and maintain code, documentation, tests, and the software repository.};
+
+        \draw[dashed] (0,-2.08in) -- (6.4in,-2.08in);
+        \node[role, dashed] at (1.15in,-2.39in) {NIST Publication System\\(NPS)};
+        \node[duties] at (2.5in,-2.39in) {Internal publication review and approval process, including technical, management, and policy reviews.};
+    \end{tikzpicture}
+    \caption[CFAST SQA organization and publication review]{CFAST SQA organization structure and publication review process.}
     \label{figOrgChart}
 \end{figure}
 
@@ -171,7 +195,7 @@ Members of the CFAST team share in the development responsibilities, which inclu
     \item Maintaining a suite of verification and validation cases to test model accuracy and reliability
 \end{itemize}
 
-Review and approval of software and documentation is part of the standard review process for any report or other product developed by NIST. A minimum of five reviews are required prior to release of reports or software, including two independent technical peer reviews, technical and management reviews at the technical workgroup and division level, and a policy review at the NIST-wide level.  This review is documented and recorded on the NIST standard form NIST 114 along with official approval notification provided to the primary author of the product.
+Software and documentation undergo applicable NIST reviews before release. Internal publication review and approval are managed through the NIST Publication System (NPS), including independent technical peer review, management review, and policy review. NPS records the reviews and approval for publication.
 
 CFAST is distributed through a NIST website dedicated to the CFAST model (http://cfast.nist.gov).  Content of the website is the responsibility of the CFAST project leader and the NIST webmaster. Additions and changes to the website are made only with the approval of the CFAST project leader after any required NIST reviews.
 
@@ -181,7 +205,7 @@ Document identification and control consists of placing all project files in a c
 
 CFAST and Smokeview make use of GitHub, a free service to support software development for open source applications. GitHub uses Git version control software. Under this system a centralized repository containing all project files resides on an external server.   A record of the version number when a specific file was last changed is maintained. As an open source program, any individual can obtain a copy of the repository or retrieve specific versions of the repository. Only development team members can commit changes to the repository. All others must submit a “pull request” which is then reviewed by the development team for inclusion into the repository.
 
-The current location of the CFAST repository is \href{https://github.com/firemodels/cfast}{\textct{https://github.com/firemodels/cfast}}.  It contains:
+The current location of the CFAST repository is\newline \href{https://github.com/firemodels/cfast}{\textct{https://github.com/firemodels/cfast}}.  It contains:
 \begin{enumerate}
     \item CFAST source code files
     \item CFAST documentation
@@ -190,7 +214,7 @@ The current location of the CFAST repository is \href{https://github.com/firemod
     \item Web pages and wikis containing notes and other information
 \end{enumerate}
 
-Additional repositories used by CFAST are located within the \href{https://github.com/firemodels/}{\texttt{firemodels}} account on GitHub.
+Additional repositories used by CFAST are located within the firemodels account on GitHub:\newline \href{https://github.com/firemodels/}{\textct{https://github.com/firemodels/}}.
 \begin{tabbing}
     smv  \hspace{0.5in} \= Smokeview source code, integration tests, and documentation \\
     fds \> Python environment \\
@@ -201,7 +225,7 @@ Each member of the CFAST development team has an account and password for access
 
 In the event of an unexpected change to the GitHub service and/or the CFAST repository, each member of the development team, plus interested third parties, has a copy of the repository on their local computer. At NIST, the staff computers are regularly backed up as well. Thus, there is very little chance that the project repository will be lost. If need be, the files could be moved to another open source software development site.
 
-Additional details on the use of GitHub for both CFAST and FDS are available on the wiki pages for the models at \href{https://github.com/firemodels/fds-smv/wiki}{\textct{https://github.com/firemodels/~fds-smv/wiki}}.
+Additional details on the use of GitHub for both CFAST and FDS are available on the wiki pages for the models at \href{https://github.com/firemodels/fds-smv/wiki}{\textct{https://github.com/firemodels/fds-smv/wiki}}.
 
 \section{Version Identification and Numbering}
 

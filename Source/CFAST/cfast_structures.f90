@@ -205,6 +205,7 @@ module cfast_types
         integer :: n_slab_nodes(3)      ! nodes per layer
         integer :: n_nodes              ! total nodes
         integer :: depth_index          ! index of the node corresponding to depth_loc
+        integer :: back_bc              ! back boundary condition index
 
         ! These are calculated results for the current time step
         real(eb) :: flux_incident_front ! incident heat flux to front surface of target (calculated)

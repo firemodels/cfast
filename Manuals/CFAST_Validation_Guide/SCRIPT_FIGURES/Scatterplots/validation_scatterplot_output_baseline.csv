@@ -6,13 +6,13 @@ HGL Depth: Open Compartments,14,228,0.05,0.19,0.92
 HGL Depth: Closed Compartments,4,34,0.05,0.27,1.42
 Ceiling Jet Temperature,13,491,0.07,0.41,1.09
 Plume Temperature,6,72,0.07,0.22,1.09
-Oxygen Concentration,5,56,0.08,0.3,0.99
-Carbon Dioxide Concentration,5,54,0.08,0.27,0.9
+Oxygen Concentration,5,56,0.08,0.30,0.99
+Carbon Dioxide Concentration,5,54,0.08,0.27,0.90
 Carbon Monoxide Concentration,2,27,0.19,0.68,1.06
-Smoke Concentration,1,14,0.19,0.6,3.04
+Smoke Concentration,1,14,0.19,0.60,3.04
 Compartment Over-Pressure,4,62,0.23,0.42,1.26
-Target Temperature,4,423,0.07,0.48,1.29
-Surface Temperature,6,394,0.07,0.21,1.01
+Target Temperature,4,423,0.07,0.33,1.05
+Surface Temperature,6,394,0.07,0.21,1.02
 Target Heat Flux,3,241,0.11,0.52,0.89
 Surface Heat Flux,7,241,0.11,0.22,0.96
 Smoke Alarm Activation Time Temperature Surrogate,1,100,0.34,0.34,1.36

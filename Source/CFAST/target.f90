@@ -39,10 +39,10 @@ module target_routines
     real(eb) :: wfluxin, wfluxout
     real(eb) :: flux(2), dflux(2), ttarg(2), t_inf
     real(eb) :: nu_co2, fed_gas_increment, fed_heat_increment
-    integer :: i, itarg, iwbound, iroom, ilayer, nodes(4)
+    integer :: i, itarg, iroom, ilayer, nodes(4)
     type(target_type), pointer :: targptr
     type(room_type), pointer :: roomptr
-    real(eb) :: qinc_targ, h_conv
+    real(eb) :: qinc_targ, h_conv, tempin, tempout
 
     ! Calculate the residual and update target temperature 
 
@@ -85,19 +85,19 @@ module target_routines
         else
             ! do conduction into target
             if (targptr%equation_type==pde) then
-                iwbound = 4
                 wfluxin = targptr%flux_net_front
                 wfluxout = targptr%flux_net_back
             else
-                iwbound = 2
                 wfluxin = 0.5_eb*(targptr%flux_net_front + targptr%flux_net_back)
                 wfluxout = 0._eb
             endif
             nodes(1) = targptr%n_nodes
             nodes(2:targptr%n_slabs+1) = targptr%n_slab_nodes(1:targptr%n_slabs) - 2
-            call conductive_flux (1,targptr%temperature(1),targptr%temperature(nodes(1)),dt,targptr%k(1:targptr%n_slabs),&
+            tempin = 0._eb  ! dummy value, never used
+            tempout = exterior_ambient_temperature  ! Only used if the back boundary condition is 'VOID'
+            call conductive_flux (1,tempin,tempout,dt,targptr%k(1:targptr%n_slabs),&
                                   targptr%c(1:targptr%n_slabs),targptr%rho(1:targptr%n_slabs),targptr%temperature,targptr%walldx,&
-                                  nodes,targptr%n_slabs,wfluxin,wfluxout,iwbound,tgrad,targptr%equation_type)
+                                  nodes,targptr%n_slabs,wfluxin,wfluxout,targptr%back_bc,tgrad,targptr%equation_type)
             targptr%tfront = targptr%temperature(1)
 
             ! limit target temperature to flame temperature

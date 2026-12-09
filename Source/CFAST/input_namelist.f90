@@ -641,23 +641,21 @@
     subroutine read_devc (lu)
 
     integer, intent(in) :: lu
-    
     integer :: ios
     integer :: iroom, ii, jj ,i1, counter1, counter2, n
     character(len=128) :: compartment_id
     logical :: idcheck
-
     type(room_type), pointer :: roomptr
     type(target_type), pointer :: targptr
     type(detector_type), pointer :: dtectptr
-
     real(eb) :: thickness(3), surface_temperature, temperature_depth, rti, setpoint, spray_density
     real(eb),dimension(3) :: location,normal
+    character(len=10) :: backing
     character(len=64) :: comp_id, id, matl_id(3), type, depth_units, surface_orientation
     character(len=128) :: fyi
     logical :: adiabatic_target
     real(eb), dimension(2) :: convection_coefficients
-    namelist /DEVC/ comp_id, type, id, temperature_depth, depth_units, location, matl_id, normal, surface_orientation, &
+    namelist /DEVC/ backing, comp_id, type, id, temperature_depth, depth_units, location, matl_id, normal, surface_orientation, &
         surface_temperature, thickness, rti, setpoint, spray_density, adiabatic_target, convection_coefficients, fyi
 
     rewind (unit=lu)
@@ -800,6 +798,18 @@
              targptr%h_conv(1) = convection_coefficients(1)*1000._eb ! W/m^2-K is used during calculation
              targptr%h_conv(2) = convection_coefficients(2)*1000._eb  ! W/m^2-K is used during calculation
 
+             ! back boundary condition
+             select case(backing)
+                 case('VOID')      ; targptr%back_bc = 1
+                 case('INSULATED') ; targptr%back_bc = 2
+                 case('EXPOSED')   ; targptr%back_bc = 4
+                 case default
+                     write (errormessage,5002) type
+                     call cfastexit('read_devc',7)
+             end select
+
+             if (targptr%equation_type==cylpde) targptr%back_bc = 2
+
        else if (trim(type) == 'SPRINKLER' .or. trim(type) == 'HEAT_DETECTOR'.or. trim(type) == 'SMOKE_DETECTOR') then type_if
              counter2 = counter2 + 1
 
@@ -928,6 +938,7 @@
 
     subroutine set_defaults
 
+    backing                         = 'EXPOSED'
     comp_id                         = 'NULL'
     type                            = 'NULL'
     fyi                             = 'NULL'

@@ -24,6 +24,10 @@ class GateTests(unittest.TestCase):
         current = copy.deepcopy(current or pull())
         responses = [current, later] if later else [current]
         def api(path):
+            if "/git/ref/pull/" in path:
+                if current.get("merge_commit_sha") is None:
+                    raise security.urllib.error.HTTPError(path, 404, "Not Found", None, None)
+                return {"object": {"sha": current["merge_commit_sha"]}}
             if "/git/commits/" in path:
                 return {"parents": [{"sha": sha} for sha in (parents or [BASE, HEAD])]}
             return responses.pop(0) if len(responses) > 1 else responses[0]
@@ -73,9 +77,8 @@ class GateTests(unittest.TestCase):
         for change in ({"head": {"sha": "d" * 40}}, {"state": "closed"}):
             with self.assertRaises(RuntimeError):
                 self.prepare({**pull(), **change})
-        calls, output = self.prepare(parents=[BASE])
-        self.assertIn("merge_sha=\n", output)
-        self.assertFalse(any(call.args[1] == "success" for call in calls))
+        with self.assertRaisesRegex(RuntimeError, "Cannot prepare merge snapshot"):
+            self.prepare(parents=[BASE])
 
     def test_reporting_requires_scan_success_only_for_outsiders(self):
         for member in ("true", "false"):

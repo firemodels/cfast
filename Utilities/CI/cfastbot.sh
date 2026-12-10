@@ -573,6 +573,18 @@ check_python_verification()
       cat $OUTPUT_DIR/stage5_run_python_verification_errors | tr -cd '\11\12\15\40-\176' >> $ERROR_LOG
       echo "" >> $ERROR_LOG
    fi
+   # Scan for and report warnings for any verification cases that are outside of their specified error tolerance
+   cd $cfastrepo/Manuals/CFAST_Validation_Guide/SCRIPT_FIGURES/Scatterplots
+   if [[ `grep "Out of Tolerance" verification_scatterplot_output.csv` == "" ]]
+   then
+      # Continue along
+      :
+   else
+      echo "The following cases are outside of their specified error tolerance:"     >> $ERROR_LOG
+      echo ""                                                                        >> $ERROR_LOG
+      grep "Out of Tolerance" verification_scatterplot_output.csv | sed G            >> $ERROR_LOG
+      echo ""                                                                        >> $ERROR_LOG
+   fi
 }
 
 #---------------------------------------------

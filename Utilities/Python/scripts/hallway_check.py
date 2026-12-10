@@ -15,13 +15,6 @@ filename = os.path.join(data_dir, 'hallway_check_compartments.csv')
 # long names, object IDs, and units.
 compdata = pd.read_csv(filename, header=0, skiprows=range(1, 4))
 
-# Read in the _targets.csv file for the case
-filename = os.path.join(data_dir, 'hallway_check_devices.csv')
-
-# Read CFAST spreadsheet output by column labels. Rows 2-4 contain
-# long names, object IDs, and units.
-devcdata = pd.read_csv(filename, header=0, skiprows=range(1, 4))
-
 q = 500
 x_r = 0.35
 qc = 500 * (1-x_r)
@@ -30,7 +23,8 @@ g = 9.80665
 rhocons = 352.981915
 cpg = 1.012
 qs = q/(rhocons*cpg*math.sqrt(g)*D**2.5)
-z0 = D*(-1.02+1.4*qs**0.4)
+#z0 = D*(-1.02+1.4*qs**0.4)
+z0 = -1.02*D + 0.083*q**0.4
 tk = 273.15
 
 times = compdata['Time']

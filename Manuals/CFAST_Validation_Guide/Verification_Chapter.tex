@@ -31,6 +31,8 @@ or a final pressure rise of 1728 Pa.  Figure \ref{fig:Temperature_Equilibrium} s
 \label{fig:Temperature_Equilibrium}
 \end{figure}
 
+\FloatBarrier
+
 \subsection{Temperature Equilibrium via a Window}
 \label{basic_tempequilib_window}
 
@@ -45,6 +47,8 @@ Now an open window is added to the compartment, with an exterior temperature of 
 \label{fig:Temperature_Equilibrium_With_Window}
 \end{figure}
 
+\FloatBarrier
+
 \subsection{Temperature Equilibrium via a Window at a High Elevation}
 \label{basic_tempequilib_window_elevation}
 
@@ -58,6 +62,8 @@ With the exterior temperature still set to 25~\unit{\degreeCelsius}, the elevati
 \caption[Results of the test case \ct{basic_tempequilib_window_elevation.in}]{Interior temperature and pressure in equilibrium with the exterior in the case \ct{basic_tempequilib_window_elevation.in}.}
 \label{fig:Temperature_Equilibrium_Elevation}
 \end{figure}
+
+\FloatBarrier
 
 \subsection{A Fire in a Single, Sealed Compartment with a Single Zone}
 \label{sealed_test}
@@ -114,6 +120,8 @@ in Eqs.~(\ref{eq:soleq1}) and (\ref{eq:soleq2}).
 \caption[Results of the test case \ct{sealed_test.in}]{Temperature and pressure rise due to a fire in a closed compartment. The case is called \ct{sealed_test.in}.}
 \label{fig:Analytical_Closed_Compartment}
 \end{figure}
+
+\FloatBarrier
 
 \subsection{A Fire in a Single, Sealed Compartment with Two Zones}
 \label{sealed_test_2}
@@ -177,6 +185,8 @@ Figure~\ref{specmass1} shows the resulting product masses, which are consistent 
 \label{specmass1}
 \end{figure}
 
+\FloatBarrier
+
 
 \subsection{A Fire in a Compartment Connected to Another via a Door}
 \label{sec:spec2}
@@ -190,6 +200,8 @@ The same natural gas fire described in Section~\ref{sec:spec1} burns in a compar
 \label{specmass2}
 \end{figure}
 
+\FloatBarrier
+
 \subsection{A Fire in a Compartment Connected to Another via a Ceiling Vent}
 \label{species_mass_3}
 
@@ -201,6 +213,8 @@ Figure~\ref{specmass2} shows the resulting product masses, which are consistent 
 \caption[Results of the test case \ct{species_mass_3.in}]{Expected and predicted masses of CO$_2$ and H$_2$O for the case \ct{species_mass_3.in}.}
 \label{specmass3}
 \end{figure}
+
+\FloatBarrier
 
 \subsection{A Fire in a Four Compartment Assembly}
 \label{sec:specmass4}
@@ -227,15 +241,16 @@ Four 4~m by 4~m by 4~m compartments are arranged such that two compartments are 
 \label{fig:specmass4abcd}
 \end{figure}
 
+\FloatBarrier
+
 \subsection{Product Yields}
 \label{methane_flame_simple}
 \label{species_test}
 
-A simple 5~kW methane flame is burned inside a closed 5~m by 5~m by 5~m compartment for 100~s. Initially, the relative humidity within the compartment is 0~\%. The total mass of carbon dioxide and water produced is calculated. The combustion of a methane is described by the following single-step reaction:
+A 5~kW methane fire burns inside a closed 5~m by 5~m by 5~m compartment for 100~s. Initially, the relative humidity within the compartment is 0~\%. The total mass of carbon dioxide and water produced is calculated. The combustion of a methane is described by the following single-step reaction:
 \be
    \mathrm{CH_4} +  2 \, \mathrm{O_2}  \rightarrow  \mathrm{CO_2} + 2 \, \mathrm{H_2O}
 \ee
-
 With a total mass of methane burned of 0.01~kg (5~kW / 50000~\unit{MJ/kg} $\times$ 100~s), 0.027~kg of CO$_2$ and 0.022~kg of H$_2$O are produced by the fire. Figure~\ref{fig_methane_flame_yields} compares the mass of the combustion products to their expected values.
 
 \begin{figure}[ht]
@@ -245,7 +260,7 @@ With a total mass of methane burned of 0.01~kg (5~kW / 50000~\unit{MJ/kg} $\time
 \label{fig_methane_flame_yields}
 \end{figure}
 
-For a more complex test, we add non-zero yields of CO, soot, HCN, and HCl to the reaction. A 5~kW fire of C$_{12}$H$_9$O$_3$N$_2$Cl is burned inside the same 5~m by 5~m by 5~m compartment for 100~s, again with an initial relative humidity of zero.  Yields of soot, CO, and HCN are assumed to be 0.186~\unit{kg/kg}, 0.063~\unit{kg/kg}, and 0.05~\unit{kg/kg}, respectively. All chlorine in the fuel is converted to HCl. With a total mass of fuel burned of 0.05~kg, 0.057~kg of CO$_2$, 0.013~kg of H$_2$O, 0.003~kg of CO, 0.0025~kg of HCN, and 0.007 kg of HCl are produced by the fire. Figure~\ref{fig_species_test_yields} compares the mass of the combustion products to their expected values.
+For a more complex test, we add non-zero yields of CO, soot, HCN, and HCl to the reaction. A 5~kW fire of C$_{12}$H$_9$O$_3$N$_2$Cl burns inside the same 5~m by 5~m by 5~m compartment for 100~s, again with an initial relative humidity of zero.  Yields of soot, CO, and HCN are assumed to be 0.186~\unit{kg/kg}, 0.063~\unit{kg/kg}, and 0.05~\unit{kg/kg}, respectively. All chlorine in the fuel is converted to HCl. With a total mass of fuel burned of 0.05~kg, 0.057~kg of CO$_2$, 0.013~kg of H$_2$O, 0.003~kg of CO, 0.0025~kg of HCN, and 0.007 kg of HCl are produced by the fire. Figure~\ref{fig_species_test_yields} compares the mass of the combustion products to their expected values.
 
 \begin{figure}[ht]
 \centering
@@ -253,6 +268,8 @@ For a more complex test, we add non-zero yields of CO, soot, HCN, and HCl to the
 \caption[Results of the test case \ct{species_test.in}]{Expected and CFAST calculated values for the masses of Soot, CO, CO$_2$, H$_2$O, and HCN in a one room test case \ct{species_test.in}.}
 \label{fig_species_test_yields}
 \end{figure}
+
+\FloatBarrier
 
 \subsection{Trace Species}
 \label{Trace_Species_1}
@@ -291,6 +308,8 @@ This test cases uses four 10~m by 10~m by 5~m compartment with a 1000~kW fire wi
     \caption[Results of the test case \ct{Corner_Test.in}]{Expected and CFAST calculated values for plume entrainment for test case \ct{Corner_Test.in}.}
     \label{fig_corner_test}
 \end{figure}
+
+\FloatBarrier
 
 \section{Ventilation}
 \label{ventilation}
@@ -398,11 +417,9 @@ A fan is supplies air into a compartment at a constant rate of 0.1~\unit{m^3/s} 
 
 This case tests the computation of the surface opening fraction. A three-compartment geometry is shown in Figure~\ref{SOF_GEO}. Different horizontal, vertical, and/or mechanical vents are included in each compartment. Given with the dimensions of the compartments, the upper layer thickness of each compartment, and the locations and dimensions of each vent, the surface opening fraction for a surface, $\chi$, can be approximated using the following expression
 \begin{equation}
-\chi = \frac{\sum_{i=1}^N A_{opening,i}} {A_{total}}
+\chi = \frac{\sum_{i=1}^N A_i}{A}
 \end{equation}
-where \textit{N} is the total number of vents, \textit{A\textsubscript{opening}} is the opening area associated with a vent, \textit{A\textsubscript{total}} is the total surface area. It should be noted that each compartment has 10 surfaces.
-
-For this verification case, the upper layer thickness for each compartment is set to be 1~m and the vent opening fraction for all vents is set to be 0, 0.5, and 1 at  0~s, 0.5~s, and 1~s, respectively. The analytical solutions and CFAST results associated with Compartment 1 (upper and lower layers), Compartment 2, and Compartment 3 are shown in Figure~\ref{SOF_Result_1}. Note that the vent opening fraction is different than surface opening fraction.
+where $N$ is the total number of vents, $A_i$ is the opening area associated with a vent, $A$ is the total surface area. Each compartment has 10 surfaces. The upper layer thickness for each compartment is set to be 1~m and the vent opening fraction for all vents is set to be 0, 0.5, and 1 at  0~s, 0.5~s, and 1~s, respectively. The analytical solutions and CFAST results associated with Compartment~1 (upper and lower layers), Compartment~2, and Compartment~3 are shown in Fig.~\ref{SOF_Result_1}. Note that the vent opening fraction is different than surface opening fraction.
 
 \begin{figure}[!ht]
 \centering
@@ -428,7 +445,7 @@ For this verification case, the upper layer thickness for each compartment is se
 \label{Leakage_1}
 \label{Leakage_2}
 
-Air is supplied to the floor of three compartments (3~m by 3~m by 3~m) at ambient condition via a single mechanical vent in each compartment with a flowrate of 0.05~\unit{m^3/s}. The first compartment has leakage defined with a flow coefficient of 0.02. This results in a total leakage area of 0.0153\unit{m^2}. This is 0.000284~\unit{m^2/m^2} of leakage based on the total area of the room boundaries (54~m\unit{m^2}). The second compartment assigns that leakage ratio to walls, floor, and ceiling. The third compartment assigns the entire leakage area to just the floor at a ratio of 0.00170~\unit{m^2/m^2}. The total flow out of each compartment should equal the total mechanical flow into each compartment. At ambient density, the flow rate of 0.05~\unit{m^3/s} is 0.06~\unit{kg/s}. Equation 4.5 from the CFAST Technical Reference Guide \cite{CFAST_Tech_Guide_8} can be simplified since $\Delta P_t \approxeq \Delta P_b$ so that $\dV = C A \sqrt{2 \Delta P/\rho}$ where the discharge coefficient for leakage is taken to be 1. Solving for $\Delta P$ using the leak area, mechanical flowrate, and ambient density gives a pressure rise of 6.36~Pa.
+Air is supplied to the floor of three compartments (3~m by 3~m by 3~m) at ambient condition via a single mechanical vent in each compartment with a flowrate of 0.05~\unit{m^3/s}. The first compartment has leakage defined with a flow coefficient of 0.02. This results in a total leakage area of 0.0153\unit{m^2}. This is 0.000284~\unit{m^2/m^2} of leakage based on the total area of the room boundaries (54~m\unit{m^2}). The second compartment assigns that leakage ratio to walls, floor, and ceiling. The third compartment assigns the entire leakage area to just the floor at a ratio of 0.00170~\unit{m^2/m^2}. The total flow out of each compartment should equal the total mechanical flow into each compartment. At ambient density, the flow rate of 0.05~\unit{m^3/s} is 0.06~\unit{kg/s}. Equation 4.5 from the CFAST Technical Reference Guide \cite{CFAST_Tech_Guide_8} can be simplified since $\Delta P_t \approx \Delta P_b$ so that $\dV = C A \sqrt{2 \Delta P/\rho}$ where the discharge coefficient for leakage is taken to be 1. Solving for $\Delta P$ using the leak area, mechanical flowrate, and ambient density gives a pressure rise of 6.36~Pa.
 
 The expected results and CFAST results are shown in Figures~\ref{Leak_Results}.
 
@@ -460,6 +477,8 @@ Three compartments (3~m by 3~m by 3~m), each with a door opening that is 1~m wid
     \label{Volume_Check_Results}
 \end{figure}
 
+\FloatBarrier
+
 \subsection{Hallways}
 
 \label{hallway_check}
@@ -473,6 +492,8 @@ Two compartments (4~m by 10~m by 2.5~m) each with an opening that is 10~m wide b
     \caption[Results of the test case \ct{hallway_check.in}]{CFAST layer heights and Expected and CFAST calculated layer volumes for the case \\ \ct{hallway_check.in}.}
     \label{hallway_check_Results}
 \end{figure}
+
+\FloatBarrier
 
 \section{Heat Transfer}
 \label{radiation}
@@ -503,6 +524,8 @@ where $\delta$, $\rho$ and $C_{\rm p}$ are the thickness, density and specific h
 \label{fig:rad1}
 \end{figure}
 
+\FloatBarrier
+
 \subsection{Measuring the Temperature Change of a Cylindrical Target}
 \label{radiation_2}
 
@@ -527,6 +550,8 @@ where $\epsilon$ is the emissivity of the target (taken here to be 1), $\sigma$ 
 \label{fig:rad2}
 \end{figure}
 
+\FloatBarrier
+
 \subsection{Measuring Incident Heat Flux to Targets}
 \label{radiation_3}
 
@@ -540,6 +565,8 @@ Consider a 2~m by 2~m by 4~m enclosure with black walls filled entirely with wat
 \caption[Results of case \ct{radiation_3.in}]{Expected and CFAST calculated incident heat fluxes due to vapor emission (left) and wall emission (right) for the case \ct{radiation_3.in}.}
 \label{fig:rad3_2}
 \end{figure}
+
+\FloatBarrier
 
 
 \subsection{Total Emissivity and Hemispherical Absorptivity}
@@ -567,6 +594,8 @@ The total emissivity and the hemisperical absorptivity of the gas medium for tar
 \label{fig:rad4_1}
 \end{figure}
 
+\FloatBarrier
+
 \subsection{Adiabatic Target Temperature}
 \label{target_adiabatic_surface_temperature_1}
 
@@ -583,6 +612,8 @@ where, $\dot{q}_{\rm inc,rad}''$ is the incident radiative heat flux onto the su
 \label{fig:ast_1}
 \end{figure}
 
+\FloatBarrier
+
 \subsection{Fire Heat Flux to Targets}
 \label{target_2}
 
@@ -594,6 +625,8 @@ Consider a 6~m by 6~m by 8~m enclosure with a constant 50~kW fire located at a f
 \caption[Results of the test case \ct{target_2.in}]{Expected and CFAST calculated values for the radiative heat flux of a fire to different target devices in the case \ct{target_2.in}.}
 \label{fig:targ_2}
 \end{figure}
+
+\FloatBarrier
 
 
 \section{Sprinklers}
@@ -621,6 +654,8 @@ where $u_{\rm w}$ is the sprinkler spray density, expressed in units of \unit{mm
 \label{sprinkler1}
 \end{figure}
 
+\FloatBarrier
+
 \subsection{Suppression of Fires with Individual Decay Times}
 \label{verify:suppression}
 
@@ -645,6 +680,8 @@ The simulation runs for 60~s. Figure~\ref{fig:suppression} compares the calculat
 \label{fig:suppression}
 \end{figure}
 
+\FloatBarrier
+
 \section{Fire Ignition}
 
 Two small fires are located in a single compartment some distance away from a larger initiating fire burning in the center of the compartment. The two smaller fires are set to ignite at an incident heat flux of 6~\unit{kW/m^2} and 200~\unit{\degreeCelsius}, respectively. Figures~\ref{fireigntion1} and \ref{fireignition2} show the heat release rate, incident heat flux, and surface temperature for the two fires overlayed with the calculated ignition time.
@@ -667,6 +704,8 @@ Two small fires are located in a single compartment some distance away from a la
 \label{fireignition2}
 \end{figure}
 
+\FloatBarrier
+
 
 \section{Tenability}
 
@@ -684,6 +723,8 @@ Since the two devices are at the same height, they are exposed to the same layer
 \label{fig_gas_tenability}
 \end{figure}
 
+\FloatBarrier
+
 \subsection{Heat Tenability}
 \label{heat_tenability}
 
@@ -695,6 +736,8 @@ The thermal FED is a function of the radiative and convective exposure to the ta
 \caption[Results of the test case \ct{fed.in}]{Expected and CFAST calculated values for fractional effective dose due to convected heat in a one room test case \ct{fed.in}.}
 \label{fig_heat_tenability}
 \end{figure}
+
+\FloatBarrier
 
 
 \section{Summary of Verification Results}

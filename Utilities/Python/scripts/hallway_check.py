@@ -15,9 +15,10 @@ filename = os.path.join(data_dir, 'hallway_check_compartments.csv')
 # long names, object IDs, and units.
 compdata = pd.read_csv(filename, header=0, skiprows=range(1, 4))
 
+location_factor = 4*np.exp(-1.25)
 q = 500
 x_r = 0.35
-qc = 500 * (1-x_r)
+qc = location_factor * q * (1-x_r)
 D = 2*math.sqrt(1./math.pi)
 g = 9.80665
 rhocons = 352.981915

@@ -29,6 +29,8 @@
   CRITERION = 'TIME' T = 1000, 1001 F = 0, 1 FACE = 'RIGHT' OFFSET = 0 /
 &VENT TYPE = 'WALL' ID = 'WallVent_2' COMP_IDS = 'Comp 3', 'Comp 4', BOTTOM = 0 HEIGHT = 4, WIDTH = 4
   CRITERION = 'TIME' T = 5000, 5001 F = 0, 1 FACE = 'LEFT' OFFSET = 0 /
+&VENT TYPE = 'WALL' ID = 'WallVent_3' COMP_IDS = 'Comp 2', 'OUTSIDE', BOTTOM = 0 HEIGHT = 4, WIDTH = 4
+  CRITERION = 'TIME' T = 7500, 7501 F = 0, 1 FACE = 'RIGHT' OFFSET = 0 /
 
 !! Ceiling and Floor Vents
 &VENT TYPE = 'FLOOR' ID = 'CeilFloorVent_1' COMP_IDS = 'Comp 3', 'Comp 2' AREA = 16, SHAPE = 'SQUARE'

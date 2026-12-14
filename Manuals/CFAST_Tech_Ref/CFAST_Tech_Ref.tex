@@ -837,13 +837,13 @@ The heat conduction equation is solved in the direction normal to wall and targe
 \label{eq:Target_PDE} \ee
 where $k$, $\rho$ and $c$ are the thermal conductivity, density and heat capacity of the target or wall materials.
 
-Unlike the target temperatures, the wall temperatures are updated in time implicitly using the solver DASSL, which couples wall surface temperatures with gas solution variables (pressures, layer volumes and temperatures). At each time step, the wall temperature profiles are updated in time until the net convective and radiative heat flux striking the wall equals the heat flux into the solid~\cite{Moss:1992}:
+Unlike target temperatures, wall temperatures are updated in time implicitly using the solver DASSL, which couples wall surface temperatures with gas solution variables (pressures, layer volumes and temperatures). At each time step, the wall temperature profiles are updated in time until the net convective and radiative heat flux striking the wall equals the heat flux into the solid~\cite{Moss:1992}:
 \be
    \dq'' \equiv \dqr'' + \dqc'' = -k \, \left. \frac{\partial \Ts}{\partial x} \right|_{x=0} \quad ; \quad   \Ts(0,t) \equiv \Tw(t)  \label{eq:net_fluxes}
 \ee
 This solution strategy requires a differential algebraic equation (DAE) solver that can simultaneously solve both differential and algebraic equations.  With this method, only one extra equation is required per wall segment.
 
-Walls are sub-divided into 30 cells; 20 of which span the inner half-thickness and 10 which span the outer half-thickness. The cell width increases linearly starting from the front and back surfaces. Targets layers are sub-divided into cells of width $\Delta x=\sqrt{\alpha}$, where $\alpha$ is the thermal diffusivity of the layer.
+Walls are sub-divided into 30 cells; 20 of which span the inner half-thickness and 10 which span the outer half-thickness. The cell width increases linearly starting from the front and back surfaces. Target layers are sub-divided into uniformly-sized cells of width $\Delta r \equiv \Delta x=\max(20,\sqrt{\alpha})$, where $\alpha$ is the thermal diffusivity of the layer.
 
 \newcommand{\Dt}{\Delta t}
 \newcommand{\Dr}{\Delta r}
@@ -851,7 +851,7 @@ Walls are sub-divided into 30 cells; 20 of which span the inner half-thickness a
 \newcommand{\TTi}{T_{i}^{n+1}}
 \newcommand{\Timo}{T_{i-1}^{n+1}}
 
-The solution methodology shall be presented for cylindrical coordinates. The scheme for Cartesian coordinates is the same if the radius, $r$, is taken as 1. The plate thickness or cylinder radius is divided into $N-1$ control volumes. $T_1^n$ is the front plate or outer cylinder surface temperature at time step $n$. $T_N^n$ is the back plate surface or center cylinder temperature. $r_i$  are the radii at the temperature points, $i=1 \dots N$.
+The solution methodology is presented in cylindrical coordinates. The scheme for Cartesian coordinates is the same if the radius, $r$, is taken as 1. Let $N$ represent the total number of nodal points, meaning that the plate thickness or cylinder radius is divided into $N-1$ control volumes. $T_1^n$ is the front plate or outer cylinder surface temperature at time step $n$. $T_N^n$ is the back plate surface or center cylinder temperature. $r_i$ are the radii at the nodal points, $i=1 \dots N$. The cylindrical form of Eq.~(\ref{eq:Target_PDE}) is approximated at each nodal point:
 \begin{equation}
 \TTi-\Ti^n = \frac{\Dt}{\rho_i \, c_i \, r_i \, \Dr_i}
 \left[ \frac{k_{i+\ha} \, r_{i+\ha}}{\Dr_{i+\ha}} \left( \Tipo-\TTi \right) -  \frac{k_{i-\ha} \, r_{i-\ha}}{\Dr_{i-\ha}} \left( \TTi-\Timo \right) \right]
@@ -862,6 +862,11 @@ where
    \Delta r_{i+\ha}=r_{i}-r_{i+1}  \quad ; \quad
    \frac{1}{r_i \, \Dr_i} = \frac{2}{r_i \, (\Delta r_{i+\ha}+\Delta r_{i-\ha})} \quad ; \quad
    \frac{r_{i+\ha}}{\Dr_{i+\ha}} = \frac{1}{2} \frac{r_i^2-r_{i+1}^2}{\Delta r_{i+\ha}^2}
+\end{equation}
+The thermal properties $k$, $\rho$, and $c$ are constant within each layer, which are separated at nodal points. At each nodal point $i$, 
+\begin{equation}
+    \rho_i \, c_i = \frac{r_{i-1}^2-r_i^2}{r_{i-1}^2-r_{i+1}^2} \rho_{i-1} \, c_{i-1} +
+                    \frac{r_i^2-r_{i+1}^2}{r_{i-1}^2-r_{i+1}^2} \rho_i \, c_i
 \end{equation}
 Defining
 \be
@@ -877,7 +882,9 @@ At the front ($i=1$) or back ($i=N$) surface of a planar target or the exterior 
 \begin{equation}
 T_{1}^{n+1} - T_{2}^{n+1} = \frac{\Dr_\ha \, \dq_{\mathrm{front}}''}{k_\ha}  \quad ; \quad  T_{N}^{n+1} - T_{N-1}^{n+1} = \frac{\Dr_{N-\ha} \, \dq_{\mathrm{back}}''}{k_{N-\ha}}
 \end{equation}
-For a cylinder, $\dq_{\mathrm{back}}=0$. The front boundary condition calls for a specified temperature dictated by the DASSL solution.
+For a cylinder, the heat flux to the surface, $\dq_{\mathrm{front}}''$, is the average of the heat fluxes to the ``front'' and ``back'' of the target, as defined by the user. The ``back'' surface of a cylinder is its center, where $\dq_{\mathrm{back}}''=0$. 
+
+For a wall surface, the front boundary condition calls for a specified temperature dictated by the DASSL solution:
 \be
    T_{1}^{n+1} = T_{\mathrm w}  \label{eq:cylheat10}
 \ee

@@ -99,7 +99,7 @@ module conduction_routines
     end subroutine conduction
 
 
-    !> \brief   Compute conduction for compartment surfaces and all targets
+    !> \brief   update heat conduction equation for compartment surfaces and all targets
     !> \param   update (input): we don't keep solution unless update is 1 or 2
     !> \param   tempin (input): temperature at interior wall
     !> \param   tempout (input): temperature at exterior wall
@@ -127,16 +127,12 @@ module conduction_routines
     integer :: nx, i, ibeg, iend, islab, nintx, ibreak
     real(eb) :: a(n_nodes(1)), b(n_nodes(1)), c(n_nodes(1)), r(n_nodes(1)), tnew(n_nodes(1)), ddif(3),&
                 rdx(n_nodes(1)), rdxn(n_nodes(1))
-    real(eb) :: alpha, rho_c, total_thickness
+    real(eb) :: alpha, rho_c, total_thickness, wgt
 
     nx = n_nodes(1)
-
-    ! construct right hand side (rhs) of tri-diagonal system for interior nodes.  rhs at boundary and slab break
-    ! points are defined farther down.
-
     tnew(2:nx-1) = wtemp(2:nx-1)
 
-    ! construct radial points
+    ! construct Cartesion or radial points
 
     if (equation_type==1) then
         do i = 1, nx-1
@@ -155,9 +151,8 @@ module conduction_routines
         enddo
     endif
 
-    ! set up tri-diagonal coefficient matrix
+    ! set up tri-diagonal coefficient matrix, starting with the front surface, i=1
 
-    ! setup first row
     if (iwbound==3) then
         a(1) = 1.0_eb
         b(1) = 0.0_eb
@@ -185,19 +180,20 @@ module conduction_routines
         end do
     end do
 
-    ! do break points between each slab
+    ! do break points between each slab which requires a weighted average of rho*c on each side of the divide
 
     ibreak = 1
     do islab = 2, nslab
         nintx = n_nodes(islab)
         ibreak = ibreak + nintx + 1
-        rho_c = 0.5_eb*(wrho(islab)*wspec(islab)+wrho(islab-1)*wspec(islab-1))
+        wgt = (r(ibreak-1)**2 - r(ibreak)**2) / (r(ibreak-1)**2 - r(ibreak+1)**2)
+        rho_c = (1._eb-wgt)*wrho(islab)*wspec(islab) + wgt*wrho(islab-1)*wspec(islab-1)
         b(ibreak) = -dt*wk(islab-1)*rdxn(ibreak-1)*rdx(ibreak)/rho_c
         c(ibreak) = -dt*wk(islab)  *rdxn(ibreak)  *rdx(ibreak)/rho_c
         a(ibreak) = 1._eb - b(ibreak) - c(ibreak)
     end do
 
-    ! setup last row, note: last row depends on form of boundary condition
+    ! setup last row which corresponds to the back boundary condition
 
     if (iwbound==1) then  ! constant temperature back boundary condition
         a(nx) = 1.0_eb
@@ -216,8 +212,7 @@ module conduction_routines
         tnew(nx) = walldx(nx-1)*wfluxout/wk(nslab)
     end if
 
-    ! now perform an l-u factorization of this matrix (see atkinson p.455) note: matrix is
-    ! diagonally dominant so we don't have to pivot
+    ! perform L-U factorization of matrix (see atkinson p.455) note: matrix is diagonally dominant so we don't have to pivot
 
     c(1) = c(1)/a(1)
     do i = 2, nx - 1
@@ -239,7 +234,7 @@ module conduction_routines
         tnew(i) = tnew(i) - c(i)*tnew(i+1)
     end do
 
-    ! we don't keep solution unless update is 1 or 2
+    ! don't keep solution unless update is 1 or 2
 
     if (update/=0) then
         wtemp(1:nx) = tnew(1:nx)

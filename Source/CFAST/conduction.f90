@@ -3,7 +3,7 @@ module conduction_routines
     use precision_parameters
     use convection_routines, only: convective_flux
     use cfast_types, only: room_type
-    use cparams, only: u, l, q, m, w_from_wall, w_from_room, w_boundary_condition, mxrooms, nwal, mxslb
+    use cparams, only: u, l, q, m, w_from_wall, w_from_room, w_boundary_condition, mxrooms, nwal, mxslb, pde, cylpde
     use room_data, only: n_rooms, roominfo, n_cons, surface_connections, nnodes, exterior_ambient_temperature, adiabatic_walls
     use solver_data, only: nofwt, i_wallmap
 
@@ -134,7 +134,7 @@ module conduction_routines
 
     ! construct Cartesion or radial points
 
-    if (equation_type==1) then
+    if (equation_type==pde) then
         do i = 1, nx-1
             if (i>1) rdx(i)  = 2._eb/(walldx(i)+walldx(i-1))
             rdxn(i) = 1._eb/walldx(i)
@@ -186,7 +186,11 @@ module conduction_routines
     do islab = 2, nslab
         nintx = n_nodes(islab)
         ibreak = ibreak + nintx + 1
-        wgt = (r(ibreak-1)**2 - r(ibreak)**2) / (r(ibreak-1)**2 - r(ibreak+1)**2)
+        if (equation_type==cylpde) then
+            wgt = (r(ibreak-1)**2 - r(ibreak)**2) / (r(ibreak-1)**2 - r(ibreak+1)**2)
+        else
+            wgt = 0.5_eb
+        endif
         rho_c = (1._eb-wgt)*wrho(islab)*wspec(islab) + wgt*wrho(islab-1)*wspec(islab-1)
         b(ibreak) = -dt*wk(islab-1)*rdxn(ibreak-1)*rdx(ibreak)/rho_c
         c(ibreak) = -dt*wk(islab)  *rdxn(ibreak)  *rdx(ibreak)/rho_c

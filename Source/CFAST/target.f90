@@ -37,9 +37,9 @@ module target_routines
     real(eb), intent(in) :: dt
     real(eb) :: tgrad(2)
     real(eb) :: wfluxin, wfluxout
-    real(eb) :: flux(2), dflux(2), ttarg(2), t_inf
+    real(eb) :: flux(2), ttarg(2), t_inf
     real(eb) :: nu_co2, fed_gas_increment, fed_heat_increment
-    integer :: i, itarg, iroom, ilayer, nodes(4)
+    integer :: i, itarg, iroom, ilayer, nodes(4), back_bc
     type(target_type), pointer :: targptr
     type(room_type), pointer :: roomptr
     real(eb) :: qinc_targ, h_conv, tempin, tempout
@@ -62,11 +62,9 @@ module target_routines
         ttarg(1) = targptr%temperature(1)
         ttarg(2) = targptr%temperature(targptr%n_nodes)
         
-        call target_flux(front,itarg,ttarg,flux,dflux)
+        call target_flux(itarg,ttarg,flux)
         targptr%flux_incident_front = targptr%flux_surface(front) + targptr%flux_fire(front)+ targptr%flux_gas(front)
         targptr%flux_net_front = flux(front)
-        
-        call target_flux(back,itarg,ttarg,flux,dflux) 
         targptr%flux_incident_back = targptr%flux_surface(back) + targptr%flux_fire(back) + targptr%flux_gas(back)
         targptr%flux_net_back = flux(back)
 
@@ -87,9 +85,11 @@ module target_routines
             if (targptr%equation_type==pde) then
                 wfluxin = targptr%flux_net_front
                 wfluxout = targptr%flux_net_back
+                back_bc = 4
             else
                 wfluxin = 0.5_eb*(targptr%flux_net_front + targptr%flux_net_back)
                 wfluxout = 0._eb
+                back_bc = 2
             endif
             nodes(1) = targptr%n_nodes
             nodes(2:targptr%n_slabs+1) = targptr%n_slab_nodes(1:targptr%n_slabs) - 2
@@ -97,7 +97,7 @@ module target_routines
             tempout = exterior_ambient_temperature  ! Only used if the back boundary condition is 'VOID'
             call conductive_flux (1,tempin,tempout,dt,targptr%k(1:targptr%n_slabs),&
                                   targptr%c(1:targptr%n_slabs),targptr%rho(1:targptr%n_slabs),targptr%temperature,targptr%walldx,&
-                                  nodes,targptr%n_slabs,wfluxin,wfluxout,targptr%back_bc,tgrad,targptr%equation_type)
+                                  nodes,targptr%n_slabs,wfluxin,wfluxout,back_bc,tgrad,targptr%equation_type)
             targptr%tfront = targptr%temperature(1)
 
             ! limit target temperature to flame temperature
@@ -130,18 +130,16 @@ module target_routines
 
 ! --------------------------- target_flux -------------------------------------------
 
-    subroutine target_flux(iter,itarg,ttarg,flux,dflux)
+    subroutine target_flux(itarg,ttarg,flux)
 
     ! calculate flux (and later, temperature) of a target.
-    ! arguments: iter   iteration number
-    !            itarg  targetnumber
+    ! arguments: itarg  targetnumber
     !            ttarg  front and back target input temperature
     !            flux   front and back output flux
-    !            dflux  front and back output flux derivative
 
-    integer, intent(in) :: iter, itarg
+    integer, intent(in) :: itarg
     real(eb), intent(in) :: ttarg(2)
-    real(eb), intent(out) :: flux(2), dflux(2)
+    real(eb), intent(out) :: flux(2)
 
     real(eb) :: svect(3), qwtsum(2), qgassum(2), absu, absl, cosang, s, zfire, f_height
     real(eb) :: xtarg, ytarg, ztarg, zlay, zl, zu, taul, tauu, qfire, qft, qout, zwall, tl, tu, alphal, alphau
@@ -161,141 +159,136 @@ module target_routines
     iroom = targptr%room
     roomptr => roominfo(iroom)
 
-    ! terms that do not depend upon the target temperature only need to be calculated once
-    if (iter==1) then
+    ! initialize flux counters: total, fire, wall, gas
+    qtfflux(front:back) = 0.0_eb
+    qtgflux(front:back) = 0.0_eb
+    qtwflux(front:back) = 0.0_eb
 
-        ! initialize flux counters: total, fire, wall, gas
-        qtfflux(front:back) = 0.0_eb
-        qtgflux(front:back) = 0.0_eb
-        qtwflux(front:back) = 0.0_eb
-
-        ! compute radiative flux from fire
-        do ifire = 1, n_fires
-            fireptr => fireinfo(ifire)
-            if (fireptr%room==iroom) then
-                svect(1) = targptr%center(1) - fireptr%x_position
-                svect(2) = targptr%center(2) - fireptr%y_position
-                !zfire = fireptr%z_position + fireptr%z_offset
-                ! This is fire radiation at 1/3 the height of the fire (bounded by the ceiling height)
-                xf = location_factor(fireptr%firearea, fireptr%x_position, fireptr%y_position, roomptr%cwidth, roomptr%cdepth)
-                f_height = flame_height (fireptr%qdot_actual*xf*0.001_eb,fireptr%firearea*xf,roomptr%absp,roomptr%temp(l))
-                
-                if (f_height + (fireptr%z_position + fireptr%z_offset)>roomptr%cheight) then
-                    zfire = (fireptr%z_position + fireptr%z_offset) + &
-                        (roomptr%cheight- (fireptr%z_position + fireptr%z_offset))/3.0_eb
-                else
-                    zfire = (fireptr%z_position + fireptr%z_offset) + f_height/3.0_eb
-                end if
-
-                svect(3) = sign(1._eb,(targptr%center(3) - zfire))*max(abs(targptr%center(3) - zfire),mx_hsep)
-                cosang = 0.0_eb
-                s = dnrm2(3,svect,1)
-                s = sign(1._eb,s)*max(abs(s),mx_hsep)
-
-                if (s/=0.0_eb) then
-                    cosang = -ddot(3,svect,1,targptr%normal,1)/s
-                end if
-                ztarg = targptr%center(3)
-                zlay = roomptr%depth(l)
-
-
-                ! compute portion of path in lower and upper layers
-                call getylyu(zfire,zlay,ztarg,s,zl,zu)
-                if (n_furn>0) then
-                    absl=0.0
-                    absu=0.0
-                    taul = 1.0_eb
-                    tauu = 1.0_eb
-                    qfire = 0.0_eb
-                else
-                    absl = absorb(iroom, l)
-                    absu = absorb(iroom, u)
-                    taul = exp(-absl*zl)
-                    tauu = exp(-absu*zu)
-                    if (radi_verification_flag) then
-                        if (partial_pressure_h2o == 0._eb .and. partial_pressure_co2 == 0._eb) then
-                            taul = 1._eb
-                            tauu = 1._eb
-                        end if
-                        qfire = verification_fire_heat_flux
-                    else
-                        qfire = fireptr%qdot_radiative
-                    end if
-                end if
-
-                if (s/=0.0_eb) then
-                    qft = min(qfire*abs(cosang)*tauu*taul/(4.0_eb*pi*s**2), qfire*abs(cosang)*tauu*taul/(4.0_eb*pi)*(2.0_eb*pi))
-                else
-                    qft = 0.0_eb
-                end if
-
-                ! decide whether flux is hitting front or back of target. if it's hitting the back target only add contribution
-                ! if the target is interior to the room
-                if (cosang>=0.0_eb) then
-                    qtfflux(1) = qtfflux(1) + qft
-                else
-                    if (targptr%back==interior) then
-                        qtfflux(2) = qtfflux(2) + qft
-                    end if
-                end if
-            end if
-        end do
-
-        ! compute radiative flux from walls and gas
-        qwtsum(front) = 0.0_eb
-        qgassum(front) = 0.0_eb
-        qwtsum(back) = 0.0_eb
-        qgassum(back) = 0.0_eb
-        call get_target_factors (iroom,itarg,target_factors_front,target_factors_back)
-        do iwall = 1, 10
-            if (n_furn>0) then
-                qout=qfurnout
+    ! compute radiative flux from fire
+    do ifire = 1, n_fires
+        fireptr => fireinfo(ifire)
+        if (fireptr%room==iroom) then
+            svect(1) = targptr%center(1) - fireptr%x_position
+            svect(2) = targptr%center(2) - fireptr%y_position
+            !zfire = fireptr%z_position + fireptr%z_offset
+            ! This is fire radiation at 1/3 the height of the fire (bounded by the ceiling height)
+            xf = location_factor(fireptr%firearea, fireptr%x_position, fireptr%y_position, roomptr%cwidth, roomptr%cdepth)
+            f_height = flame_height (fireptr%qdot_actual*xf*0.001_eb,fireptr%firearea*xf,roomptr%absp,roomptr%temp(l))
+            
+            if (f_height + (fireptr%z_position + fireptr%z_offset)>roomptr%cheight) then
+                zfire = (fireptr%z_position + fireptr%z_offset) + &
+                    (roomptr%cheight- (fireptr%z_position + fireptr%z_offset))/3.0_eb
             else
-                qout = roomptr%rad_qout(map10(iwall))
+                zfire = (fireptr%z_position + fireptr%z_offset) + f_height/3.0_eb
             end if
-            svect(1:3) = targptr%center(1:3) - roomptr%wall_center(1:3,iwall)
+
+            svect(3) = sign(1._eb,(targptr%center(3) - zfire))*max(abs(targptr%center(3) - zfire),mx_hsep)
+            cosang = 0.0_eb
             s = dnrm2(3,svect,1)
-            zwall = roomptr%wall_center(3,iwall)
+            s = sign(1._eb,s)*max(abs(s),mx_hsep)
+
+            if (s/=0.0_eb) then
+                cosang = -ddot(3,svect,1,targptr%normal,1)/s
+            end if
             ztarg = targptr%center(3)
             zlay = roomptr%depth(l)
-            tl = roomptr%temp(l)
-            tu = roomptr%temp(u)
 
-            ! compute path length in lower (zl) and upper (zu) layer
-            call getylyu(zwall,zlay,ztarg,s,zl,zu)
-            ! For no fire cases
-            absu = absorb(iroom, u)
-            absl = absorb(iroom, l)
-
-            ! find fractions transmitted and absorbed in lower and upper layer
-            taul = exp(-absl*zl)
-            alphal = 1.0_eb - taul
-            tauu = exp(-absu*zu)
-            alphau = 1.0_eb - tauu
-
-            qwt = qout*taul*tauu
-            if (iwall<=5) then
-                qgas = tl**4*alphal*tauu + tu**4*alphau
+            ! compute portion of path in lower and upper layers
+            call getylyu(zfire,zlay,ztarg,s,zl,zu)
+            if (n_furn>0) then
+                absl=0.0
+                absu=0.0
+                taul = 1.0_eb
+                tauu = 1.0_eb
+                qfire = 0.0_eb
             else
-                qgas = tu**4*alphau*taul + tl**4*alphal
+                absl = absorb(iroom, l)
+                absu = absorb(iroom, u)
+                taul = exp(-absl*zl)
+                tauu = exp(-absu*zu)
+                if (radi_verification_flag) then
+                    if (partial_pressure_h2o == 0._eb .and. partial_pressure_co2 == 0._eb) then
+                        taul = 1._eb
+                        tauu = 1._eb
+                    end if
+                    qfire = verification_fire_heat_flux
+                else
+                    qfire = fireptr%qdot_radiative
+                end if
             end if
-            qgt = sigma*qgas
 
-            qwtsum(front) = qwtsum(front) + qwt*target_factors_front(iwall)
-            qgassum(front) = qgassum(front) + qgt*target_factors_front(iwall)
-            if (targptr%back==interior) then
-                qwtsum(back) = qwtsum(back) + qwt*target_factors_back(iwall)
-                qgassum(back) = qgassum(back) + qgt*target_factors_back(iwall)
+            if (s/=0.0_eb) then
+                qft = min(qfire*abs(cosang)*tauu*taul/(4.0_eb*pi*s**2), qfire*abs(cosang)*tauu*taul/(4.0_eb*pi)*(2.0_eb*pi))
+            else
+                qft = 0.0_eb
             end if
-        end do
-        qtwflux(front) = qwtsum(front)
-        qtgflux(front) = qgassum(front)
-        qtwflux(back) = qwtsum(back)
-        qtgflux(back) = qgassum(back)
 
-        ! if the target rear was exterior then calculate the flux assuming ambient outside conditions
-        if (targptr%back==exterior.or.qtgflux(back)==0.0) qtgflux(back) = sigma*exterior_ambient_temperature**4
-    end if
+            ! decide whether flux is hitting front or back of target. if it's hitting the back target only add contribution
+            ! if the target is interior to the room
+            if (cosang>=0.0_eb) then
+                qtfflux(1) = qtfflux(1) + qft
+            else
+                if (targptr%back==interior) then
+                    qtfflux(2) = qtfflux(2) + qft
+                end if
+            end if
+        end if
+    end do
+
+    ! compute radiative flux from walls and gas
+    qwtsum(front) = 0.0_eb
+    qgassum(front) = 0.0_eb
+    qwtsum(back) = 0.0_eb
+    qgassum(back) = 0.0_eb
+    call get_target_factors (iroom,itarg,target_factors_front,target_factors_back)
+    do iwall = 1, 10
+        if (n_furn>0) then
+            qout=qfurnout
+        else
+            qout = roomptr%rad_qout(map10(iwall))
+        end if
+        svect(1:3) = targptr%center(1:3) - roomptr%wall_center(1:3,iwall)
+        s = dnrm2(3,svect,1)
+        zwall = roomptr%wall_center(3,iwall)
+        ztarg = targptr%center(3)
+        zlay = roomptr%depth(l)
+        tl = roomptr%temp(l)
+        tu = roomptr%temp(u)
+
+        ! compute path length in lower (zl) and upper (zu) layer
+        call getylyu(zwall,zlay,ztarg,s,zl,zu)
+        ! For no fire cases
+        absu = absorb(iroom, u)
+        absl = absorb(iroom, l)
+
+        ! find fractions transmitted and absorbed in lower and upper layer
+        taul = exp(-absl*zl)
+        alphal = 1.0_eb - taul
+        tauu = exp(-absu*zu)
+        alphau = 1.0_eb - tauu
+
+        qwt = qout*taul*tauu
+        if (iwall<=5) then
+            qgas = tl**4*alphal*tauu + tu**4*alphau
+        else
+            qgas = tu**4*alphau*taul + tl**4*alphal
+        end if
+        qgt = sigma*qgas
+
+        qwtsum(front) = qwtsum(front) + qwt*target_factors_front(iwall)
+        qgassum(front) = qgassum(front) + qgt*target_factors_front(iwall)
+        if (targptr%back==interior) then
+            qwtsum(back) = qwtsum(back) + qwt*target_factors_back(iwall)
+            qgassum(back) = qgassum(back) + qgt*target_factors_back(iwall)
+        end if
+    end do
+    qtwflux(front) = qwtsum(front)
+    qtgflux(front) = qgassum(front)
+    qtwflux(back) = qwtsum(back)
+    qtgflux(back) = qgassum(back)
+
+    ! if the target rear was exterior then calculate the flux assuming ambient outside conditions
+    if (targptr%back==exterior.or.qtgflux(back)==0.0) qtgflux(back) = sigma*exterior_ambient_temperature**4
 
     ! compute convective flux
     ! assume target is a 'floor', 'ceiling' or 'wall' depending on how much the target is tilted.
@@ -334,7 +327,6 @@ module target_routines
 
     flux(front) = temis(front)*(qtfflux(front) + qtwflux(front) + qtgflux(front)) + qtcflux(front) - &
                   temis(front)*sigma*ttarg(front)**4
-    dflux(front) = -4.0_eb*temis(front)*sigma*ttarg(front)**3 + dqdtarg
 
     ! convection for the back
     call convective_flux(iwb,tgb,ttarg(back),q1b)
@@ -343,7 +335,6 @@ module target_routines
     dqdtargb = (q2b-q1b)/dttargb
 
     flux(back) = temis(back)*(qtfflux(back) + qtwflux(back) + qtgflux(back)) + qtcflux(back) - temis(back)*sigma*ttarg(back)**4
-    dflux(back) = -4.0_eb*temis(back)*sigma*ttarg(back)**3 + dqdtargb
 
     ! store fluxes for printout
     do i = front,back

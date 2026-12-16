@@ -174,7 +174,7 @@ module output_routines
     subroutine results_fires
 
     integer i, icomp
-    real(eb) :: f_height, xems, pyrolysis_rate, xqf, xqupr, xqlow, xf
+    real(eb) :: xems, pyrolysis_rate, xqf, xqupr, xqlow
     type(room_type), pointer :: roomptr
     type(fire_type), pointer :: fireptr
 
@@ -184,12 +184,7 @@ module output_routines
         do i = 1, n_fires
             fireptr => fireinfo(i)
             roomptr => roominfo(fireptr%room)
-            if (fireptr%ignited) then
-                xf = location_factor(fireptr%firearea, fireptr%x_position, fireptr%y_position, roomptr%cwidth, roomptr%cdepth)
-                f_height = flame_height (fireptr%qdot_actual*xf*0.001_eb,fireptr%firearea*xf,roomptr%absp,roomptr%temp(l))
-            else
-                write (iofilo,5010) trim(fireptr%id), 'N'
-            end if
+            if (.not.fireptr%ignited) write (iofilo,5010) trim(fireptr%id), 'N'
         end do
     end if
 

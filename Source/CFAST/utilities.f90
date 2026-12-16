@@ -304,19 +304,6 @@
 
     end subroutine interp
 
-    ! --------------------------- read_command_options -------------------------------------------
-
-    subroutine read_command_options
-
-    ! retrieve date
-
-    integer :: values(8)
-    character(len=10) :: big_ben(3)
-
-    call date_and_time(big_ben(1),big_ben(2),big_ben(3),values)
-
-    end subroutine read_command_options
-
     ! --------------------------- shellsort -------------------------------------------
 
     subroutine shellsort (ra, n)

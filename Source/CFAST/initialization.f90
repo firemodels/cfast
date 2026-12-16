@@ -778,7 +778,7 @@ module initialization_routines
 
     subroutine initialize_targets
 
-    real(eb) :: hypotenuse, x, dx, tempin, tempout
+    real(eb) :: hypotenuse, x, dx
     integer :: itarg, iroom, tp, j, n, ibeg, iend, slab_index, node_index
 
     type(target_type), pointer :: targptr
@@ -891,8 +891,6 @@ module initialization_routines
             endif
         enddo
         if (targptr%depth_index==0) targptr%depth_index = targptr%n_nodes
-        tempin = 0.0_eb
-        tempout = 0.0_eb
 
     end do
 

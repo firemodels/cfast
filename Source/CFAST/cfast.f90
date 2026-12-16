@@ -32,7 +32,7 @@ use initialization_routines, only : initialize_memory, initialize_species, initi
 use input_routines, only : open_files, read_input_file
 use output_routines, only: output_version, output_initial_conditions
 use solve_routines, only : solve_simulation
-use utility_routines, only : cptime, read_command_options
+use utility_routines, only : cptime
 
 use option_data, only: total_steps
 use setup_data, only: stime, iofill, i_time_step, time_end, deltat, i_time_end, &
@@ -56,7 +56,6 @@ end if
 
 stime = 0.0_eb
 call initialize_memory
-call read_command_options
 call open_files
 
 call output_version(error_unit,'CFAST')

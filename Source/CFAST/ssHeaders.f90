@@ -36,7 +36,6 @@ module spreadsheet_header_routines
     character(len=35) :: headertext(2,maxhead), cRoom, cFire, cVent, cSlab, cTarg, LabelsShort(36), LabelUnits(36)
     integer position, i, j, iv, endpoint
     type(room_type), pointer :: roomptr
-    type(vent_type), pointer :: ventptr
 
     data LabelsShort / 'Time', 'ULT_', 'LLT_', 'HGT_', 'PRS_', 'RHOU_', 'RHOL_', 'ULOD_', 'LLOD_', &
         'CLT_', 'UWT_', 'LWT_', 'FLT_', &
@@ -149,7 +148,6 @@ module spreadsheet_header_routines
     ! Mechanical vent variables
     iv = 0
     do j = 1, n_mvents
-        ventptr => mventinfo(j)
         do endpoint = 1, 2
             iv = iv + 1
             position = position + 1

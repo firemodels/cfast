@@ -144,7 +144,7 @@ module target_routines
     real(eb) :: svect(3), qwtsum(2), qgassum(2), absu, absl, cosang, s, zfire, f_height
     real(eb) :: xtarg, ytarg, ztarg, zlay, zl, zu, taul, tauu, qfire, qft, qout, zwall, tl, tu, alphal, alphau
     real(eb) :: qwt, qgas, qgt, zznorm, tg, tgb, vg(4)
-    real(eb) :: dttarg, dttargb, temis(2), q1, q2, q1b, q2b, q1g, dqdtarg, dqdtargb, xf
+    real(eb) :: dttarg, dttargb, temis(2), q1, q1b, q1g, xf
     real(eb) :: target_factors_front(10), target_factors_back(10)
     integer :: map10(10) = (/1,3,3,3,3,4,4,4,4,2/), iroom, i, ifire, iwall, iw, iwb
 
@@ -321,18 +321,14 @@ module target_routines
 
     ! convection for the front
     call convective_flux (iw,tg,ttarg(front),q1)
-    call convective_flux (iw,tg,ttarg(front)+dttarg,q2)
     qtcflux(1) = q1
-    dqdtarg = (q2-q1)/dttarg
 
     flux(front) = temis(front)*(qtfflux(front) + qtwflux(front) + qtgflux(front)) + qtcflux(front) - &
                   temis(front)*sigma*ttarg(front)**4
 
     ! convection for the back
     call convective_flux(iwb,tgb,ttarg(back),q1b)
-    call convective_flux(iwb,tgb,ttarg(back)+dttargb,q2b)
     qtcflux(back) = q1b
-    dqdtargb = (q2b-q1b)/dttargb
 
     flux(back) = temis(back)*(qtfflux(back) + qtwflux(back) + qtgflux(back)) + qtcflux(back) - temis(back)*sigma*ttarg(back)**4
 

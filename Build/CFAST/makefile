@@ -63,7 +63,7 @@ no_target:
 
 # ------------- Windows -------------------
 
-gnu_win : FFLAGS = -O0 $(GNU_SOURCE_FLAGS) -finit-local-zero -ffpe-trap=invalid,zero,overflow -fbacktrace $(GITINFOGNU)
+gnu_win : FFLAGS = -O2 $(GNU_SOURCE_FLAGS) -finit-local-zero -ffpe-trap=invalid,zero,overflow -fbacktrace $(GITINFOGNU)
 gnu_win : FCOMPL = gfortran
 gnu_win : obj = cfast8_win
 gnu_win : $(objf)
@@ -89,7 +89,7 @@ intel_win_db : $(objwin)
 
 # ------------- Linux -------------------
  
-gnu_linux : FFLAGS = -O0 $(GNU_SOURCE_FLAGS) $(GITINFOGNU)
+gnu_linux : FFLAGS = -O2 $(GNU_SOURCE_FLAGS) $(GITINFOGNU)
 gnu_linux : FCOMPL = gfortran
 gnu_linux : obj = cfast8_linux
 gnu_linux : $(objf)
@@ -115,7 +115,7 @@ intel_linux_db : $(objf)
 
 # ------------- macOS -------------------
 
-gnu_macos : FFLAGS = -O0 $(GNU_SOURCE_FLAGS) -finit-local-zero -ffpe-trap=invalid,zero,overflow -ffpe-summary=none -fbacktrace $(GITINFOGNU)
+gnu_macos : FFLAGS = -O2 $(GNU_SOURCE_FLAGS) -finit-local-zero -ffpe-trap=invalid,zero,overflow -ffpe-summary=none -fbacktrace $(GITINFOGNU)
 gnu_macos: FCOMPL = gfortran
 gnu_macos : obj = cfast8_macos
 gnu_macos : $(objf)

@@ -425,7 +425,7 @@ module radiation_routines
     integer, intent(in) :: nup, nzone
     real(eb), intent(in) :: e(*), emis2(*), area(*),dqde(*), figs(nzone,*), tauu(nzone,*), taul(nzone,*)
 
-    real(eb), intent(out) :: qulay, qllay
+    real(eb), intent(inout) :: qulay, qllay
 
     integer :: j, k
     real(eb) :: qout, qk

@@ -3,7 +3,7 @@
 \chapter{Verification}
 \label{Verification_Chapter}
 
-If validation shows the model predictions closely match the results of experiments, using whatever metric is appropriate, it is assumed by most that the model suitably describes, via its mathematical equations, what is happening. It is also assumed that the solution of these equations must be correct. So why do we need to perform model verification? Why not just skip to validation and be done with it? The reason is that rarely do model and measurement agree so well in all applications that anyone would just accept its results unquestionably. Because there is inevitably differences between model and experiment, we need to know if these differences are due to limitations or errors in the numerical solution, or the physical sub-models, or both.
+If validation shows the model predictions closely match the results of experiments, using whatever metric is appropriate, it is assumed by most that the model suitably describes, via its mathematical equations, what is happening. It is also assumed that the solution of these equations must be correct. So why do we need to perform model verification? Why not just skip to validation and be done with it? The reason is that rarely do model and measurement agree so well in all applications that anyone would just accept its results unquestionably. Because there are inevitably differences between model and experiment, we need to know if these differences are due to limitations or errors in the numerical solution, or the physical sub-models, or both.
 
 A series of verification test cases follow, examining the energy balance, mass balance, ventilation, heat transfer and sprinkler effects modeled by CFAST. These test cases are routinely run to ensure the calculations in the model are correct for a range of simple calculations where analytical solutions exist. The energy and mass balance examples test the underlying fundamental equations that determine conditions within a compartment in the model. The ventilation examples test the flow of gases between compartments through doors, windows, holes in floors/ceilings, and mechanical ventilation systems.  The heat transfer examples test the flow of energy through walls of compartments or to user-defined objects within a compartment. The sprinkler example tests the algorithm used to simulate the response of heat detectors and fire sprinklers in CFAST.  For each of the examples, an analytical solution is presented and compared to the results of a matching CFAST simulation.
 
@@ -247,11 +247,11 @@ Four 4~m by 4~m by 4~m compartments are arranged such that two compartments are 
 \label{methane_flame_simple}
 \label{species_test}
 
-A 5~kW methane fire burns inside a closed 5~m by 5~m by 5~m compartment for 100~s. Initially, the relative humidity within the compartment is 0~\%. The total mass of carbon dioxide and water produced is calculated. The combustion of a methane is described by the following single-step reaction:
+A 5~kW methane fire burns inside a closed 5~m by 5~m by 5~m compartment for 100~s. Initially, the relative humidity within the compartment is 0~\%. The total mass of carbon dioxide and water produced is calculated. The combustion of methane is described by the following single-step reaction:
 \be
    \mathrm{CH_4} +  2 \, \mathrm{O_2}  \rightarrow  \mathrm{CO_2} + 2 \, \mathrm{H_2O}
 \ee
-With a total mass of methane burned of 0.01~kg (5~kW / 50000~\unit{MJ/kg} $\times$ 100~s), 0.027~kg of CO$_2$ and 0.022~kg of H$_2$O are produced by the fire. Figure~\ref{fig_methane_flame_yields} compares the mass of the combustion products to their expected values.
+With a total mass of methane burned of 0.01~kg (5~kW / 50000~\unit{kJ/kg} $\times$ 100~s), 0.027~kg of CO$_2$ and 0.022~kg of H$_2$O are produced by the fire. Figure~\ref{fig_methane_flame_yields} compares the mass of the combustion products to their expected values.
 
 \begin{figure}[ht]
 \centering
@@ -274,7 +274,7 @@ For a more complex test, we add non-zero yields of CO, soot, HCN, and HCl to the
 \subsection{Trace Species}
 \label{Trace_Species_1}
 
-With the same 5 kW methane flame as in the previous section, we add a trace species yield of 0.001~\unit{kg/kg}. With a total mass of methane burned of 0.01~kg (5~kW / 50000~\unit{MJ/kg} $\times$ 100~s), a total mass of 0.00001~kg of trace species is expected. Figure~\ref{fig_trace_1} compares the expected and calculated values.
+With the same 5 kW methane flame as in the previous section, we add a trace species yield of 0.001~\unit{kg/kg}. With a total mass of methane burned of 0.01~kg (5~kW / 50000~\unit{kJ/kg} $\times$ 100~s), a total mass of 0.00001~kg of trace species is expected. Figure~\ref{fig_trace_1} compares the expected and calculated values.
 
 \begin{figure}[ht]
 \centering

@@ -225,7 +225,7 @@ Target                      Compartment    Position (x, y, z)         Direction 
 ------------------------------------------------------------------------------------------------------
     1   Targ 1                Comp 1       2.20     1.88     2.34     0.00     0.00     1.00   CONCRETE
 \end{lstlisting}
-All of the inputs for targets come from the Targets tab discussed in chapter \ref{info:DEVC}. Direction is specified as a unit vector as described in the section on target input. Units for position and direction are all in m.
+All of the inputs for targets come from the Targets tab discussed in chapter \ref{info:DEVC}. Direction is specified as a unit vector as described in the section on target input. Units for position are in m and direction is dimensionless.
 
 \subsubsection{Detectors and Sprinklers}
 
@@ -421,8 +421,8 @@ The last set of information is for door jet fires. This information is displayed
 
 \subsection{Target Temperature and Heat Flux (project\_devices.csv)}
 
-This file provides information on target temperatures and flux, and reports on the current state of detectors and sprinklers (as a sub-set of detectors). The output is in two sections, one for target temperature and heat flux, and one for detector/sprinkler temperature and activation. The first set of columns pertain to the targets.
-The second set of columns pertain to the user-defined targets included in the simulation.
+This file provides information on target temperatures and flux, and reports on the current state of detectors and sprinklers (as a sub-set of detectors). The output is in two sections, one for target temperature and heat flux, and one for detector/sprinkler temperature and activation. The first set of columns pertains to the targets.
+The second set of columns pertains to the user-defined targets included in the simulation.
 \begin{description}
 \item[Target Surrounding Gas Temperature] (\unit{\degreeCelsius}): gas temperature nearby the current target
 \item[Target Surface Temperature] (\unit{\degreeCelsius}): temperature of the surface of the current target
@@ -444,7 +444,7 @@ The second set of columns pertain to the user-defined targets included in the si
 \item[Target Radiative Gauge Flux] (\unit{kW/m^2}): total net radiative heat flux to the front surface of the current target assuming the target radiative losses are at ambient temperature
 \item[Target Radiative Loss Gauge Flux] (\unit{kW/m^2}):   radiative heat flux from the current target to surroundings assuming the target radiative losses are at ambient temperature
 \end{description}
-The second set of columns pertain to the detector/sprinkler output.
+The second set of columns pertains to the detector/sprinkler output.
 
 \begin{description}
 \item[Sensor Temperature] (\unit{\degreeCelsius}): temperature of the current heat detector / sprinkler; only written for a heat detector or sprinkler.

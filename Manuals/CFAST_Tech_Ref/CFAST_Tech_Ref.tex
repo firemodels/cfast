@@ -57,7 +57,7 @@ CFAST -- Consolidated Fire \\
 
 \headerB{
 CFAST -- Consolidated Fire \\
- And Smoke Transport \\
+ and Smoke Transport \\
  (Version 8) \\
  Volume 1: Technical Reference Guide \\
 }
@@ -99,7 +99,7 @@ Revision:~\gitrevision
 
 \chapter{Preface}
 
-This document provides the theoretical basis for the Consolidated Fire And Smoke Transport (CFAST) model, following the general framework set forth in the ``Standard Guide for Evaluating the Predictive Capability of Deterministic Fire Models,'' ASTM~E1355~\cite{CFAST:ASTM:E1355}. Instructions for using CFAST are contained in a separate user's guide~\cite{CFAST_Tech_Guide_8}, model assessment information is contained in a separate verification and validation guide~\cite{CFAST_Valid_Guide_8}, and policies and procedures for maintaining CFAST are contained in a separate software quality assurance plan~\cite{CFAST_Config_Guide_8}.
+This document provides the theoretical basis for the Consolidated Fire And Smoke Transport (CFAST) model, following the general framework set forth in the ``Standard Guide for Evaluating the Predictive Capability of Deterministic Fire Models,'' ASTM~E1355~\cite{CFAST:ASTM:E1355}. Instructions for using CFAST are contained in a separate user's guide~\cite{CFAST_Users_Guide_8}, model assessment information is contained in a separate verification and validation guide~\cite{CFAST_Valid_Guide_8}, and policies and procedures for maintaining CFAST are contained in a separate software quality assurance plan~\cite{CFAST_Config_Guide_8}.
 
 
 
@@ -276,9 +276,9 @@ In the event that the HRR is constrained by the availability of oxygen, it is as
 where $\dme$ is the entrainment rate, $Y_\OTWO$ is the mass fraction of oxygen in the layer containing the fire, $\DhO$ is the heat of combustion based on oxygen consumption\footnote{The heat of combustion based on oxygen consumption is computed given the current stoichiometry for the fire as defined in the input file.}, and $C_{\mathrm{LOL}}$ (Lower Oxygen Limit) is the smoothing function ranging from 0 to 1:
 
 \be
-   C_{\mathrm{LOL}} = \min \left(1 \, , \, \max \left(0 \, , \, 0.5+0.5025 \tanh \left( 600 \left(Y_\OTWO - Y_{\OTWO,{\mathrm{l}}}\right)-3\right)  \right) \right)
+   C_{\mathrm{LOL}} = \min \left(1 \, , \, \max \left(0 \, , \, 0.5+0.5025 \tanh \left( 600 \left(Y_\OTWO - Y_{\OTWO,{\mathrm{LOL}}}\right)-3\right)  \right) \right)
 \ee
-The limiting oxygen mass fraction, $Y_{\OTWO,{\mathrm{l}}}$, is 0.15, by default. This value is not a function of temperature.
+The limiting oxygen mass fraction, $Y_{\OTWO,{\mathrm{LOL}}}$, is 0.15, by default. This value is not a function of temperature.
 
 The potential combustion products, CO$_2$, CO, H$_2$O, soot, HCN, and HCl, of the unburned hydrocarbons (UHC) are transported to the upper layer via entrainment. This is done for numerical convenience to limit the amount of storage required to track the potentially large number of fuel gases specified by the user. Should sufficient oxygen become available in the upper layer, or some of the upper layer gases spill over into another compartment, the stoichiometric coefficients of a surrogate fuel reaction are calculated, as here for CO$_2$:
 \begin{equation}
@@ -310,7 +310,7 @@ where the mean flame height is defined as the distance from the fuel source to t
 
 \subsection{Wall and Corner Plumes}
 
-Historically a mirror correction was applied for a fire in a corner or a fire against a wall. The fire size was respectively increased by a factor of 4 or 2 to account for the reduction in entraiment. Computer modeling~\cite{EPRI_Fire_PRA} and experiments~\cite{McGrattan:TN1984} have shown that there is no significant impact for being against a wall. The corner was shown to have an impact. Using data from computer modeling of fires of different sizes at different distances from a corner~\cite{EPRI_Fire_PRA}, the following factor is applied to the fire size:
+Historically a mirror correction was applied for a fire in a corner or a fire against a wall. The fire size was respectively increased by a factor of 4 or 2 to account for the reduction in entrainment. Computer modeling~\cite{EPRI_Fire_PRA} and experiments~\cite{McGrattan:TN1984} have shown that there is no significant impact for being against a wall. The corner was shown to have an impact. Using data from computer modeling of fires of different sizes at different distances from a corner~\cite{EPRI_Fire_PRA}, the following factor is applied to the fire size:
 \be
     f = \max \left(1,\,4 \, \rm{e}^{-2.5 \,x} \right)
 \ee
@@ -333,7 +333,7 @@ Rearranging terms yields a limit on the mass entrainment:
 \section{Plume Temperature and Velocity}
 \label{sec:Plume_Temp_Velocity}
 
-The centerline plume temperature rise, $\Delta T_0(z)$, and velocity, $u_0(z)$, at a height $z$ above the base of the fire is estimated using Heskestad's correlations~\cite{Heskestad:1984}:
+The centerline plume temperature rise, $\Delta T_0(z)$, and velocity, $u_0(z)$, at a height $z$ above the base of the fire are estimated using Heskestad's correlations~\cite{Heskestad:1984}:
 \be
    \Delta T_0(z) = \min \left[ 900 \; \mathrm{K} \; , \; 9.1 \, \left( \frac{T_\infty}{g \, \cp^2 \, \rho_\infty^2} \right)^{1/3} \, \dQ_{\mathrm{c}}^{2/3} \, (z-z_0)^{-5/3} \right]  \label{plume_temperature}
 \ee
@@ -533,7 +533,7 @@ The previous paragraph explains from where the gas flowing through the vent is e
 
 \section{Mechanical Ventilation}
 
-CFAST models mechanical ventilation in terms of user-specified volume flows at various points in the compartment. The model does not include duct work or fan curves. These equations are high-order, non-linear and in some cases ill-posed, which caused a great deal of difficulty in reaching a numerical solution.
+CFAST models mechanical ventilation in terms of user-specified volume flows at various points in the compartment. The model does not include ductwork or fan curves. These equations are high-order, non-linear and in some cases ill-posed, which caused a great deal of difficulty in reaching a numerical solution.
 
 The flow through mechanical vents can be filtered. Filtering affects particulates such as smoke and the trace species. Filtering can be turned on at any time. Effectiveness is from 0~\% (no effect) to 100~\% which completely blocks the flow of these two species.
 
@@ -568,7 +568,7 @@ under the assumption that $n$ is approximately 0.5 and $\rho$ is the ambient air
 \chapter{Heat Transfer}
 \label{chap:heat_transfer}
 
-This section discusses thermal radiation, convection, and conduction, the three mechanisms by which heat is transferred between the gas layers and the enclosing compartment walls. Hot gases exchange heat with solid surfaces via convection and radiation. Heat is transferred through solids via conduction. Different material properties can be used for the ceiling, floor, and walls of each compartment (although all the walls of a compartment must be the same).  Additionally, each surface can be composed of up to three distinct layers.  This allows the user to deal naturally with the actual building construction.  Material thermophysical properties are assumed to be constant. Radiative transfer occurs among the fire(s), gas layers and compartment surfaces (ceiling, walls and floor).  This transfer is a function of the temperature differences and the emissivity of the gas layers as well as the compartment surfaces.  Typical surface emissivity values only vary over a small range.  For the gas layers, however, the emissivity is a function of the concentration of species which are strong radiators, predominately smoke particulates, carbon dioxide, and water.
+This section discusses thermal radiation, convection, and conduction, the three mechanisms by which heat is transferred between the gas layers and the enclosing compartment walls. Hot gases exchange heat with solid surfaces via convection and radiation. Heat is transferred through solids via conduction. Different material properties can be used for the ceiling, floor, and walls of each compartment (although all the walls of a compartment must be the same).  Additionally, each surface can be composed of up to three distinct layers.  This allows the user to deal naturally with the actual building construction.  Material thermophysical properties are assumed to be constant. Radiative transfer occurs among the fire(s), gas layers and compartment surfaces (ceiling, walls and floor).  This transfer is a function of the temperature differences and the emissivity of the gas layers as well as the compartment surfaces.  Typical surface emissivity values only vary over a small range.  For the gas layers, however, the emissivity is a function of the concentration of species which are strong radiators, predominantly smoke particulates, carbon dioxide, and water.
 
 \section{Radiation}
 \label{sec:Radiation}
@@ -1039,7 +1039,7 @@ $v$                 & gas velocity, \unit{m/s} \\
 $W$                 & width of a compartment, m; wall thickness, m \\
 $w$                 & door or window width, m \\
 $x$                 & length variable, m \\
-$Y_{\mathrm{LOL}}$       & lower oxygen limit, dimensionless mass fraction \\
+$Y_{\OTWO, \mathrm{LOL}}$       & lower oxygen limit, dimensionless mass fraction \\
 $Y_\OTWO$           & mass fraction of oxygen in a gas layer, dimensionless \\
 $y_{\CO}$           & carbon monoxide yield, \unit{kg/kg} \\
 $y_{\mathrm{s}}$         & soot yield, \unit{kg/kg} \\
@@ -1049,6 +1049,7 @@ $z_0$               & height of the virtual origin of fire, m \\
   \\
 $\alpha$            & gas absorptance, dimensionless \\
                     & thermal diffusivity in conduction, \unit{m^2/s} \\
+                    & split between upper and lower layer contributions to vertical flow \\
 $\gamma$            & ratio of specific heats, 1.4, dimensionless \\
 $\Dh$               & heat of combustion of the fuel, \unit{kJ/kg} \\
 $\DhO$              & energy released per unit mass of oxygen consumed, \unit{kJ/kg} \\

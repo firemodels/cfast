@@ -3,7 +3,7 @@
 
 \chapter{CFAST Text-based Input File}
 
-The operation of CFAST is based on a single ASCII\footnote{ASCII -- American Standard Code for Information Interchange. There are 256 characters that make up the standard ASCII text.} text file containing parameters organized into {\em namelist}\footnote{A {\em namelist} is a Fortran input record.} groups.
+The operation of CFAST is based on a single ASCII\footnote{ASCII -- American Standard Code for Information Interchange. There are 128 characters that make up the standard ASCII text.} text file containing parameters organized into {\em namelist}\footnote{A {\em namelist} is a Fortran input record.} groups.
 The input file provides CFAST  with all of the necessary information to describe the scenario. The graphical user interface, CEdit, writes this file. This appendix details all the parameters, which are organized into groups that roughly coincide with the tabs in the graphical user interface.
 
 \section{Naming the Input File}
@@ -390,7 +390,7 @@ These inputs are for internal diagnostic purposes used to test and verify specif
 \ct{MAX_ITERATION}                       & Real                   & Sec.~\ref{info:MISC}         &                    & Unlimited \\ \hline
 \ct{MAX_TIME_STEP}                       & Real                   & Sec.~\ref{info:MISC}         & s                  & 1 \\ \hline
 \ct{OVERWRITE}                           & Logical                & Sec.~\ref{info:MISC}         &                    & \ct{T} \\ \hline
-\ct{SPECIFIC_EXTINCTION}                 & Real                   & Sec.~\ref{info:MISC}         & \unit{m^2/kg}      & 8700,4400 \\ \hline
+\ct{SPECIFIC_EXTINCTION}                 & Real                   & Sec.~\ref{info:MISC}         & \unit{m^2/kg}      & 8700 \\ \hline
 \end{xltabular}
 
 
@@ -482,7 +482,7 @@ These inputs are for internal diagnostic purposes used to test and verify specif
 \endhead
 {\bf Parameter}                          & {\bf Type}             & {\bf Reference}              & {\bf Units}        & {\bf Default}      \\ \hline
 \ct{PRINT}                               & Real                   & Sec.~\ref{info:TIME}         & s                  & 60 \\ \hline
-\ct{SIMULATION}                          & Real                   & Sec.~\ref{info:TIME}         & s                  & 900 \\ \hline
+\ct{SIMULATION}                          & Real                   & Sec.~\ref{info:TIME}         & s                  & 3600 \\ \hline
 \ct{SMOKEVIEW}                           & Real                   & Sec.~\ref{info:TIME}         & s                  & 15 \\ \hline
 \ct{SPREADSHEET}                         & Real                   & Sec.~\ref{info:TIME}         & s                  & 15 \\ \hline
 \end{xltabular}

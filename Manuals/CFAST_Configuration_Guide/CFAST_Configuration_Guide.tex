@@ -324,21 +324,21 @@ Upon completion of the automated build/test process, a single email report is di
 
 In the first stage, the newest version of the CFAST source code is retrieved from the CFAST repository at GitHub. At this stage, the script ensures that all temporary files are removed and that a clean copy of the repository is used for the later stages, as if an end user were downloading the repository for the first time.
 
-\subsection*{Stage 2: Compilation of CFAST debug versions}
+\subsection*{Stage 2: Compilation of CFAST debug and release versions}
 
-CFAST is compiled with debugging flags enabled. This stage allows for errors in the source code to be identified and traced early in the build/test process. Any compiler warnings are logged at this time, and the build/test process continues after no major compilation errors are found.
+CFAST is compiled with and without debugging flags enabled. The debug compile for errors in the source code to be identified and traced early in the build/test process. Any compiler warnings are logged at this time, and the build/test process continues after no major compilation errors are found.
 
-\subsection*{Stage 3: Run Run verification and validation suites in debug mode}
+\subsection*{Stage 3: Compilation of Smokeview}
 
-All of the cases in the Run verification and validation suites are invoked using the CFAST debug versions that were compiled in Stage~2. The verification and validation cases are run for at least one time step to ensure that the cases start without errors. After all of the cases run for at least one time step, the cases are stopped using a CFAST stop file. Then the CFAST output logs are checked for Fortran errors, numerical instabilities, missing case files, or other CFAST errors.
+The Smokeview debug and release versions are compiled. Any compiler warnings are logged at this time, and the build/test process continues after no major compilation errors are found.
 
-\subsection*{Stage 4: Compilation of CFAST release versions}
+\subsection*{Stage 4: Run verification and validation suites in debug mode}
 
-The release version of CFAST is compiled. Any compiler warnings are logged at this time, and the build/test process continues after no major compilation errors are found.
+All of the cases in the verification and validation suites are invoked using the CFAST release versions that were compiled in Stage~2. After all of the cases run to completion, the CFAST output logs are checked for Fortran errors, numerical instabilities, missing case files, or other CFAST errors.
 
 \subsection*{Stage 5: Run verification and validation suites in release mode}
 
-All of the cases in the verification and validation suites are invoked using the CFAST release versions that were compiled in Stage~4. After all of the cases run to completion, the CFAST output logs are checked for Fortran errors, numerical instabilities, missing case files, or other CFAST errors.
+All of the cases in the verification and validation suites are invoked using the CFAST release versions that were compiled in Stage~5. After all of the cases run to completion, the CFAST output logs are checked for Fortran errors, numerical instabilities, missing case files, or other CFAST errors.
 
 \subsection*{Stage 6: Test functionality of user interface}
 
@@ -346,9 +346,7 @@ The basic functionality of the user interface is tested including the ability to
 
 \subsection*{Stage 7: Compilation of Smokeview and scripted generation of figures}
 
-The Smokeview debug and release versions are compiled along with the Smokeview utilities (smokezip, smokediff, and background). Any compiler warnings are logged at this time, and the build/test process continues after no major compilation errors are found.
-
-Additionally, scripts in the CFAST and SMV verification suites are used to generate figures in Smokeview using automated Smokeview scripting commands. These figures are used in the CFAST and Smokeview Guides.
+Scripts in the CFAST verification and validation suites are used to generate figures in Smokeview using automated Smokeview scripting commands. These figures are used in the CFAST Guides.
 
 \subsection*{Stage 8: Generation of verification and validation plots and regression statistics}
 
@@ -364,7 +362,7 @@ Small deviations from a baseline may occur with code changes. As model improveme
 
 \subsection*{Stage 9: Compilation of CFAST Guides}
 
-The CFAST Technical Reference Guide \cite{CFAST_Tech_Guide_8}, User's Guide \cite{CFAST_Users_Guide_8}, Verification and Validation Guide \cite{CFAST_Valid_Guide_8}, and this Software Quality Assurance Plan are compiled to ensure that all figures and equations can be compiled without any \LaTeX\ errors.
+The CFAST Technical Reference Guide \cite{CFAST_Tech_Guide_8}, User's Guide \cite{CFAST_Users_Guide_8}, Verification and Validation Guide \cite{CFAST_Valid_Guide_8}, and this Software Quality Assurance Plan are compiled to ensure that all figures and equations can be compiled without any \LaTeX\ errors.  The compiled pdf files are then processed to create online versions of the CFAST documentation.
 
 \section{Issuing New Releases}
 

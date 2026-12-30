@@ -68,7 +68,7 @@ Keywords associated with global parameters are organized in the miscellaneous na
 
 \item[Overwrite] (default: True; namelist: \ct{OVERWRITE}) Controls whether existing output files may be overwritten.
 
-\item[Extinction Coefficient] (default: 8700 (flaming); namelist: \ct{SPECIFIC_EXTINCTION}) Specific-extinction coefficient for soot.
+\item[Extinction Coefficient] (default: 8700 (flaming); namelist: \ct{SPECIFIC_EXTINCTION}) Specific extinction coefficient for soot.
 \end{description}
 
 
@@ -103,7 +103,7 @@ CFAST does not include predefined thermal properties for compartment materials. 
 
 \item[Thickness] (default units: m; namelist: \ct{THICKNESS}) Thickness of the material. A compartment surface may override this value; targets use the material value unless an alternative value is given.
 
-\item[Emissivity] (default: 0.9; namelist: \ct{EMISSIVITY}) Emissivity of the material surface; that is, the fraction of the radiative flux that is absorbed by the material.
+\item[Emissivity] (default: 0.9; namelist: \ct{EMISSIVITY}) Emissivity of the material surface. This determine both the fraction of the radiative flux that is absorbed by the material and the fraction of the blackbody radiation emitted by a material based on its surface temperature.
 
 \item[FYI] (namelist: \ct{FYI}) Optional note, for example, a reference.
 \end{description}
@@ -112,7 +112,7 @@ CFAST does not include predefined thermal properties for compartment materials. 
 
 \section{Adding Thermal Properties From Another File}
 
-The \textbf{From File} button imports thermal properties from one or more existing CFAST input files. Select the desired files with extensions \ct{.in} or \ct{.cfast}. CEdit reads the \ct{MATL} records from all selected files and displays the available materials in a single list. Use the checkboxes or the \textbf{Select All} and \textbf{Deselect All} buttons to choose the materials to add, then click \textbf{OK}. Materials whose \ct{ID}s already exist in the current case are skipped. CEdit reports the number of materials added and duplicate \ct{ID}s are skipped.
+The \textbf{From File} button imports thermal properties from one or more existing CFAST input files. Select the desired files with extensions \ct{.in} or \ct{.cfast}. CEdit reads the \ct{MATL} records from all selected files and displays the available materials in a single list. Use the checkboxes or the \textbf{Select All} and \textbf{Deselect All} buttons to choose the materials to add, then click \textbf{OK}. Materials whose \ct{ID}s already exist in the current case are skipped. CEdit reports the number of materials added.
 
 
 

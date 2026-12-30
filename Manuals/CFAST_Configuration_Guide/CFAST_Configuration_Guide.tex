@@ -58,7 +58,7 @@ CFAST -- Consolidated Fire \\
 
 \headerB{
 CFAST -- Consolidated Fire \\
- And Smoke Transport \\
+ and Smoke Transport \\
  (Version 8) \\
  Volume 4: Software Quality Assurance \\
 }
@@ -229,7 +229,7 @@ Additional details on the use of GitHub for both CFAST and FDS are available on 
 
 \section{Version Identification and Numbering}
 
-At the start of a simulation, CFAST writes header information to the Smokeview output file, CFAST output file, and the CFAST log file.  This header information contains the version of CFAST used to perform that simulation. While each release is tagged with a specific version number (e.g., 7.0.0), there may be many commits of source code, documentation, or other files to the git repository before a new version is released with an incremented version number.  Thus, if a developer or a user who performs their own compilation between baseline releases discovers an error, the version number written to the output files may not be sufficient to identify the specific set of source code files used.  Rather, one would need to know the git revision number of the most recently committed source file. This is accomplished as part of the automated build and testing process where the git revision number is inserted into a source file that is used to identify the specific revision number, revision date, and compilation date for the CFAST model and user interface program, CEdit. Official versions of the model released by NIST are identified with specific version numbers tied to specific revisions in the repository and are identified on the download page for the model that can be compared to the version output from the model. For example, the following information is included on the CFAST download website for CFAST version 7.7.7:
+At the start of a simulation, CFAST writes header information to the Smokeview output file, CFAST output file, and the CFAST log file.  This header information contains the version of CFAST used to perform that simulation. While each release is tagged with a specific version number (e.g., 8.0.0), there may be many commits of source code, documentation, or other files to the git repository before a new version is released with an incremented version number.  Thus, if a developer or a user who performs their own compilation between baseline releases discovers an error, the version number written to the output files may not be sufficient to identify the specific set of source code files used.  Rather, one would need to know the git revision number of the most recently committed source file. This is accomplished as part of the automated build and testing process where the git revision number is inserted into a source file that is used to identify the specific revision number, revision date, and compilation date for the CFAST model and user interface program, CEdit. Official versions of the model released by NIST are identified with specific version numbers tied to specific revisions in the repository and are identified on the download page for the model that can be compared to the version output from the model. For example, the following information is included on the CFAST download website for CFAST version 7.7.7:
 
 \begin{lstlisting}
     CFAST 7.7.7               # Git tag
@@ -246,11 +246,11 @@ Each of these official releases forms a baseline for any future development of t
 
 \section{Version Documentation}
 
-Each released version of CFAST is documented by four primary publications, the Technical Reference Guide\cite{CFAST_Tech_Guide_8}, the User's Guide \cite{CFAST_Users_Guide_8}, the Verification and Validation Guide \cite{CFAST_Valid_Guide_8}, and this Software Quality Assurance plan. The documents apply to a specific version of the model available on the NIST website. The Technical Reference Guide describes the underlying physical principles of the model, and describes the limitations of the model. THe Verification and Validation Guide  provides a review of model verification and validation efforts by NIST and others. The User's Guide describes how to use the model, includes a detailed description of the model inputs and outputs, and provides a process to ensure the correct installation of the model. There are also documents archived on the website that are applicable to older versions of both the model and user interface.
+Each released version of CFAST is documented by four primary publications, the Technical Reference Guide\cite{CFAST_Tech_Guide_8}, the User's Guide \cite{CFAST_Users_Guide_8}, the Verification and Validation Guide \cite{CFAST_Valid_Guide_8}, and this Software Quality Assurance plan. The documents apply to a specific version of the model available on the NIST website. The Technical Reference Guide describes the underlying physical principles of the model, and describes the limitations of the model. The Verification and Validation Guide  provides a review of model verification and validation efforts by NIST and others. The User's Guide describes how to use the model, includes a detailed description of the model inputs and outputs, and provides a process to ensure the correct installation of the model. There are also documents archived on the website that are applicable to older versions of both the model and user interface.
 
 \chapter{Software Requirements Identification, Design, Implementation, and Testing}
 
-Changes are made to the CFAST source code daily, and tracked via revision control software. However, these daily changes do not constitute a change to the version number. After the developers determine that enough changes have been made to the source, they release a new minor upgrade, 7.0.0 to 7.0.1, for example. This might happen a few times a year. A change from 7.0 to 7.1 might happen only once a year, when significant improvements have been made to the model physics or numerics.
+Changes are made to the CFAST source code daily, and tracked via revision control software. However, these daily changes do not constitute a change to the version number. After the developers determine that enough changes have been made to the source, they release a new {\em maintenance} upgrade, 8.0.0 to 8.0.1, for example. This might happen a few times a year.  A {\em minor} release, e.g. 8.0 to 8.1, might happen only once a year or less, when significant improvements have been made to the model physics or numerics. A {\em major} release, e.g. 8.0 to 9.0, occurs infrequently and requires major changes to the model.
 
 \section{Software Requirements Identification}
 
@@ -324,21 +324,21 @@ Upon completion of the automated build/test process, a single email report is di
 
 In the first stage, the newest version of the CFAST source code is retrieved from the CFAST repository at GitHub. At this stage, the script ensures that all temporary files are removed and that a clean copy of the repository is used for the later stages, as if an end user were downloading the repository for the first time.
 
-\subsection*{Stage 2: Compilation of CFAST debug versions}
+\subsection*{Stage 2: Compilation of CFAST debug and release versions}
 
-CFAST is compiled with debugging flags enabled. This stage allows for errors in the source code to be identified and traced early in the build/test process. Any compiler warnings are logged at this time, and the build/test process continues after no major compilation errors are found.
+CFAST is compiled with and without debugging flags enabled. The debug compilation allows errors in the source code to be identified and traced early in the build/test process. Any compiler warnings are logged at this time, and the build/test process continues after no major compilation errors are found.
 
-\subsection*{Stage 3: Run Run verification and validation suites in debug mode}
+\subsection*{Stage 3: Compilation of Smokeview}
 
-All of the cases in the Run verification and validation suites are invoked using the CFAST debug versions that were compiled in Stage~2. The verification and validation cases are run for at least one time step to ensure that the cases start without errors. After all of the cases run for at least one time step, the cases are stopped using a CFAST stop file. Then the CFAST output logs are checked for Fortran errors, numerical instabilities, missing case files, or other CFAST errors.
+The Smokeview debug and release versions are compiled. Any compiler warnings are logged at this time, and the build/test process continues after no major compilation errors are found.
 
-\subsection*{Stage 4: Compilation of CFAST release versions}
+\subsection*{Stage 4: Run verification and validation suites in debug mode}
 
-The release version of CFAST is compiled. Any compiler warnings are logged at this time, and the build/test process continues after no major compilation errors are found.
+All of the cases in the verification and validation suites are invoked using the CFAST debug version that was compiled in Stage~2. After all of the cases run to completion, the CFAST output logs are checked for Fortran errors, numerical instabilities, missing case files, or other CFAST errors.
 
 \subsection*{Stage 5: Run verification and validation suites in release mode}
 
-All of the cases in the verification and validation suites are invoked using the CFAST release versions that were compiled in Stage~4. After all of the cases run to completion, the CFAST output logs are checked for Fortran errors, numerical instabilities, missing case files, or other CFAST errors.
+All of the cases in the verification and validation suites are invoked using the CFAST release version that was compiled in Stage~2. After all of the cases run to completion, the CFAST output logs are checked for Fortran errors, numerical instabilities, missing case files, or other CFAST errors.
 
 \subsection*{Stage 6: Test functionality of user interface}
 
@@ -346,9 +346,7 @@ The basic functionality of the user interface is tested including the ability to
 
 \subsection*{Stage 7: Compilation of Smokeview and scripted generation of figures}
 
-The Smokeview debug and release versions are compiled along with the Smokeview utilities (smokezip, smokediff, and background). Any compiler warnings are logged at this time, and the build/test process continues after no major compilation errors are found.
-
-Additionally, scripts in the CFAST and SMV verification suites are used to generate figures in Smokeview using automated Smokeview scripting commands. These figures are used in the CFAST and Smokeview Guides.
+Scripts in the CFAST verification and validation suites are used to generate figures in Smokeview using automated Smokeview scripting commands. These figures are used in the CFAST Guides.
 
 \subsection*{Stage 8: Generation of verification and validation plots and regression statistics}
 
@@ -364,7 +362,7 @@ Small deviations from a baseline may occur with code changes. As model improveme
 
 \subsection*{Stage 9: Compilation of CFAST Guides}
 
-The CFAST Technical Reference Guide \cite{CFAST_Tech_Guide_8}, User's Guide \cite{CFAST_Users_Guide_8}, Verification and Validation Guide \cite{CFAST_Valid_Guide_8}, and this Software Quality Assurance Plan are compiled to ensure that all figures and equations can be compiled without any \LaTeX\ errors.
+The CFAST Technical Reference Guide \cite{CFAST_Tech_Guide_8}, User's Guide \cite{CFAST_Users_Guide_8}, Verification and Validation Guide \cite{CFAST_Valid_Guide_8}, and this Software Quality Assurance Plan are compiled to ensure that all figures and equations can be compiled without any \LaTeX\ errors.  The compiled pdf files are then processed to create online versions of the CFAST documentation.
 
 \section{Issuing New Releases}
 
@@ -398,7 +396,7 @@ These computer systems are available only to specified personnel, including the 
 
 CFAST does not include any commercial software libraries. The differential equation solver used by CFAST, DASSL, is a publicly available software package.  Full source code for the solver as used by CFAST is maintained under version control with the rest of the model code.
 
-CFAST is currently compiled using either Intel Fortran or Gnu Fortran \footnote{Certain commercial entities, equipment, or materials may be identified in this document in order to describe an experimental procedure or concept adequately. Such identification is not intended to imply recommendation or endorsement by the National Institute of Standards and Technology, nor is it intended to imply that the entities, materials, or equipment are necessarily the best available for the purpose.}.  Prior to any change to a different development system, a full test suite of test cases is compared to verify consistent operation of the model and model results. CEdit is developed using Python. 
+CFAST is currently compiled using either Intel Fortran or GNU Fortran \footnote{Certain commercial entities, equipment, or materials may be identified in this document in order to describe an experimental procedure or concept adequately. Such identification is not intended to imply recommendation or endorsement by the National Institute of Standards and Technology, nor is it intended to imply that the entities, materials, or equipment are necessarily the best available for the purpose.}.  Prior to any change to a different development system, a full test suite of test cases is compared to verify consistent operation of the model and model results. CEdit is developed using Python. 
 
 \section{Records Collection, Maintenance, and Retention}
 
@@ -417,7 +415,7 @@ Each receiving repository must require \texttt{CFAST / PR admission} through bra
 
 \section{Training}
 
-No specific training is identified for use of this plan.  Details of training requirements for use of the model included in the CFAST user's guide are applicable to developers of the model as well.
+No specific training is identified for use of this plan.  The training requirements for model use described in the CFAST User's Guide also apply to model developers.
 
 \chapter{Summary}
 

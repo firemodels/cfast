@@ -146,7 +146,7 @@
     use precision_parameters
 
     ! time-related default values
-    real(eb), parameter :: default_simulation_time = 900._eb
+    real(eb), parameter :: default_simulation_time = 3600._eb
     real(eb), parameter :: default_print_out_interval = 60._eb
     real(eb), parameter :: default_smv_out_interval = 15._eb
     real(eb), parameter :: default_ss_out_interval = 15._eb
